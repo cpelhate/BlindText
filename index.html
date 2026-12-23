@@ -1047,13 +1047,13 @@ async function buzzers(montrer){
  if(!cfg.buzz){const v=bz;bz=null;informer();if(v&&v.canal){await v.canal.publish("etat",{noms:[],pris:{},manche:0,ouvert:false,gagnant:null}).catch(()=>{});v.client.close()}return}
  if(bz)return;
  const b=bz={code:codeBuzz(),pris:{},manche:0,ouvert:false,gagnant:null,enligne:null,canal:null};informer();
- try{await Promise.all([window.Ably||charger1("https://cdn.jsdelivr.net/npm/ably@2.30.0/build/ably.min.js","sha384-MoE/HqOZDV2tydBwgMCyQ4JcofBa0KR0KYH7IjdEUtt5Q2zari7P29NzaUU4E2Pi"),
+ try{await Promise.all([window.AblyPubSub||charger1("https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js","sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om"),
   window.qrcode||charger1("https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js","sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA")])}
  catch{if(b===bz){b.enligne=false;informer()}return}
  if(b!==bz)return;
  const adresse=new URL("buzzer.html",location.href).href,q=qrcode(0,"M");q.addData(adresse+"#"+b.code);q.make();
  $("qrimage").innerHTML=q.createSvgTag({scalable:true,margin:8});$("qrtexte").textContent=b.code;$("qradresse").textContent=adresse.replace(/^https?:\/\//,"");
- b.client=new Ably.Realtime({authUrl:"/api/jeton",authParams:{code:b.code,id:"ecran"},clientId:"ecran",queueMessages:false,echoMessages:false});
+ b.client=AblyPubSub.createClient({authUrl:"/api/jeton",authParams:{code:b.code,id:"ecran"},clientId:"ecran",queueMessages:false,echoMessages:false});
  b.canal=b.client.channels.get("bt:"+b.code);
  b.canal.subscribe(["rejoindre","quitter","buzz"],m=>{if(b===bz)recu(m)}).catch(()=>{});
  b.canal.presence.subscribe(()=>presents(b)).catch(()=>{});
