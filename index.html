@@ -894,7 +894,7 @@ $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())retur
  G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false};
  suivante=null;voir("jeu");avancer()};
 $("categorie").onclick=()=>{garder();accueil()};
-$("manche").onclick=()=>{G.fini=true;G.j.forEach(j=>j.p=[0,0]);garder();accueil()};
+$("manche").onclick=accueil;
 const garder=()=>ecrire("bt2-partie",G);
 /* prépare la chanson suivante en avance ; saute les introuvables */
 function preparer(){if(suivante)return suivante;const g=G;
@@ -951,7 +951,8 @@ addEventListener("keydown",e=>{if($("jeu").hidden||e.repeat||e.ctrlKey||e.metaKe
  if(e.code==="Space"){e.preventDefault();document.activeElement.blur();bascule()}
  else if(e.key==="ArrowRight"&&!$("suite").disabled)$("suite").click()});
 
-function finir(){tour++;son.pause();suivante=null;try{localStorage.removeItem("bt2-partie")}catch{}
+/* la partie reste enregistrée au podium : recharger la page ne perd pas les scores */
+function finir(){tour++;son.pause();suivante=null;G.fini=true;G.j.forEach(j=>j.p=[0,0]);garder();
  const o=[...G.j].sort((a,b)=>b.s-a.s);o.forEach(j=>j.rang=1+o.filter(x=>x.s>j.s).length);
  const g=o.filter(j=>j.rang===1).map(j=>j.nom);
  $("gagnant").textContent=o[0].s<=0?"Personne n'a marqué !":g.length===1?g[0]+" remporte la partie !":g.length>3?"Égalité générale !":"Égalité entre "+g.slice(0,-1).join(", ")+" et "+g.at(-1)+" !";
@@ -961,7 +962,7 @@ function finir(){tour++;son.pause();suivante=null;try{localStorage.removeItem("b
  document.querySelectorAll(".flocon").forEach(x=>x.remove());
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let i=0;i<45;i++){const f=document.createElement("i");f.className="flocon";f.style.cssText=`left:${Math.random()*100}%;--k:${COUL[i%10]};--d:${4+Math.random()*5}s;--r:-${Math.random()*9}s`;$("fin").append(f)}
  voir("fin")}
-$("revanche").onclick=accueil;
+$("revanche").onclick=()=>{try{localStorage.removeItem("bt2-partie")}catch{}accueil()};
 
 /* ===== Vérification avant la soirée ===== */
 $("retour").onclick=accueil;
