@@ -54,6 +54,10 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 .theme:disabled{opacity:.35}
 .nb.serre{margin-bottom:.8rem}#aide{color:var(--givre);margin-bottom:2rem}
 #go,#reprendre{width:100%}#encours{margin-bottom:1rem}#scores{font-weight:700;margin-bottom:.8rem;overflow-wrap:anywhere}
+.salon{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:2rem;font-weight:700}
+#qr{margin:auto;border:0;border-radius:1rem;padding:1.5rem;width:min(26rem,90vw);background:var(--neige);color:var(--encre);text-align:center}
+#qr::backdrop{background:#000a}#qr svg{display:block;width:100%;height:auto}#qr .gros{font-size:2.6rem;letter-spacing:.12em}#qr p{overflow-wrap:anywhere;margin-bottom:.6rem}#qr .btn{background:var(--encre);color:var(--neige)}
+.joueur.buzz{box-shadow:0 0 0 .3rem var(--mandarine)}
 .liens{display:flex;flex-wrap:wrap;gap:0 1.8rem;justify-content:flex-end}.suites{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center}
 .msg{min-height:1.4em;margin-top:.9rem;color:var(--mandarine);font-weight:700}
 
@@ -139,7 +143,8 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
    <div class="nb" id="nb"></div>
    <h2>Des règles en plus ?</h2>
    <div class="nb serre" id="regles"></div>
-   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1.</p>
+   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone.</p>
+   <div class="salon" id="salon" hidden><button class="btn leger" id="montrerqr">Afficher le QR code</button><p id="telephones" role="status"></p></div>
    <div id="encours" hidden><p id="scores"></p><button class="btn fort" id="reprendre">Continuer la partie</button></div>
    <button class="btn fort" id="go">Lancer la partie</button>
    <p class="msg" id="msg" role="status"></p>
@@ -149,7 +154,7 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 </main>
 
 <main id="jeu" hidden>
- <div class="haut"><p id="ou"></p><span class="liens"><button class="lien" id="categorie">Changer de catégorie</button><button class="lien" id="quitter">Terminer la partie</button></span></div>
+ <div class="haut"><p id="ou"></p><span class="liens"><button class="lien" id="buzzers" hidden></button><button class="lien" id="categorie">Changer de catégorie</button><button class="lien" id="quitter">Terminer la partie</button></span></div>
  <div class="scene">
   <div class="boule" id="boule">
    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" stroke="#093529"/><circle id="arc" cx="50" cy="50" r="47" stroke="#ffb02e" pathLength="100" stroke-dasharray="0 100"/></svg>
@@ -176,6 +181,10 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
  <button class="btn" id="retour">Revenir à l'accueil</button>
  <ul id="vl"></ul>
 </main>
+<dialog id="qr" aria-label="Rejoindre avec un téléphone">
+ <p>Scannez pour buzzer avec votre téléphone</p><div id="qrimage"></div><p class="gros" id="qrtexte"></p><p id="qradresse"></p>
+ <form method="dialog"><button class="btn">Fermer</button></form>
+</dialog>
 <audio id="son" preload="auto"></audio>
 
 <script>
@@ -781,7 +790,7 @@ const $=i=>document.getElementById(i), son=$("son");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let cfg=Object.assign({themes:["ch","no"],decs:DECS.map(d=>d[0]),nb:15,dec:false,intro:false,noms:lire("bt-cfg",{}).noms||[]},lire("bt2-cfg",{})), cache=lire("bt2-cache",{}), exclus=lire("bt2-exclus",[]), joues=lire("bt2-joues",[]);
+let cfg=Object.assign({themes:["ch","no"],decs:DECS.map(d=>d[0]),nb:15,dec:false,intro:false,buzz:false,noms:lire("bt-cfg",{}).noms||[]},lire("bt2-cfg",{})), cache=lire("bt2-cache",{}), exclus=lire("bt2-exclus",[]), joues=lire("bt2-joues",[]);
 let G=null, suivante=null, tour=0, jetonVerif=0;
 
 /* ===== Recherche des extraits : Apple d'abord, Deezer en secours ===== */
@@ -846,14 +855,14 @@ const choisis=()=>THEMES.filter(t=>cfg.themes.includes(t.id));
 function disques(){const tout=cfg.decs.length===DECS.length;
  $("themes").innerHTML=THEMES.map(t=>{const n=titres(t).length;return `<button class="theme" data-t="${t.id}" aria-pressed="${n>0&&cfg.themes.includes(t.id)}" ${n?"":"disabled"} style="--c:${t.c};--t:${t.t}"><span class="disque"></span><span class="poch"><span class="gros">${t.nom}</span><small>${n?n+" titre"+(n>1?"s":""):"Rien ici"}</small></span></button>`}).join("");
  $("decs").innerHTML=`<button data-d="*" aria-pressed="${tout}">Toutes</button>`+DECS.map(([d,n])=>`<button data-d="${d}" aria-pressed="${!tout&&cfg.decs.includes(d)}">${n}</button>`).join("");
- $("regles").innerHTML=[["dec","Bonus décennie"],["intro","Extrait court"]].map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==="dec"?bonusDec():cfg[k]}" ${k==="dec"&&cfg.decs.length<2?"disabled":""}>${n}</button>`).join("");
+ $("regles").innerHTML=[["dec","Bonus décennie"],["intro","Extrait court"],["buzz","Buzzers"]].map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==="dec"?bonusDec():cfg[k]}" ${k==="dec"&&cfg.decs.length<2?"disabled":""}>${n}</button>`).join("");
  compter()}
 function compter(){const n=choisis().reduce((a,t)=>a+titres(t).length,0);$("compte").textContent=n?n+" titre"+(n>1?"s":"")+" dans votre sélection"+(n<cfg.nb?", la partie sera plus courte que prévu":""):"Aucun titre dans votre sélection"}
 /* « Toutes » puis un clic sur une décennie : on ne garde qu'elle ; les suivantes s'ajoutent */
 $("decs").onclick=e=>{const d=e.target.dataset.d;if(!d)return;const T=DECS.map(x=>x[0]);
  if(d==="*")cfg.decs=T;else if(cfg.decs.length===T.length)cfg.decs=[d];else cfg.decs=cfg.decs.includes(d)?cfg.decs.filter(x=>x!==d):[...cfg.decs,d];
  if(!cfg.decs.length)cfg.decs=T;ecrire("bt2-cfg",cfg);disques();const b=$("decs").querySelector(`[data-d="${d}"]`);b&&b.focus({preventScroll:true})};
-function accueil(){son.pause();jetonVerif++;tour++;voir("accueil");
+function accueil(){son.pause();fermer(true);jetonVerif++;tour++;voir("accueil");
  disques();
  $("liste").innerHTML=cfg.noms.map((x,i)=>`<li style="--j:${COUL[i]}"><span>${esc(x)}</span><button data-i="${i}" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||'<li class="vide">Ajoutez de 1 à 10 joueurs ou équipes.</li>';
  $("nb").innerHTML=[10,15,20,30].map(x=>`<button data-n="${x}" aria-pressed="${cfg.nb===x}">${x}</button>`).join("");
@@ -864,7 +873,7 @@ function accueil(){son.pause();jetonVerif++;tour++;voir("accueil");
 $("themes").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t,on=!cfg.themes.includes(t);
  cfg.themes=on?[...cfg.themes,t]:cfg.themes.filter(x=>x!==t);b.setAttribute("aria-pressed",on);ecrire("bt2-cfg",cfg);compter()};
 $("nb").onclick=e=>{if(e.target.dataset.n){cfg.nb=+e.target.dataset.n;ecrire("bt2-cfg",cfg);[...$("nb").children].forEach(b=>b.setAttribute("aria-pressed",b===e.target));compter()}};
-$("regles").onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];ecrire("bt2-cfg",cfg);e.target.setAttribute("aria-pressed",cfg[k])};
+$("regles").onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];ecrire("bt2-cfg",cfg);e.target.setAttribute("aria-pressed",cfg[k]);if(k==="buzz")buzzers(true)};
 $("ajout").onsubmit=e=>{e.preventDefault();const v=$("nom").value.trim();$("nom").focus();if(!v)return;
  if(cfg.noms.length>=10){$("msg").textContent="10 joueurs maximum. Regroupez-vous en équipes.";return}
  if(cfg.noms.some(x=>net(x)===net(v)&&x.toLowerCase()===v.toLowerCase())){$("msg").textContent="Ce prénom est déjà pris.";return}
@@ -916,7 +925,7 @@ function preparer(){if(suivante)return suivante;const g=G;
    const r=await trouver(c);g.pool.shift();if(r){return{id,r}}}return null})();
  p.catch(()=>{if(suivante===p)suivante=null});return suivante=p}
 const marque=()=>G.j.some(j=>j.p.some(Boolean));
-async function avancer(change){const t=++tour;if(change&&marque())change=false;son.pause();arc(0);
+async function avancer(change){const t=++tour;if(change&&marque())change=false;son.pause();fermer(true);arc(0);
  if(!change&&G.no>=G.total)return finir();
  /* les points restent toujours acquis ; une chanson sans point peut être remplacée sans compter */
  G.j.forEach(j=>j.p=[0,0]);
@@ -941,7 +950,8 @@ son.onerror=async()=>{if($("jeu").hidden||!G||!G.ch||!son.getAttribute("src"))re
 const arc=p=>$("arc").setAttribute("stroke-dasharray",p+" 100");
 const IC={p:'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>'};
 function etat(){const on=!son.paused&&!son.ended;$("boule").classList.toggle("joue",on);$("play").innerHTML=on?IC.s:IC.p;
- if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":son.ended||son.currentTime>=limite()?"Alors, une idée ?":"Prêts ?"}
+ if(bz&&G&&G.ch&&!G.vu)$("info").textContent=bz.gagnant&&!on?"Relancez la musique pour rouvrir les buzzers.":"";
+ if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":bz&&bz.gagnant?bz.gagnant+" a buzzé !":son.ended||son.currentTime>=limite()?"Alors, une idée ?":"Prêts ?"}
 ["play","playing","pause","ended"].forEach(e=>son.addEventListener(e,etat));
 /* timeupdate prend le relais quand l'onglet est en arrière-plan */
 const borner=()=>{if(!son.paused&&son.currentTime>=limite())son.pause()};
@@ -964,11 +974,11 @@ function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  const k=G.j.length;$("joueurs").style.setProperty("--n",k>6?Math.ceil(k/2):k);
  const pts=[...(c?c.th.pts:["Titre","Artiste"]),...(bd?["Décennie"]:[])];
  $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);
- $("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div><div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div></div>`).join("")}
+ $("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div><div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div></div>`).join("");surligner()}
 $("joueurs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=G.j[b.dataset.i];
  if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;const v=j.p[x]||0;j.p[x]=v?0:valeur(x);j.s+=v?-v:j.p[x];b.setAttribute("aria-pressed",!!j.p[x]);if(cfg.intro)b.textContent=b.textContent.replace(/\d$/,j.p[x]||valeur(x));libelle()}
  const s=b.closest(".joueur").querySelector("b");s.textContent=j.s;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop");garder()};
-function reveler(){if(!G.ch||G.vu)return;G.vu=true;dessiner();garder()}
+function reveler(){if(!G.ch||G.vu)return;G.vu=true;fermer();dessiner();garder()}
 const bascule=()=>{if(!G||!G.ch)return;ecoute=son.paused||son.ended;if(ecoute&&son.currentTime>=limite())son.currentTime=0;ecoute?son.play().catch(()=>{}):son.pause()};
 $("play").onclick=bascule;
 $("debut").onclick=()=>{ecoute=true;son.currentTime=0;son.play().catch(()=>{})};
@@ -977,12 +987,12 @@ $("passer").onclick=()=>avancer(true);
 let sur=0;$("quitter").onclick=()=>{if(Date.now()-sur<4000){sur=0;$("quitter").textContent="Terminer la partie";finir()}else{sur=Date.now();$("quitter").textContent="Appuyez encore pour terminer";setTimeout(()=>$("quitter").textContent="Terminer la partie",4000)}};
 /* Espace active le bouton choisi avec Tab ; sinon, même après un clic, c'est lecture ou pause */
 let auClavier=false;addEventListener("pointerdown",()=>auClavier=false);
-addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidden||e.repeat||e.ctrlKey||e.metaKey)return;
+addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidden||$("qr").open||e.repeat||e.ctrlKey||e.metaKey)return;
  if(e.code==="Space"){if(auClavier&&document.activeElement.matches("button"))return;e.preventDefault();document.activeElement.blur();bascule()}
  else if(e.key==="ArrowRight"&&!$("suite").disabled)$("suite").click()});
 
 /* la partie reste enregistrée au podium : recharger la page ne perd pas les scores */
-function finir(){tour++;son.pause();suivante=null;G.fini=true;G.j.forEach(j=>j.p=[0,0]);garder();
+function finir(){tour++;son.pause();fermer(true);suivante=null;G.fini=true;G.j.forEach(j=>j.p=[0,0]);garder();
  const o=[...G.j].sort((a,b)=>b.s-a.s);o.forEach(j=>j.rang=1+o.filter(x=>x.s>j.s).length);
  const g=o.filter(j=>j.rang===1).map(j=>j.nom);
  $("gagnant").textContent=o[0].s<=0?"Personne n'a marqué !":g.length===1?g[0]+" remporte la partie !":g.length>3?"Égalité générale !":"Égalité entre "+g.slice(0,-1).join(", ")+" et "+g.at(-1)+" !";
@@ -1007,7 +1017,54 @@ $("versverif").onclick=async()=>{if(!cfg.themes.length)return $("msg").textConte
    li.querySelector(".ex").onclick=e=>{const on=!exclus.includes(c.id);exclus=on?[...exclus,c.id]:exclus.filter(x=>x!==c.id);ecrire("bt2-exclus",exclus);li.className=on?"non":"";e.target.textContent=on?"Remettre":"Retirer"}}
   ul.prepend(li)}
  $("bilan").textContent=`Terminé : ${ok} extrait${ok>1?"s":""} prêt${ok>1?"s":""}, ${ko} introuvable${ko>1?"s":""}`};
-accueil();
+/* ===== Buzzers sur téléphone (option) =====
+   L'écran principal est seul arbitre : il retient le premier appui reçu pour la manche en cours.
+   Une manche = une ouverture des buzzers. bz.pris : nom du joueur -> identifiant de son téléphone. */
+let bz=null;
+const charger1=(src,integrity)=>new Promise((ok,ko)=>{const s=document.createElement("script");
+ Object.assign(s,{src,integrity,crossOrigin:"anonymous",onload:ok,onerror:()=>{s.remove();ko(Error("réseau"))}});document.head.append(s)});
+/* le code sert 12 heures, pour ne pas rescanner entre deux parties ; ni 0/O ni 1/I */
+function codeBuzz(){const v=lire("bt2-buzz",null);if(v&&v.fin>Date.now())return v.code;
+ const l="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>l[x%32]).join("");
+ ecrire("bt2-buzz",{code,fin:Date.now()+432e5});return code}
+function informer(){$("salon").hidden=$("buzzers").hidden=!bz;if(!bz)return $("qr").close();const n=Object.keys(bz.pris);
+ $("telephones").textContent=bz.enligne?n.length?"Connectés : "+n.join(", "):"Aucun téléphone connecté":bz.enligne===null?"Connexion des buzzers…":"Buzzers hors ligne, le jeu continue sans.";
+ $("buzzers").textContent=bz.enligne?"Buzzers : "+n.length+" sur "+cfg.noms.length:"Buzzers hors ligne";$("montrerqr").disabled=$("buzzers").disabled=!bz.canal}
+const surligner=()=>{if(G)[...$("joueurs").children].forEach((x,i)=>x.classList.toggle("buzz",!!bz&&!!bz.gagnant&&G.j[i].nom===bz.gagnant))};
+async function diffuser(b=bz){for(const n in b.pris)if(!cfg.noms.includes(n))delete b.pris[n];informer();
+ if(b.canal)try{await b.canal.publish("etat",{noms:cfg.noms,pris:{...b.pris},manche:b.manche,ouvert:b.ouvert,gagnant:b.gagnant})}catch{}}
+function fermer(oublier){if(!bz)return;bz.ouvert=false;if(oublier)bz.gagnant=null;diffuser()}
+son.addEventListener("play",()=>{if(!bz||bz.ouvert||$("jeu").hidden||!G||!G.ch||G.vu)return;
+ bz.manche=Date.now();bz.ouvert=true;bz.gagnant=null;surligner();diffuser()});
+function recu(m){const nom=Object.keys(bz.pris).find(n=>bz.pris[n]===m.clientId);
+ if(m.name==="rejoindre"){const n=m.data.nom;if(n!==nom&&cfg.noms.includes(n)&&!bz.pris[n]){delete bz.pris[nom];bz.pris[n]=m.clientId}diffuser()}
+ else if(m.name==="quitter"){delete bz.pris[nom];diffuser()}
+ else if(m.name==="buzz"&&nom&&bz.ouvert&&m.data.manche===bz.manche){bz.gagnant=nom;ecoute=false;son.pause();$("qr").close();fermer();etat();surligner()}}
+/* un téléphone arrive ou part : on libère les noms des absents, puis tout le monde reçoit l'état */
+async function presents(b){try{const la=new Set((await b.canal.presence.get()).map(m=>m.clientId));for(const n in b.pris)if(!la.has(b.pris[n]))delete b.pris[n]}catch{}
+ if(b===bz)diffuser()}
+async function buzzers(montrer){
+ if(!cfg.buzz){const v=bz;bz=null;informer();if(v&&v.canal){await v.canal.publish("etat",{noms:[],pris:{},manche:0,ouvert:false,gagnant:null}).catch(()=>{});v.client.close()}return}
+ if(bz)return;
+ const b=bz={code:codeBuzz(),pris:{},manche:0,ouvert:false,gagnant:null,enligne:null,canal:null};informer();
+ try{await Promise.all([window.Ably||charger1("https://cdn.jsdelivr.net/npm/ably@2.30.0/build/ably.min.js","sha384-MoE/HqOZDV2tydBwgMCyQ4JcofBa0KR0KYH7IjdEUtt5Q2zari7P29NzaUU4E2Pi"),
+  window.qrcode||charger1("https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js","sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA")])}
+ catch{if(b===bz){b.enligne=false;informer()}return}
+ if(b!==bz)return;
+ const adresse=new URL("buzzer.html",location.href).href,q=qrcode(0,"M");q.addData(adresse+"#"+b.code);q.make();
+ $("qrimage").innerHTML=q.createSvgTag({scalable:true,margin:8});$("qrtexte").textContent=b.code;$("qradresse").textContent=adresse.replace(/^https?:\/\//,"");
+ b.client=new Ably.Realtime({authUrl:"/api/jeton",authParams:{code:b.code,id:"ecran"},clientId:"ecran",queueMessages:false,echoMessages:false});
+ b.canal=b.client.channels.get("bt:"+b.code);
+ b.canal.subscribe(["rejoindre","quitter","buzz"],m=>{if(b===bz)recu(m)}).catch(()=>{});
+ b.canal.presence.subscribe(()=>presents(b)).catch(()=>{});
+ b.client.connection.on(e=>{if(b!==bz||e.current==="connecting")return;b.enligne=e.current==="connected";informer();
+  if(b.enligne)b.canal.attach().then(()=>presents(b)).catch(()=>{})});
+ informer();if(montrer)$("qr").showModal()}
+$("montrerqr").onclick=$("buzzers").onclick=()=>$("qr").showModal();
+/* page ouverte sans Internet : on réessaie dès que la connexion revient */
+addEventListener("online",()=>{if(bz&&!bz.canal){bz=null;buzzers()}});
+
+accueil();buzzers();
 </script>
 </body>
 </html>

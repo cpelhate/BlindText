@@ -83,6 +83,8 @@ Points faibles : séries françaises, dessins animés après 1990, Noël de 1990
 | `bt2-cache` | Extraits trouvés |
 | `bt2-exclus` | Titres retirés par l'utilisateur |
 | `bt2-joues` | 250 derniers titres joués |
+| `bt2-buzz` | Code des buzzers, valable 12 heures |
+| `bt-buzzer` | Sur le téléphone : son identifiant et le nom choisi |
 
 Conserver ces clés, ou prévoir une migration, pour ne pas perdre les réglages existants.
 
@@ -181,7 +183,11 @@ Ne stocker que l'identifiant, pas l'adresse de l'extrait, qui peut changer.
 
 ### Hors périmètre
 
-Comptes, classement en ligne, buzzers sur téléphone, reconnaissance vocale, éditeur de catalogue.
+Comptes, classement en ligne, reconnaissance vocale, éditeur de catalogue.
+
+### Buzzers sur téléphone (ajouté depuis)
+
+Option désactivée par défaut, avec Ably. Voir [la conception](superpowers/specs/2026-12-23-buzzer-design.md). Le jeu reste un site statique, plus une fonction Vercel : `api/jeton.js`.
 
 ## 8. Méthode Git et Vercel
 
