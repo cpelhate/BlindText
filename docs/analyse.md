@@ -7,7 +7,7 @@ Version analysée : `index.html` du commit `8ddfbbe`, plus récente que le fichi
 
 - L'application est déjà jouable. Priorité : la mettre en ligne telle quelle, puis l'améliorer.
 - Les 570 titres du catalogue ont tous donné un extrait le jour du test.
-- Un défaut est à corriger en premier : recharger la page au podium efface les scores.
+- Les trois défauts de fiabilité repérés (n° 1, 2 et 4) sont corrigés depuis.
 - Architecture conseillée : site statique découpé en modules JavaScript natifs, sans framework, sans serveur ni étape de build.
 - Amélioration la plus rentable : enregistrer l'identifiant Apple de chaque titre. Cela supprime presque toute l'attente et fige la bonne version de chaque chanson.
 
@@ -100,10 +100,10 @@ Non testés : Safari, iPhone, téléviseur, longue partie complète.
 
 | N° | Priorité | Constat | Origine | Correction |
 |---|---|---|---|---|
-| 1 | Haute | Recharger la page au podium efface les scores (reproduit) | `finir()` supprime `bt2-partie` dès l'affichage | Enregistrer la partie avec `fini: true` ; ne supprimer que sur « Repartir à zéro » |
-| 2 | Moyenne | Après une longue pause, un extrait Deezer peut avoir expiré (lecture du code) | Le lien est conservé dans la partie et dans la chanson préparée d'avance | Redemander l'extrait du même titre avant de le remplacer |
+| 1 | Corrigé | Recharger la page au podium efface les scores (reproduit) | `finir()` supprime `bt2-partie` dès l'affichage | Enregistrer la partie avec `fini: true` ; ne supprimer que sur « Repartir à zéro » |
+| 2 | Corrigé | Après une longue pause, un extrait Deezer peut avoir expiré (lecture du code) | Le lien est conservé dans la partie et dans la chanson préparée d'avance | Redemander l'extrait du même titre avant de le remplacer |
 | 3 | Moyenne | Vérifier tout le catalogue prend environ 30 minutes (570 × 3,1 s) | Une recherche Apple par titre | Identifiants Apple, voir partie 6 |
-| 4 | Moyenne | Au clavier, Espace n'active jamais le bouton sélectionné pendant le jeu (lecture du code) | L'écouteur global intercepte la touche | Ignorer le raccourci si un bouton a le focus |
+| 4 | Corrigé | Au clavier, Espace n'active jamais le bouton sélectionné pendant le jeu (lecture du code) | L'écouteur global intercepte la touche | Laisser Espace au bouton choisi avec Tab ; après un clic de souris, Espace reste lecture ou pause |
 | 5 | Basse | Script, styles, polices et catalogue dans un seul fichier de 114 Ko | Choix d'origine | Découpage, voir partie 5 |
 | 6 | Basse | Aucun test automatisé | Choix d'origine | Tests sur le tirage, les scores et le choix d'extrait |
 
@@ -159,7 +159,7 @@ Ne stocker que l'identifiant, pas l'adresse de l'extrait, qui peut changer.
 - Lier le repo à Vercel : preset « Other », aucune commande de build, dossier racine.
 - Vérifier : une partie de 10 chansons fonctionne sur l'adresse Vercel, sur l'ordinateur de la soirée.
 
-### Lot 1 : fiabilité
+### Lot 1 : fiabilité (fait)
 
 - Corriger les problèmes 1, 2 et 4.
 - Vérifier : recharger au podium conserve les scores ; une partie en pause depuis 20 minutes reprend sur le même titre ; Espace active le bouton sélectionné.

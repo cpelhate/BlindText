@@ -914,9 +914,16 @@ async function avancer(change){const t=++tour;if(change&&marque())change=false;s
  if(!x){G.no--;return finir()}
  G.ch=x.id;G.r=x.r;G.faits=[...(G.faits||[]),x.id];joues=[...joues.filter(i=>i!==x.id),x.id].slice(-250);ecrire("bt2-joues",joues);
  dessiner();garder();charger(true);if(G.pool.length)preparer()}
-function charger(lance){son.src=G.r.url;son.load();if(lance)son.play().catch(()=>{})}
-/* extrait illisible (lien expiré) : on passe au suivant sans compter */
-son.onerror=()=>{if(!$("jeu").hidden&&G&&G.ch&&!G.vu&&son.getAttribute("src")){delete cache[G.ch];ecrire("bt2-cache",cache);avancer(true)}};
+function charger(lance){ecoute=lance;son.src=G.r.url;son.load();if(lance)son.play().catch(()=>{})}
+/* extrait illisible (lien expiré) : on redemande une fois le même titre, sinon on passe au suivant sans compter */
+let repare=-1,ecoute=false;
+son.onerror=async()=>{if($("jeu").hidden||!G||!G.ch||!son.getAttribute("src"))return;
+ delete cache[G.ch];ecrire("bt2-cache",cache);
+ if(repare!==tour){const t=repare=tour;let r=null;if(!G.vu)$("titre").textContent="On cherche le disque…";
+  try{r=await trouver(CH[G.ch])}catch{}
+  if(t!==tour)return;
+  if(r){G.r=r;garder();dessiner();return charger(ecoute)}}
+ if(!G.vu)avancer(true)};
 const arc=p=>$("arc").setAttribute("stroke-dasharray",p+" 100");
 const IC={p:'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>'};
 function etat(){const on=!son.paused&&!son.ended;$("boule").classList.toggle("joue",on);$("play").innerHTML=on?IC.s:IC.p;
@@ -942,13 +949,15 @@ $("joueurs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j
  if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;j.p[x]=j.p[x]?0:1;j.s+=j.p[x]?1:-1;b.setAttribute("aria-pressed",!!j.p[x]);libelle()}
  const s=b.closest(".joueur").querySelector("b");s.textContent=j.s;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop");garder()};
 function reveler(){if(!G.ch||G.vu)return;G.vu=true;dessiner();garder()}
-const bascule=()=>{if(!G||!G.ch)return;son.paused||son.ended?son.play().catch(()=>{}):son.pause()};
+const bascule=()=>{if(!G||!G.ch)return;ecoute=son.paused||son.ended;ecoute?son.play().catch(()=>{}):son.pause()};
 $("play").onclick=bascule;
-$("debut").onclick=()=>{son.currentTime=0;son.play().catch(()=>{})};
+$("debut").onclick=()=>{ecoute=true;son.currentTime=0;son.play().catch(()=>{})};
 $("passer").onclick=()=>avancer(true);
 let sur=0;$("quitter").onclick=()=>{if(Date.now()-sur<4000){sur=0;$("quitter").textContent="Terminer la partie";finir()}else{sur=Date.now();$("quitter").textContent="Appuyez encore pour terminer";setTimeout(()=>$("quitter").textContent="Terminer la partie",4000)}};
-addEventListener("keydown",e=>{if($("jeu").hidden||e.repeat||e.ctrlKey||e.metaKey)return;
- if(e.code==="Space"){e.preventDefault();document.activeElement.blur();bascule()}
+/* Espace active le bouton choisi avec Tab ; sinon, même après un clic, c'est lecture ou pause */
+let auClavier=false;addEventListener("pointerdown",()=>auClavier=false);
+addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidden||e.repeat||e.ctrlKey||e.metaKey)return;
+ if(e.code==="Space"){if(auClavier&&document.activeElement.matches("button"))return;e.preventDefault();document.activeElement.blur();bascule()}
  else if(e.key==="ArrowRight"&&!$("suite").disabled)$("suite").click()});
 
 /* la partie reste enregistrée au podium : recharger la page ne perd pas les scores */
