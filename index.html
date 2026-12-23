@@ -52,6 +52,7 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 .nb [aria-pressed=true]{background:var(--mandarine);color:var(--encre);box-shadow:none}
 .decs{flex-wrap:wrap;margin-bottom:.8rem}.decs button{flex:1 1 auto;padding:.6em .8em;white-space:nowrap}.sous{margin-top:2rem}#compte{font-weight:700;color:var(--givre)}
 .theme:disabled{opacity:.35}
+.nb.serre{margin-bottom:.8rem}#aide{color:var(--givre);margin-bottom:2rem}
 #go,#reprendre{width:100%}#encours{margin-bottom:1rem}#scores{font-weight:700;margin-bottom:.8rem;overflow-wrap:anywhere}
 .liens{display:flex;flex-wrap:wrap;gap:0 1.8rem;justify-content:flex-end}.suites{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center}
 .msg{min-height:1.4em;margin-top:.9rem;color:var(--mandarine);font-weight:700}
@@ -87,6 +88,8 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 .pts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem}
 .pts button{flex:1 1 6rem;padding:.55em .3em;border-radius:.6em;font-weight:800;box-shadow:inset 0 0 0 2px #4b8a78;min-height:2.8rem;line-height:1.1}
 .pts [aria-pressed=true]{background:var(--j);color:var(--encre);box-shadow:none}
+.trois .pts button{flex:1 1 0;min-width:0;padding:.35em .1em;font-size:.85rem;overflow-wrap:anywhere}
+@media(min-width:821px){.rangs2 .boule{height:min(32vh,28vw)}.rangs2 .rep h2{font-size:clamp(1.8rem,3.4vw,4rem)}.rangs2 .rep p{font-size:1.5rem;margin-top:.3rem}.rangs2 .rep .info{font-size:1rem}.rangs2 .rep .actions{margin-top:.9rem;gap:.6rem}}
 .pop{animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.35)}}
 
@@ -134,6 +137,9 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
    <ul id="liste"></ul>
    <h2>Combien de chansons ?</h2>
    <div class="nb" id="nb"></div>
+   <h2>Des règles en plus ?</h2>
+   <div class="nb serre" id="regles"></div>
+   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1.</p>
    <div id="encours" hidden><p id="scores"></p><button class="btn fort" id="reprendre">Continuer la partie</button></div>
    <button class="btn fort" id="go">Lancer la partie</button>
    <p class="msg" id="msg" role="status"></p>
@@ -152,7 +158,7 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
   </div>
   <div class="rep">
    <div aria-live="polite"><h2 id="titre"></h2><p id="artiste"></p><p class="info" id="info"></p></div>
-   <div class="actions"><button class="btn fort" id="suite"></button><button class="btn leger" id="debut">Réécouter</button><button class="btn leger" id="passer">Changer de chanson</button></div>
+   <div class="actions"><button class="btn fort" id="suite"></button><button class="btn leger" id="plus" hidden></button><button class="btn leger" id="debut">Réécouter</button><button class="btn leger" id="passer">Changer de chanson</button></div>
   </div>
  </div>
  <div class="joueurs" id="joueurs"></div>
@@ -775,7 +781,7 @@ const $=i=>document.getElementById(i), son=$("son");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let cfg=Object.assign({themes:["ch","no"],decs:DECS.map(d=>d[0]),nb:15,noms:lire("bt-cfg",{}).noms||[]},lire("bt2-cfg",{})), cache=lire("bt2-cache",{}), exclus=lire("bt2-exclus",[]), joues=lire("bt2-joues",[]);
+let cfg=Object.assign({themes:["ch","no"],decs:DECS.map(d=>d[0]),nb:15,dec:false,intro:false,noms:lire("bt-cfg",{}).noms||[]},lire("bt2-cfg",{})), cache=lire("bt2-cache",{}), exclus=lire("bt2-exclus",[]), joues=lire("bt2-joues",[]);
 let G=null, suivante=null, tour=0, jetonVerif=0;
 
 /* ===== Recherche des extraits : Apple d'abord, Deezer en secours ===== */
@@ -840,6 +846,7 @@ const choisis=()=>THEMES.filter(t=>cfg.themes.includes(t.id));
 function disques(){const tout=cfg.decs.length===DECS.length;
  $("themes").innerHTML=THEMES.map(t=>{const n=titres(t).length;return `<button class="theme" data-t="${t.id}" aria-pressed="${n>0&&cfg.themes.includes(t.id)}" ${n?"":"disabled"} style="--c:${t.c};--t:${t.t}"><span class="disque"></span><span class="poch"><span class="gros">${t.nom}</span><small>${n?n+" titre"+(n>1?"s":""):"Rien ici"}</small></span></button>`}).join("");
  $("decs").innerHTML=`<button data-d="*" aria-pressed="${tout}">Toutes</button>`+DECS.map(([d,n])=>`<button data-d="${d}" aria-pressed="${!tout&&cfg.decs.includes(d)}">${n}</button>`).join("");
+ $("regles").innerHTML=[["dec","Bonus décennie"],["intro","Extrait court"]].map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==="dec"?bonusDec():cfg[k]}" ${k==="dec"&&cfg.decs.length<2?"disabled":""}>${n}</button>`).join("");
  compter()}
 function compter(){const n=choisis().reduce((a,t)=>a+titres(t).length,0);$("compte").textContent=n?n+" titre"+(n>1?"s":"")+" dans votre sélection"+(n<cfg.nb?", la partie sera plus courte que prévu":""):"Aucun titre dans votre sélection"}
 /* « Toutes » puis un clic sur une décennie : on ne garde qu'elle ; les suivantes s'ajoutent */
@@ -857,6 +864,7 @@ function accueil(){son.pause();jetonVerif++;tour++;voir("accueil");
 $("themes").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t,on=!cfg.themes.includes(t);
  cfg.themes=on?[...cfg.themes,t]:cfg.themes.filter(x=>x!==t);b.setAttribute("aria-pressed",on);ecrire("bt2-cfg",cfg);compter()};
 $("nb").onclick=e=>{if(e.target.dataset.n){cfg.nb=+e.target.dataset.n;ecrire("bt2-cfg",cfg);[...$("nb").children].forEach(b=>b.setAttribute("aria-pressed",b===e.target));compter()}};
+$("regles").onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];ecrire("bt2-cfg",cfg);e.target.setAttribute("aria-pressed",cfg[k])};
 $("ajout").onsubmit=e=>{e.preventDefault();const v=$("nom").value.trim();$("nom").focus();if(!v)return;
  if(cfg.noms.length>=10){$("msg").textContent="10 joueurs maximum. Regroupez-vous en équipes.";return}
  if(cfg.noms.some(x=>net(x)===net(v)&&x.toLowerCase()===v.toLowerCase())){$("msg").textContent="Ce prénom est déjà pris.";return}
@@ -865,7 +873,13 @@ $("liste").onclick=e=>{if(e.target.dataset.i){cfg.noms.splice(+e.target.dataset.
 
 /* ===== Partie ===== */
 const melange=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const signe=()=>[...cfg.themes].sort()+"|"+[...cfg.decs].sort();
+const signe=()=>[...cfg.themes].sort()+"|"+[...cfg.decs].sort()+(bonusDec()?"|dec":"")+(cfg.intro?"|intro":"");
+/* règles en option. Bonus décennie : sans intérêt si une seule décennie est choisie.
+   Extrait court : [secondes, points de la réponse principale], G.pal = palier en cours */
+const bonusDec=()=>cfg.dec&&cfg.decs.length>1;
+const PAL=[[3,3],[10,2],[30,1]];
+const limite=()=>cfg.intro&&!$("jeu").hidden&&G&&G.ch&&!G.vu&&G.pal<2?PAL[G.pal][0]:Infinity;
+const valeur=x=>cfg.intro&&+x===0?PAL[G.pal][1]:1;
 /* alterne les thèmes, écarte ce qui a été joué dans la partie, garde pour la fin les titres des parties précédentes */
 function composer(faits){
  const piles=choisis().map(t=>melange(titres(t).map(c=>c.id).filter(i=>!faits.includes(i))));
@@ -890,7 +904,7 @@ $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())retur
  const pool=composer(faits);
  if(!pool.length)return $("msg").textContent="Tous les titres de cette sélection ont déjà été joués. Ajoutez un disque ou une décennie.";
  /* la chanson interrompue ne compte que si elle a été révélée ou a donné des points */
- const no=v.fini||(v.ch&&(v.vu||v.j.some(x=>x.p[0]+x.p[1])))?v.no:Math.max(0,v.no-1);
+ const no=v.fini||(v.ch&&(v.vu||v.j.some(x=>x.p.some(Boolean))))?v.no:Math.max(0,v.no-1);
  G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false};
  suivante=null;voir("jeu");avancer()};
 $("categorie").onclick=()=>{garder();accueil()};
@@ -901,13 +915,13 @@ function preparer(){if(suivante)return suivante;const g=G;
  const p=(async()=>{while(g.pool.length){const id=g.pool[0],c=CH[id];if(!c){g.pool.shift();continue}
    const r=await trouver(c);g.pool.shift();if(r){return{id,r}}}return null})();
  p.catch(()=>{if(suivante===p)suivante=null});return suivante=p}
-const marque=()=>G.j.some(j=>j.p[0]+j.p[1]);
+const marque=()=>G.j.some(j=>j.p.some(Boolean));
 async function avancer(change){const t=++tour;if(change&&marque())change=false;son.pause();arc(0);
  if(!change&&G.no>=G.total)return finir();
  /* les points restent toujours acquis ; une chanson sans point peut être remplacée sans compter */
  G.j.forEach(j=>j.p=[0,0]);
  if(!change)G.no++;
- G.ch=G.r=null;G.vu=false;dessiner();
+ G.ch=G.r=null;G.vu=false;G.pal=0;dessiner();
  let x;try{x=await preparer()}catch{if(t!==tour)return;if(!change)G.no--;const m=panne();$("titre").textContent=m[0];$("titre").className="long";$("artiste").textContent=m[1];
   $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(change);return}
  if(t!==tour)return;suivante=null;
@@ -927,31 +941,38 @@ son.onerror=async()=>{if($("jeu").hidden||!G||!G.ch||!son.getAttribute("src"))re
 const arc=p=>$("arc").setAttribute("stroke-dasharray",p+" 100");
 const IC={p:'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>'};
 function etat(){const on=!son.paused&&!son.ended;$("boule").classList.toggle("joue",on);$("play").innerHTML=on?IC.s:IC.p;
- if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":son.ended?"Alors, une idée ?":"Prêts ?"}
+ if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":son.ended||son.currentTime>=limite()?"Alors, une idée ?":"Prêts ?"}
 ["play","playing","pause","ended"].forEach(e=>son.addEventListener(e,etat));
-(function b(){if(son.duration&&!$("jeu").hidden)arc(Math.min(100,son.currentTime/son.duration*100));requestAnimationFrame(b)})();
+/* timeupdate prend le relais quand l'onglet est en arrière-plan */
+const borner=()=>{if(!son.paused&&son.currentTime>=limite())son.pause()};
+son.addEventListener("timeupdate",borner);
+(function b(){borner();if(son.duration&&!$("jeu").hidden)arc(Math.min(100,son.currentTime/Math.min(son.duration,limite())*100));requestAnimationFrame(b)})();
 const libelle=()=>$("passer").textContent=!marque()?"Changer de chanson":G.no>=G.total?"Voir le podium":"Chanson suivante";
-function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre");
- $("ou").textContent="Chanson "+G.no+" sur "+G.total+(c?", "+(/^(di|fi)$/.test(c.th.id)?c.th.nom:c.th.nom[0].toLowerCase()+c.th.nom.slice(1))+", "+(c.d==="60"?"années 60 et avant":c.d==="10"?"depuis 2010":"années "+(c.d==="00"?"2000":c.d)):"");
+function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
+ const an=c?(c.d==="60"?"années 60 et avant":c.d==="10"?"depuis 2010":"années "+(c.d==="00"?"2000":c.d)):"";
+ $("ou").textContent="Chanson "+G.no+" sur "+G.total+(c?", "+(/^(di|fi)$/.test(c.th.id)?c.th.nom:c.th.nom[0].toLowerCase()+c.th.nom.slice(1))+(bd&&!vu?"":", "+an):"");
  $("boule").style.setProperty("--c",c?c.th.c:"#e02b45");
  $("play").style.backgroundImage=vu&&G.r.img?`linear-gradient(#0003,#0003),url("${encodeURI(G.r.img)}")`:"";
  $("play").disabled=$("debut").disabled=$("passer").disabled=!c;$("passer").hidden=vu;libelle();
+ $("plus").hidden=!(cfg.intro&&c&&!vu&&G.pal<2);if(!$("plus").hidden)$("plus").textContent=(G.pal?"Tout l'extrait":"10 secondes")+", "+PAL[G.pal+1][1]+(G.pal?" point":" points");
  const der=G.no>=G.total;
  $("suite").disabled=!c;$("suite").textContent=vu?(der?"Voir le podium":"Chanson suivante"):"Révéler la réponse";$("suite").onclick=vu?()=>avancer(false):reveler;
  if(!c){ti.textContent="On cherche le disque…";$("artiste").textContent=$("info").textContent=""}
- else if(vu){ti.textContent=c.a;$("artiste").textContent=c.b;$("info").textContent=c.th.mode&&c.th.mode!=="fi"?(c.sa&&c.th.mode!=="di"?"« "+c.st+" », ":"")+"interprété par "+G.r.artiste:""}
- else{$("artiste").textContent=c.th.q||"Quel titre, quel artiste ?";$("info").textContent="";etat()}
+ else if(vu){ti.textContent=c.a;$("artiste").textContent=c.b;$("info").textContent=(bd?an[0].toUpperCase()+an.slice(1)+". ":"")+(c.th.mode&&c.th.mode!=="fi"?(c.sa&&c.th.mode!=="di"?"« "+c.st+" », ":"")+"interprété par "+G.r.artiste:"")}
+ else{$("artiste").textContent=(c.th.q||"Quel titre, quel artiste ?")+(bd?" Et la décennie"+({fi:" du film",di:" du film",se:" de la série",da:" de diffusion en France"}[c.th.mode]||"")+" ?":"");$("info").textContent="";etat()}
  ti.className=vu&&c.a.length>22?"long":"";
  const k=G.j.length;$("joueurs").style.setProperty("--n",k>6?Math.ceil(k/2):k);
- const pts=c?c.th.pts:["Titre","Artiste"];
- $("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div><div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}</button>`).join("")}</div></div>`).join("")}
+ const pts=[...(c?c.th.pts:["Titre","Artiste"]),...(bd?["Décennie"]:[])];
+ $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);
+ $("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div><div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div></div>`).join("")}
 $("joueurs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=G.j[b.dataset.i];
- if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;j.p[x]=j.p[x]?0:1;j.s+=j.p[x]?1:-1;b.setAttribute("aria-pressed",!!j.p[x]);libelle()}
+ if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;const v=j.p[x]||0;j.p[x]=v?0:valeur(x);j.s+=v?-v:j.p[x];b.setAttribute("aria-pressed",!!j.p[x]);if(cfg.intro)b.textContent=b.textContent.replace(/\d$/,j.p[x]||valeur(x));libelle()}
  const s=b.closest(".joueur").querySelector("b");s.textContent=j.s;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop");garder()};
 function reveler(){if(!G.ch||G.vu)return;G.vu=true;dessiner();garder()}
-const bascule=()=>{if(!G||!G.ch)return;ecoute=son.paused||son.ended;ecoute?son.play().catch(()=>{}):son.pause()};
+const bascule=()=>{if(!G||!G.ch)return;ecoute=son.paused||son.ended;if(ecoute&&son.currentTime>=limite())son.currentTime=0;ecoute?son.play().catch(()=>{}):son.pause()};
 $("play").onclick=bascule;
 $("debut").onclick=()=>{ecoute=true;son.currentTime=0;son.play().catch(()=>{})};
+$("plus").onclick=()=>{G.pal++;garder();dessiner();$("debut").click()};
 $("passer").onclick=()=>avancer(true);
 let sur=0;$("quitter").onclick=()=>{if(Date.now()-sur<4000){sur=0;$("quitter").textContent="Terminer la partie";finir()}else{sur=Date.now();$("quitter").textContent="Appuyez encore pour terminer";setTimeout(()=>$("quitter").textContent="Terminer la partie",4000)}};
 /* Espace active le bouton choisi avec Tab ; sinon, même après un clic, c'est lecture ou pause */

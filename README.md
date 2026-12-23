@@ -8,6 +8,13 @@ Toute l'appli tient dans `index.html` : pas de serveur, pas de clé, pas d'étap
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils.
 
+## Règles en option
+
+À activer sur l'accueil, séparément ou ensemble :
+
+- **Bonus décennie** : 1 point de plus pour la bonne décennie, cachée jusqu'à la révélation. Indisponible si une seule décennie est choisie.
+- **Extrait court** : la réponse principale vaut 3 points après 3 secondes, 2 après 10 secondes, 1 avec tout l'extrait. La seconde réponse vaut toujours 1 point.
+
 ## Ajouter ou retirer une chanson
 
 Dans `index.html`, cherchez `LES CHANSONS`. Une ligne = un titre, rangé par catégorie et par décennie. Le format est rappelé au-dessus de chaque catégorie.
