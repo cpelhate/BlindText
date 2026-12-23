@@ -1,6 +1,6 @@
 # Conception : buzzer sur téléphone
 
-Date : 23 décembre 2026. Statut : à valider. À mettre en ligne après la soirée du 24 décembre 2026.
+Date : 23 décembre 2026. Statut : validée. À mettre en ligne après la soirée du 24 décembre 2026.
 
 ## But
 
