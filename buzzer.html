@@ -36,7 +36,7 @@ form button{background:var(--canne);color:#fff;border-radius:.7em;padding:.7em 1
 <div id="noms" hidden></div>
 <div id="jouer" hidden><button id="buzz"></button><button id="changer">Changer de nom</button></div>
 
-<script src="https://cdn.jsdelivr.net/npm/ably@2.30.0/build/ably.min.js" integrity="sha384-MoE/HqOZDV2tydBwgMCyQ4JcofBa0KR0KYH7IjdEUtt5Q2zari7P29NzaUU4E2Pi" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js" integrity="sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om" crossorigin="anonymous"></script>
 <script>
 const $=i=>document.getElementById(i);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -68,9 +68,9 @@ function recevoir(m){partie=m.data;const n=moi.nom,a=n&&partie.pris[n];
  noter();dessiner()}
 function connecter(){if(client)client.close();
  enligne=false;
- const c=client=new Ably.Realtime({authUrl:"/api/jeton",authParams:{code,id:moi.id},clientId:moi.id,queueMessages:false,echoMessages:false});
+ const c=client=AblyPubSub.createClient({authUrl:"/api/jeton",authParams:{code,id:moi.id},clientId:moi.id,queueMessages:false,echoMessages:false});
  canal=c.channels.get("bt:"+code);const k=canal;
- c.connection.on(e=>{if(c!==client)return;enligne=e.current==="connected";if(enligne)k.presence.enter().catch(()=>{});dessiner()});
+ c.connection.on(e=>{if(c!==client)return;enligne=e.current==="connected";if(enligne)k.attach().then(()=>k.presence.enter()).catch(()=>{});dessiner()});
  /* l'arrivée d'un téléphone déclenche l'envoi de l'état par l'écran principal */
  k.subscribe("etat",m=>{if(c===client)recevoir(m)}).catch(()=>{});
  dessiner()}
@@ -95,7 +95,7 @@ addEventListener("hashchange",()=>location.reload());
 $("saisie").onsubmit=e=>{e.preventDefault();location.hash=$("code").value.trim().toUpperCase()};
 
 if(!/^[A-HJ-NP-Z2-9]{6}$/.test(code)){$("saisie").hidden=false;$("info").textContent=code?"Ce code n'est pas valable.":"Entrez le code affiché sur l'écran principal."}
-else if(!window.Ably)$("info").textContent="Le buzzer ne se charge pas. Vérifiez Internet, puis rechargez la page.";
+else if(!window.AblyPubSub)$("info").textContent="Le buzzer ne se charge pas. Vérifiez Internet, puis rechargez la page.";
 else connecter();
 </script>
 </body>
