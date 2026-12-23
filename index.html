@@ -909,7 +909,7 @@ async function avancer(change){const t=++tour;if(change&&marque())change=false;s
  if(!change)G.no++;
  G.ch=G.r=null;G.vu=false;dessiner();
  let x;try{x=await preparer()}catch{if(t!==tour)return;if(!change)G.no--;const m=panne();$("titre").textContent=m[0];$("titre").className="long";$("artiste").textContent=m[1];
-  $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(false);return}
+  $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(change);return}
  if(t!==tour)return;suivante=null;
  if(!x){G.no--;return finir()}
  G.ch=x.id;G.r=x.r;G.faits=[...(G.faits||[]),x.id];joues=[...joues.filter(i=>i!==x.id),x.id].slice(-250);ecrire("bt2-joues",joues);
