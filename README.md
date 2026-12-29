@@ -10,7 +10,13 @@ Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur
 
 ## Maître du jeu
 
-À l'accueil, sous « Qui mène le jeu ? », choisissez « Un téléphone ». Le premier téléphone qui scanne le QR code voit les réponses et pilote la partie : pause, réécouter, révéler, changer de chanson, chanson suivante. Les points se donnent sur l'écran du salon, dont tous les boutons restent actifs.
+À l'accueil, sous « Qui mène le jeu ? », choisissez « Un téléphone ». Le premier téléphone qui scanne le QR code voit les réponses et pilote la partie : pause, réécouter, révéler, changer de chanson, chanson suivante. L'écran du salon garde tous ses boutons.
+
+Il juge aussi les réponses. Quand un joueur buzze, ou qu'il touche le prénom de celui qui répond à voix haute, la musique s'arrête :
+
+- **Juste :** il coche ce qui est trouvé et les points sont donnés. Si tout est trouvé, la réponse se révèle ; sinon, il relance la musique pour le reste ou révèle.
+- **Faux :** la musique repart et le joueur est bloqué 5 secondes, sans perdre de point.
+- **Corriger les points :** ajoute ou retire 1 point à un joueur.
 
 « Passer le rôle », sur ce téléphone, affiche un QR code pour le suivant. Depuis le salon, « Changer de maître du jeu » retire le rôle aussitôt.
 
@@ -22,7 +28,7 @@ Les réponses passent par un canal que les téléphones des joueurs ne peuvent p
 
 - **Bonus décennie** : 1 point de plus pour la bonne décennie, cachée jusqu'à la révélation. Indisponible si une seule décennie est choisie.
 - **Extrait court** : la réponse principale vaut 3 points après 3 secondes, 2 après 10 secondes, 1 avec tout l'extrait. La seconde réponse vaut toujours 1 point.
-- **Buzzers** : chaque joueur scanne le QR code, choisit son nom et buzze depuis son téléphone. Le premier appui met la musique en pause. Relancer la musique rouvre les buzzers.
+- **Buzzers** : chaque joueur scanne le QR code, choisit son nom et buzze depuis son téléphone. Le premier appui met la musique en pause. Relancer la musique rouvre les buzzers, sauf 5 secondes pour un joueur dont le maître du jeu a refusé la réponse.
 
 ### Mettre en service les téléphones
 

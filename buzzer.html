@@ -6,7 +6,7 @@
 <meta name="robots" content="noindex">
 <title>Buzzer, le blind test de Noël</title>
 <style>
-:root{--pin:#0d4a3c;--pin2:#093529;--neige:#f4faf6;--canne:#e02b45;--mandarine:#ffb02e;--givre:#bfe3d5;--encre:#0a2a22}
+:root{--pin:#0d4a3c;--neige:#f4faf6;--canne:#e02b45;--mandarine:#ffb02e;--givre:#bfe3d5;--encre:#0a2a22}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
 body{font:600 1.15rem/1.35 system-ui,sans-serif;background:var(--pin);color:var(--neige);min-height:100vh;min-height:100dvh;padding:1.5rem;display:flex;flex-direction:column;gap:1.2rem;text-align:center;-webkit-user-select:none;user-select:none}
@@ -24,7 +24,7 @@ form button{background:var(--canne);color:#fff;border-radius:.7em;padding:.7em 1
 #jouer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
 #buzz{width:min(82vw,62vh);aspect-ratio:1;border-radius:50%;background:var(--canne);color:#fff;font-size:2rem;line-height:1.15;padding:.6em;overflow-wrap:anywhere;box-shadow:0 .4em 0 #8f1428}
 #buzz:active:not(:disabled){transform:translateY(.25em);box-shadow:0 .15em 0 #8f1428}
-#buzz:disabled{background:var(--pin2);color:var(--givre);box-shadow:none;cursor:default}
+#buzz:disabled{background:var(--givre);color:var(--encre);box-shadow:none;cursor:default}
 #buzz.gagne{background:var(--mandarine);color:var(--encre)}
 #changer{background:none;text-decoration:underline;color:var(--givre);padding:.5em}
 </style>
@@ -49,7 +49,7 @@ if(moi.code!==code){moi.code=code;moi.nom=null}
 noter();
 
 /* partie : dernier état reçu de l'écran principal, seul arbitre */
-let client=null,canal=null,partie=null,enligne=false,envoye=0,avis="";
+let client=null,canal=null,partie=null,enligne=false,envoye=0,avis="",fin=0,horloge=0;
 function dessiner(){
  const nom=moi.nom;
  $("noms").hidden=!partie||!!nom;$("jouer").hidden=!partie||!nom;
@@ -57,14 +57,17 @@ function dessiner(){
  $("info").textContent=!enligne?"Reconnexion…":avis||(!partie?"En attente de l'écran principal. Vérifiez le code "+code+".":nom?"":partie.noms.length?"Qui êtes-vous ?":"Ajoutez d'abord des joueurs sur l'écran principal.");
  if(!partie)return;
  $("noms").innerHTML=partie.noms.map(n=>`<button data-n="${esc(n)}" ${!enligne||(partie.pris[n]&&partie.pris[n]!==moi.id)?"disabled":""}>${esc(n)}</button>`).join("");
- const g=partie.gagnant,pret=enligne&&partie.ouvert&&envoye!==partie.manche;
+ const g=partie.gagnant,bloque=Math.max(0,Math.ceil((fin-Date.now())/1000)),pret=enligne&&partie.ouvert&&!bloque&&envoye!==partie.manche;
+ clearTimeout(horloge);if(bloque)horloge=setTimeout(dessiner,200);
  $("buzz").disabled=!pret;$("buzz").classList.toggle("gagne",enligne&&!!g&&g===nom);
- $("buzz").textContent=!enligne?"Reconnexion…":g?g===nom?"À vous de répondre !":g+" a buzzé":!partie.ouvert?"Attendez la musique":pret?"BUZZ !":"Envoyé…"}
+ $("buzz").textContent=!enligne?"Reconnexion…":g?g===nom?"À vous de répondre !":g+" a buzzé":bloque?"Bloqué "+bloque+" s":!partie.ouvert?"Attendez la musique":pret?"BUZZ !":"Envoyé…"}
 const rejoindre=()=>canal.publish("rejoindre",{nom:moi.nom}).catch(()=>{});
 function recevoir(m){partie=m.data;const n=moi.nom,a=n&&partie.pris[n];
  if(n&&!partie.noms.includes(n))moi.nom=null;
  else if(a&&a!==moi.id){moi.nom=null;avis=n+" est déjà pris."}
  else if(n&&!a)rejoindre();
+ /* après une erreur : le salon envoie la durée restante, les horloges des téléphones pouvant différer */
+ const r=moi.nom&&partie.bloques&&partie.bloques[moi.nom];fin=r?Date.now()+r:0;if(r)envoye=0;
  noter();dessiner()}
 function connecter(){if(client)client.close();
  enligne=false;

@@ -193,7 +193,7 @@ Option désactivée par défaut, avec Ably. Voir [la conception](superpowers/spe
 
 ### Téléphone du maître du jeu (ajouté depuis)
 
-Option désactivée par défaut, page `maitre.html`. Voir [la conception et la suite de la feuille de route](superpowers/specs/2026-12-29-maitre-du-jeu-design.md).
+Option désactivée par défaut, page `maitre.html`. Voir [la conception et la suite de la feuille de route](superpowers/specs/2026-12-29-maitre-du-jeu-design.md), puis [le jugement des réponses et le fond clair](superpowers/specs/2026-12-29-jugement-points-design.md).
 
 ## 8. Méthode Git et Vercel
 

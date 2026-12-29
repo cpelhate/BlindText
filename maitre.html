@@ -7,35 +7,48 @@
 <meta name="referrer" content="no-referrer">
 <title>Maître du jeu, le blind test de Noël</title>
 <style>
-:root{--pin:#0d4a3c;--pin2:#093529;--neige:#f4faf6;--canne:#c41f39;--mandarine:#ffb02e;--givre:#bfe3d5;--encre:#0a2a22}
+:root{--pin:#0d4a3c;--neige:#f4faf6;--menthe:#cfeee0;--mandarine:#ffb02e;--encre:#0a2a22}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font:600 1.1rem/1.35 system-ui,sans-serif;background:var(--pin);color:var(--neige);min-height:100vh;min-height:100dvh;padding:1.2rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:1rem;-webkit-user-select:none;user-select:none}
+body{font:600 1.1rem/1.35 system-ui,sans-serif;background:var(--neige);color:var(--encre);min-height:100vh;min-height:100dvh;padding:1.2rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:1rem;-webkit-user-select:none;user-select:none}
 h1{font-size:1.6rem;line-height:1.1}
-button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:var(--pin2);border-radius:.7em;padding:.9em .5em;min-height:3.4rem;width:100%}
-button.fort{background:var(--canne);color:#fff;min-height:4.4rem;font-size:1.25rem}
-button.lien{background:none;text-decoration:underline;color:var(--givre);padding:.4em;min-height:2.75rem;font-weight:600}
-button:disabled{opacity:.45;cursor:default}
-:focus-visible{outline:4px solid var(--mandarine);outline-offset:3px}
-#ou,#suivant{color:var(--givre);font-size:.95rem}
-#carte{background:var(--neige);color:var(--encre);border-radius:.9rem;padding:1rem;overflow-wrap:anywhere}
+button{font:inherit;font-weight:800;color:inherit;border:2px solid var(--pin);cursor:pointer;touch-action:manipulation;background:var(--menthe);border-radius:.7em;padding:.5em;min-height:3.2rem;width:100%;overflow-wrap:anywhere}
+button.fort{background:var(--mandarine);min-height:4rem;font-size:1.25rem}
+button.faux{background:#ffc9d1}
+button[aria-pressed=true]{background:#fff;border:4px solid #a35a00}
+button.lien{background:none;border:0;text-decoration:underline;color:var(--pin);padding:.4em;min-height:2.75rem;font-weight:600}
+button:disabled{background:#dfe5e2;color:#43524d;border-color:#8b9a95;cursor:default}
+button.lien:disabled{background:none}
+:focus-visible{outline:4px solid var(--encre);outline-offset:3px}
+#ou,#suivant,#trouve{color:var(--pin);font-size:1rem}
+#carte{background:#fff;border:2px solid var(--pin);border-radius:.9rem;padding:1rem;overflow-wrap:anywhere}
 #titre{font-size:1.75rem;line-height:1.1}#artiste{font-size:1.25rem;margin-top:.3rem}
 #credit,#dec{font-weight:500;margin-top:.3rem}#dec::first-letter{text-transform:uppercase}
-#info{min-height:1.4em;color:var(--mandarine);font-weight:700;font-size:1.2rem}
-#deux{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}#deux.seul{grid-template-columns:1fr}
-#bas{margin-top:auto;display:grid;gap:.7rem}
-#qr{background:var(--neige);border-radius:.9rem;padding:.5rem}#qr svg{display:block;width:100%;max-height:60vh}
+#info{min-height:1.4em;font-weight:700;font-size:1.2rem}
+#deux,#choix,#noms{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}#choix.trois{grid-template-columns:1fr}#deux.seul{grid-template-columns:1fr}
+#points{display:grid;gap:.5rem}#points div{display:grid;grid-template-columns:1fr 3.4rem 2.6rem 3.4rem;gap:.4rem;align-items:center;text-align:center}#points span{text-align:left;overflow-wrap:anywhere}
+#bas{margin-top:auto;display:grid;gap:.6rem}#pied{display:flex}
+/* reste visible quand la liste des joueurs dépasse l'écran */
+#suite{position:sticky;bottom:.6rem;box-shadow:0 0 0 .6rem var(--neige)}
+/* plus de 6 prénoms : tout doit tenir sans défiler */
+.serre{gap:.6rem;padding-top:.7rem}.serre #noms{grid-template-columns:repeat(3,1fr);gap:.4rem}.serre #noms button{min-height:2.75rem;padding:.2em;line-height:1.1;font-size:1rem}.serre #carte{padding:.6rem .9rem}.serre #suite{min-height:3.4rem}
+#qr{background:#fff;border-radius:.9rem;padding:.5rem}#qr svg{display:block;width:100%;max-height:60vh}
 </style>
 </head>
 <body>
 <p id="ou"></p>
 <div id="carte" hidden><h1 id="titre"></h1><p id="artiste"></p><p id="credit"></p><p id="dec"></p></div>
 <p id="info" role="status"></p>
+<p id="trouve"></p>
+<div id="choix" hidden></div>
+<div id="points" hidden></div>
 <div id="qr" hidden></div>
 <div id="deux"><button data-a="lire" id="lire"></button><button data-a="reecouter" id="reecouter">Réécouter</button></div>
 <button data-a="plus" id="plus"></button>
+<div id="repond" hidden><p id="qui"></p><div id="noms"></div></div>
 <p id="suivant"></p>
-<div id="bas"><button data-a="passer" id="passer"></button><button class="fort" data-a="suite" id="suite"></button><button class="lien" data-a="inviter" id="role"></button></div>
+<div id="bas"><button data-a="passer" id="passer"></button><button class="fort" data-a="juger" id="valider"></button><button class="faux" data-a="faux" id="faux"></button><button class="lien" data-a="erreur" id="erreur"></button><div id="pied"><button class="lien" data-l="points" id="corriger"></button><button class="lien" data-a="inviter" id="role"></button></div></div>
+<button class="fort" data-a="suite" id="suite"></button>
 
 <script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js" integrity="sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om" crossorigin="anonymous"></script>
 <script>
@@ -49,9 +62,13 @@ const valable=/^[0-9a-f]{32}$/.test(invite);
 if(valable)try{localStorage.setItem("bt-maitre",JSON.stringify(moi))}catch{}
 
 /* partie : dernier état reçu du salon, seul arbitre. envoi : un ordre attend sa réponse */
-let client=null,canal=null,partie=null,enligne=false,salon=false,fini=false,envoi=0,tape=0,refus=false;
+let client=null,canal=null,partie=null,enligne=false,salon=false,fini=false,envoi=0,tape=0,refus=false,lent=false;
+/* propres à ce téléphone : parties cochées pour le jugement à l'étape vue, écran de correction, fins de blocage */
+let coche=[],vue="",corrige=false,fins={},horloge=0;
 const texte=(i,t)=>{$(i).textContent=t||"";$(i).hidden=!t};
-function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",passe=!!p.invite,vu=p.sit==="revele",pret=enligne&&salon&&!envoi&&!fini;
+function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",passe=!!p.invite,vu=p.sit==="revele",pret=enligne&&salon&&!lent&&!fini,juge=c&&!passe&&!vu&&p.juge,libres=c?p.parties.map((x,n)=>({...x,n})).filter(x=>!x.par):[];
+ if(p.etape!==vue){vue=p.etape;coche=[]}if(!c||juge||passe)corrige=false;
+ const jeu=c&&!passe&&!corrige,ecoute=jeu&&!vu&&!juge&&!p.bravo;
  if(fini)partie=null;
  $("carte").hidden=!c||fini||passe;texte("ou",fini||passe?"":p.ou||"Maître du jeu");
  if(c){texte("titre",p.titre);texte("artiste",p.artiste);texte("credit",p.credit);texte("dec",p.dec)}
@@ -63,16 +80,37 @@ function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",pas
   :p.sit==="accueil"?"C'est vous qui menez. Lancez ou reprenez la partie sur l'écran du salon, les réponses s'afficheront ici."
   :p.sit==="recherche"?"On cherche le disque…"
   :p.sit==="panne"||p.sit==="podium"?p.texte
-  :vu?"Réponse affichée au salon":p.buzz?p.buzz+" a buzzé !":p.joue?"Musique en cours":"Musique en pause";
+  :corrige?"Corriger les points":vu?"Réponse affichée au salon":juge?p.juge.nom+(p.juge.buzz?" a buzzé !":" répond"):p.bravo?"Bien joué "+p.bravo+" !":p.joue?"Musique en cours":"Musique en pause";
  const b=(i,t)=>{texte(i,!fini&&t);$(i).disabled=!pret};
- const jeu=c&&!passe;
  $("lire").dataset.a=p.joue?"pause":"lire";
- b("lire",jeu&&(p.joue?"Pause":p.buzz?"Relancer la musique":"Reprendre"));b("reecouter",jeu&&!vu&&!p.buzz&&"Réécouter");
+ const noms=libres.map(x=>x.nom.toLowerCase()).join(" et "),n=coche.length,trouve=c?p.parties.filter(x=>x.par):[];
+ b("lire",jeu&&!juge&&(p.joue?"Pause":p.bravo?"Relancer pour : "+noms:"Reprendre"));$("lire").classList.toggle("fort",!!(jeu&&p.bravo));b("reecouter",ecoute&&"Réécouter");
+ texte("trouve",jeu&&!vu&&(trouve.length?trouve.map(x=>x.nom+" : "+x.par).join(". ")+(libres.length?". Reste : "+noms:"")+".":""));
+ $("choix").hidden=!juge||!libres.length;$("choix").classList.toggle("trois",libres.length>2);
+ if(juge)garnir("choix",libres.map(x=>({t:(coche.includes(x.n)?"✓ ":"")+x.nom+" +"+x.pts,l:"cocher",n:x.n,presse:coche.includes(x.n)})),pret);
+ b("valider",juge&&libres.length&&(n?"Valider, +"+libres.filter(x=>coche.includes(x.n)).reduce((a,x)=>a+x.pts,0)+" pour "+p.juge.nom:"Valider"));if(!n)$("valider").disabled=true;
+ b("faux",juge&&"Faux, relancer la musique");if(n)$("faux").disabled=true;b("erreur",juge&&!p.juge.buzz&&"Je me suis trompé de joueur");
+ designer(ecoute?p.joueurs.map((x,i)=>({...x,i})).filter(x=>!x.tel):[],ecoute?p:{},pret);
+ $("points").hidden=!corrige;if(corrige)lignes(p.joueurs,pret);b("corriger",(corrige||jeu&&!juge)&&(corrige?"Terminé":"Corriger les points"));
  $("deux").classList.toggle("seul",$("reecouter").hidden);
- b("plus",jeu&&!p.buzz&&p.plus);b("passer",jeu&&!p.buzz&&p.passer);b("suite",(jeu||p.sit==="panne")&&!passe&&p.suite);
+ b("plus",ecoute&&p.plus);b("passer",ecoute&&p.passer);b("suite",(jeu||p.sit==="panne")&&!passe&&(!juge||!libres.length)&&p.suite);
  texte("suivant",jeu&&p.suivant&&"Ensuite : "+p.suivant);
- $("role").dataset.a=passe?"annuler":"inviter";b("role",partie&&(passe?"Annuler":"Passer le rôle"));
+ $("role").dataset.a=passe?"annuler":"inviter";b("role",partie&&!juge&&!corrige&&(passe?"Annuler":"Passer le rôle"));
  montrer(passe&&!fini?p.invite:null)}
+
+/* listes de boutons : on ne touche qu'à ce qui change, pour ne pas perdre un appui en cours */
+function garnir(i,l,pret){const z=$(i);while(z.children.length>l.length)z.lastChild.remove();while(z.children.length<l.length)z.append(document.createElement("button"));
+ l.forEach((x,k)=>{const e=z.children[k];if(e.textContent!==x.t)e.textContent=x.t;e.disabled=!pret||!!x.off;e.style.background=x.c&&!e.disabled?x.c:"";
+  for(const[d,v]of[["a",x.a],["l",x.l],["n",x.n]])if(v===undefined)delete e.dataset[d];else e.dataset[d]=v;
+  if(x.presse!==undefined)e.setAttribute("aria-pressed",x.presse)})}
+/* prénoms à toucher : tout le monde sans buzzers, sinon ceux qui n'ont pas de téléphone relié */
+function designer(l,p,pret){clearTimeout(horloge);const r=n=>Math.max(0,Math.ceil(((fins[n]||0)-Date.now())/1000)),bl=(p.joueurs||[]).filter(x=>x.tel&&r(x.nom));
+ $("repond").hidden=!l.length&&!bl.length;$("qui").textContent=(bl.length?"Buzzer bloqué : "+bl.map(x=>x.nom+", "+r(x.nom)+" s").join(". ")+". ":"")+(l.length?"Qui répond ?":"");
+ document.body.classList.toggle("serre",l.length>6);
+ garnir("noms",l.map(x=>({t:x.nom+(r(x.nom)?", "+r(x.nom)+" s":""),a:"designer",n:x.i,c:x.c,off:r(x.nom)})),pret);
+ if(!$("repond").hidden&&Object.keys(fins).some(r))horloge=setTimeout(dessiner,250)}
+function lignes(l,pret){const z=$("points");if(z.children.length!==l.length)z.innerHTML=l.map((x,i)=>`<div><span></span><button data-a="point" data-n="${i}" data-d="-1">−</button><b></b><button data-a="point" data-n="${i}" data-d="1">+</button></div>`).join("");
+ l.forEach((x,i)=>{const[n,m,s,q]=z.children[i].children;n.textContent=x.nom;s.textContent=x.s;m.disabled=q.disabled=!pret;m.setAttribute("aria-label","Retirer un point à "+x.nom);q.setAttribute("aria-label","Ajouter un point à "+x.nom)})}
 
 /* QR code du prochain maître du jeu */
 let montre=null;
@@ -88,7 +126,7 @@ function connecter(){if(client)client.close();enligne=false;
  const presence=async()=>{try{const l=await k.presence.get();if(ici())salon=l.some(m=>m.clientId==="ecran")}catch{}if(ici())dessiner()};
  const saluer=n=>{if(n>15||!ici()||partie||!enligne)return;if(n>4){refus=true;dessiner()}
   porte.publish("prendre",{cle:moi.cle}).catch(()=>{});setTimeout(saluer,2000,n+1)};
- k.subscribe("etat",m=>{if(!ici())return;partie=m.data;salon=true;envoi=0;dessiner()}).catch(()=>{});
+ k.subscribe("etat",m=>{if(!ici())return;partie=m.data;salon=true;envoi=0;lent=false;fins={};for(const n in partie.bloques)fins[n]=Date.now()+partie.bloques[n];dessiner()}).catch(()=>{});
  k.subscribe("fini",()=>{if(!ici())return;fini=true;partie=null;dessiner();c.close()}).catch(()=>{});
  k.presence.subscribe(presence).catch(()=>{});
  c.connection.on(e=>{if(!ici()||e.current==="connecting")return;enligne=e.current==="connected";dessiner();
@@ -96,10 +134,14 @@ function connecter(){if(client)client.close();enligne=false;
  dessiner()}
 
 /* un appui à la fois : le bouton suivant peut prendre la place de celui qu'on vient de toucher */
-document.body.onclick=e=>{const a=e.target.dataset.a;if(!a||e.target.disabled||Date.now()-tape<500)return;tape=Date.now();
- const n=envoi=tape;dessiner();veiller();
- const rendre=()=>{if(envoi===n){envoi=0;dessiner()}};setTimeout(rendre,2500);
- canal.publish("ordre",{action:a,etape:partie&&partie.etape}).catch(rendre)};
+document.body.onclick=e=>{const{a,l,n:x,d}=e.target.dataset;if(e.target.disabled)return;
+ if(l==="points"){corrige=!corrige;tape=Date.now();return dessiner()}
+ if(l==="cocher"){coche=coche.includes(+x)?coche.filter(y=>y!==+x):[...coche,+x];return dessiner()}
+ if(!a||envoi||(a!=="point"&&Date.now()-tape<500))return;tape=Date.now();
+ const n=envoi=tape;veiller();
+ const rendre=()=>{if(envoi===n){envoi=0;lent=false;dessiner()}};setTimeout(rendre,2500);setTimeout(()=>{if(envoi===n){lent=true;dessiner()}},400);
+ const o={action:a,etape:partie&&partie.etape};if(x!==undefined)o.i=+x;if(d)o.d=+d;if(a==="juger")o.ok=coche;
+ canal.publish("ordre",o).catch(rendre)};
 
 /* garde l'écran allumé, si le navigateur le permet */
 let verrou=null;
