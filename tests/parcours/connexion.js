@@ -53,7 +53,7 @@ parcours(async ({ url, service, controle, attendre, salon, invitation, maitre, b
 
   await s.click("#manche"); await s.click("#reprendre");
   await attendre(async () => (await etat(s)).ch);
-  await appuyer(t, "suite"); await attendre(async () => (await etat(s)).vu && await actif(t, "suite"));
+  await appuyer(t, "suite"); await attendre(async () => await info(t) === "Réponse affichée au salon");
   const no = (await etat(s)).no;
   await t.evaluate(() => { const etape = partie.etape; canal.publish("ordre", { action: "suite", etape }); canal.publish("ordre", { action: "suite", etape }) });
   await s.waitForTimeout(700);
