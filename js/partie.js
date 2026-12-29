@@ -1,6 +1,6 @@
 /* ===== Partie ===== */
 const melange=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const signe=()=>[...cfg.themes].sort()+"|"+[...cfg.decs].sort()+(bonusDec()?"|dec":"")+(cfg.intro?"|intro":"");
+const signe=()=>choisis().map(t=>t.id).sort()+"|"+[...cfg.decs].sort()+(bonusDec()?"|dec":"")+(cfg.intro?"|intro":"");
 /* règles en option. Bonus décennie : sans intérêt si une seule décennie est choisie.
    Extrait court : [secondes, points de la réponse principale], G.pal = palier en cours */
 const bonusDec=()=>cfg.dec&&cfg.decs.length>1;
@@ -13,7 +13,7 @@ function composer(faits){
  const pool=[];while(piles.some(p=>p.length))melange(piles.filter(p=>p.length)).forEach(p=>pool.push(p.shift()));
  return pool.sort((a,b)=>joues.includes(a)-joues.includes(b))}
 function pret(){if($("nom").value.trim())$("ajout").requestSubmit();
- if(!cfg.themes.length){$("msg").textContent="Choisissez au moins un disque.";return false}
+ if(!choisis().length){$("msg").textContent="Choisissez au moins un disque.";return false}
  if(!cfg.noms.length){$("msg").textContent="Ajoutez au moins un joueur.";$("nom").focus();return false}
  return true}
 /* ===== Jugement par le maître du jeu =====

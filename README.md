@@ -8,6 +8,15 @@ Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dan
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
+## Ambiances
+
+À l'accueil, « Quelle ambiance ? » change le titre et les couleurs de l'écran du salon : Toute l'année, Noël, Anniversaire ou Été. Un titre personnalisé peut remplacer celui de l'ambiance.
+
+- Le disque « Chansons de Noël » n'est proposé que dans l'ambiance Noël.
+- Sans choix, c'est Noël en décembre et « Toute l'année » le reste du temps.
+- Les téléphones gardent les mêmes couleurs dans toutes les ambiances.
+- Les titres et les couleurs sont dans `js/ambiance.js`.
+
 ## Chansons de la partie et palmarès
 
 Au podium, « Voir les chansons » montre qui a trouvé quoi et permet de réécouter chaque extrait. « Palmarès » garde les victoires d'une soirée à l'autre ; il est aussi accessible depuis l'accueil.

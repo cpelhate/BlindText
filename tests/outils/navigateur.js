@@ -24,12 +24,13 @@ async function parcours(scenario) {
   const controle = (nom, vrai, detail) => { vrai ? reussis++ : rates++; console.log((vrai ? "ok    " : "ÉCHEC ") + nom + (vrai || detail === undefined ? "" : " " + JSON.stringify(detail))) };
 
   /* chaque appareil a son propre stockage ; les bibliothèques en ligne sont remplacées, donc leurs empreintes aussi */
-  async function ouvrir(chemin, taille) {
+  async function ouvrir(chemin, taille, date) {
     const contexte = await navigateur.newContext({ viewport: taille });
     await contexte.route(/cdn\.jsdelivr/, r => r.fulfill({ contentType: "text/javascript", headers: { "access-control-allow-origin": "*" }, body: /qrcode/.test(r.request().url()) ? QR : service.lib }));
     await contexte.addInitScript(() => Object.defineProperty(HTMLScriptElement.prototype, "integrity", { set() {}, get() { return "" } }));
     await contexte.route(/(maitre|buzzer)\.html/, async r => { const x = await r.fetch(); await r.fulfill({ response: x, body: (await x.text()).replace(/ integrity="[^"]+"/g, "") }) });
     const page = await contexte.newPage();
+    if (date) await page.clock.setFixedTime(new Date(date + "T12:00:00"));
     page.on("pageerror", e => erreurs.push(e.message));
     await page.goto(url + chemin);
     return page;
@@ -38,7 +39,7 @@ async function parcours(scenario) {
   async function salon(reglages = {}) {
     const p = await ouvrir("/index.html", SALON);
     await p.evaluate(() => { for (const id in CH) cache[id] = { r: { url: location.origin + "/son.wav", titre: "t", artiste: "Interprète " + id }, fin: Date.now() + 9e8 }; ecrire("bt2-cache", cache) });
-    await p.evaluate(c => localStorage.setItem("bt2-cfg", JSON.stringify(c)), { noms: ["Léa", "Papa"], nb: 10, themes: ["ch"], ...reglages });
+    await p.evaluate(c => localStorage.setItem("bt2-cfg", JSON.stringify(c)), { noms: ["Léa", "Papa"], nb: 10, themes: ["ch"], ambiance: "noel", ...reglages });
     await p.reload();
     return p;
   }
@@ -63,7 +64,7 @@ async function parcours(scenario) {
 
   let code = 0;
   try {
-    await scenario({ url, service, controle, attendre, salon, invitation, maitre, buzzer, info, visible, actif, appuyer, toucher, boutons, pret, connecter, memesScores });
+    await scenario({ url, ouvrir, service, controle, attendre, salon, invitation, maitre, buzzer, info, visible, actif, appuyer, toucher, boutons, pret, connecter, memesScores });
     controle("aucune erreur de page", !erreurs.length, erreurs);
   } catch (e) { code = 1; console.log("ARRÊT " + e.stack, erreurs) }
   console.log(`${reussis} contrôles réussis, ${rates} en échec`);

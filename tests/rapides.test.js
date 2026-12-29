@@ -6,7 +6,7 @@ const RACINE = process.env.RACINE || path.resolve(__dirname, "..");
 /* page factice : les scripts du jeu s'y chargent dans l'ordre de index.html, sans rien afficher */
 function charger() {
   const elements = {}, element = () => ({ hidden: false, textContent: "", children: [], style: { setProperty() {} }, classList: { toggle() {} }, addEventListener() {}, setAttribute() {}, pause() {} });
-  const page = { console, setTimeout, clearTimeout, URL, navigator: { onLine: true }, location: { href: "http://localhost/" }, crypto: globalThis.crypto, requestAnimationFrame() {}, addEventListener() {}, scrollTo() {}, matchMedia: () => ({ matches: true }), localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, document: { getElementById: i => elements[i] ??= element(), addEventListener() {} } };
+  const page = { console, setTimeout, clearTimeout, URL, navigator: { onLine: true }, location: { href: "http://localhost/" }, crypto: globalThis.crypto, requestAnimationFrame() {}, addEventListener() {}, scrollTo() {}, matchMedia: () => ({ matches: true }), localStorage: { getItem: () => null, setItem() {}, removeItem() {} }, document: { documentElement: element(), getElementById: i => elements[i] ??= element(), addEventListener() {} } };
   page.window = page.top = page;
   vm.createContext(page);
   const scripts = [...fs.readFileSync(path.join(RACINE, "index.html"), "utf8").matchAll(/<script src="(js\/[^"]+)"/g)].map(m => m[1]);

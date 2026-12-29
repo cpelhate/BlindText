@@ -1,22 +1,16 @@
 /* Sept catégories, dix joueurs, joueur seul, tailles d'écran et contrastes. */
 const { parcours, TELEPHONE } = require("../outils/navigateur.js");
-
-/* texte le moins contrasté de la page, hors boutons inactifs */
-function plusFaible() {
-  const nombres = c => { const v = c.match(/[\d.]+/g).map(Number); return /^color\(/.test(c) ? [...v.slice(0, 3).map(x => x * 255), v[3] ?? 1] : [v[0], v[1], v[2], v[3] ?? 1] };
-  const sur = (a, b) => [0, 1, 2].map(i => a[i] * a[3] + b[i] * (1 - a[3])).concat(1);
-  const clarte = c => { const v = c.slice(0, 3).map(x => (x /= 255) <= .03928 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2] };
-  const fond = e => { const pile = []; for (; e; e = e.parentElement) pile.unshift(nombres(getComputedStyle(e).backgroundColor)); return pile.reduce((b, a) => sur(a, b), [255, 255, 255, 1]) };
-  return [...document.querySelectorAll("body *")]
-    .filter(e => e.offsetParent && !e.disabled && !e.closest("svg,script,dialog:not([open])") && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()))
-    .map(e => { const f = fond(e), a = clarte(sur(nombres(getComputedStyle(e).color), f)), b = clarte(f); return [(Math.max(a, b) + .05) / (Math.min(a, b) + .05), e.textContent.slice(0, 25)] })
-    .sort((a, b) => a[0] - b[0])[0];
-}
+const plusFaible = require("../outils/contraste.js");
 
 parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, pret, connecter }) => {
   const noms = ["Léa", "Papa", "Mamie", "Tom", "Julie", "Hugo", "Tata Anne", "Papi", "Zoé", "Les cousins ok"];
   const s = await salon({ mj: true, noms, intro: true, dec: true, themes: ["ch", "fi", "da", "di", "no"] }), m = await connecter(s);
   const lisible = async (page, ecran) => { const [r, texte] = await page.evaluate(plusFaible); controle(`contraste, ${ecran} : au moins 4,5`, r >= 4.5, [r.toFixed(2), texte]) };
+  const large = [], taille = s.viewportSize();
+  await s.evaluate(() => { cfg.themes = THEMES.map(t => t.id); disques() });
+  for (const width of [320, 390, 480, 600, 768, 820, 1024, 1366]) { await s.setViewportSize({ width, height: 844 }); if (await s.evaluate(() => document.documentElement.scrollWidth > innerWidth)) large.push(width) }
+  controle("tous les disques choisis : l'accueil ne déborde pas, de 320 à 1366 px", !large.length, large);
+  await s.setViewportSize(taille); await s.evaluate(t => { cfg.themes = t; disques() }, ["ch", "fi", "da", "di", "no"]);
   await lisible(s, "accueil"); await s.click("#go"); await pret(s, m); await lisible(s, "jeu"); await lisible(m, "téléphone");
 
   await m.setViewportSize({ width: 320, height: 568 });
