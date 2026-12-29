@@ -27,10 +27,10 @@
    <div class="nb serre" id="regles"></div>
    <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone.</p>
    <div class="salon" id="salon" hidden><button class="btn leger" id="montrerqr">Afficher le QR code</button><p id="telephones" role="status"></p></div>
-   <div id="encours" hidden><p id="scores"></p><button class="btn fort" id="reprendre">Continuer la partie</button></div>
+   <div id="encours" hidden><p id="scores"></p><button class="btn fort" id="reprendre">Continuer la partie</button><button class="lien" id="versliste">Voir les chansons de la partie</button></div>
    <button class="btn fort" id="go">Lancer la partie</button>
    <p class="msg" id="msg" role="status"></p>
-   <button class="lien" id="versverif">Vérifier les extraits avant la soirée</button>
+   <div class="bas"><button class="lien" id="verspalmares">Palmarès</button><button class="lien" id="versverif">Vérifier les extraits avant la soirée</button></div>
   </section>
  </div>
 </main>
@@ -53,7 +53,7 @@
 
 <main id="fin" hidden>
  <h1 id="gagnant"></h1><div class="podium" id="podium"></div><ul id="reste"></ul>
- <div class="suites"><button class="btn fort" id="manche">Continuer avec ces scores</button><button class="btn leger" id="revanche">Repartir à zéro</button></div>
+ <div class="suites"><button class="btn fort" id="manche">Continuer avec ces scores</button><button class="btn leger" id="voirliste">Voir les chansons</button><button class="btn leger" id="voirpalmares">Palmarès</button><button class="btn leger" id="revanche">Repartir à zéro</button></div>
 </main>
 
 <main id="verif" hidden>
@@ -62,6 +62,18 @@
  <p id="bilan" role="status"></p>
  <button class="btn" id="retour">Revenir à l'accueil</button>
  <ul id="vl"></ul>
+</main>
+<main id="chansons" hidden>
+ <div class="entete"><h1>Les chansons de la partie</h1><button class="btn" id="retourliste"></button></div>
+ <p id="bilanliste"></p>
+ <div class="nb" id="filtre"><button data-f="">Toutes</button><button data-f="non">Pas trouvées en entier</button></div>
+ <ol id="lc"></ol>
+</main>
+
+<main id="palmares" hidden>
+ <div class="entete"><h1>Palmarès</h1><button class="btn" id="retourpalmares"></button></div>
+ <p id="sanspartie">Aucune partie terminée pour l'instant.</p>
+ <div id="avecparties"><h2>Victoires</h2><ul id="victoires"></ul><h2>Les parties</h2><ul id="soirees"></ul></div>
 </main>
 <dialog id="qr" aria-label="Rejoindre avec un téléphone">
  <p>Scannez pour buzzer avec votre téléphone</p><div id="qrimage"></div><p class="gros" id="qrtexte"></p><p id="qradresse"></p>
@@ -78,6 +90,7 @@
 <script src="js/extraits.js"></script>
 <script src="js/accueil.js"></script>
 <script src="js/partie.js"></script>
+<script src="js/palmares.js"></script>
 <script src="js/verification.js"></script>
 <script src="js/buzzers.js"></script>
 <script src="js/maitre.js"></script>

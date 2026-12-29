@@ -22,8 +22,20 @@ parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, p
   await m.setViewportSize({ width: 320, height: 568 });
   controle("petit téléphone : pas de débordement", await m.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll("#noms button")].every(b => b.getBoundingClientRect().height >= 44)));
   await m.setViewportSize({ width: 375, height: 660 });
-  /* fiche courte, toujours la même : le titre et l'interprète tirés au hasard changent la hauteur de la page */
-  controle("iPhone dans Safari : 10 prénoms et Révéler sans défiler", await attendre(() => m.evaluate(() => { $("titre").textContent = "Africa"; $("artiste").textContent = "Toto"; $("credit").hidden = true; const r = document.getElementById("suite").getBoundingClientRect(); return r.bottom <= innerHeight && [...document.querySelectorAll("#noms button")].every(b => b.getBoundingClientRect().bottom <= r.top) })));
+  /* toutes les chansons : le titre et l'interprète changent la hauteur de la page */
+  const fiches = await s.evaluate(() => { const g = G, l = []; for (const id in CH) { G = { ...g, ch: id }; dessiner(); l.push(fiche()) } G = g; dessiner(); return l });
+  for (const interprete of ["Toto", "Un nom d'interprète vraiment très long & son orchestre symphonique"]) {
+    const caches = await m.evaluate(([fiches, interprete]) => {
+      const avant = partie, caches = [];
+      for (const f of fiches) {
+        partie = { ...avant, ...f, credit: f.credit && "interprété par " + interprete }; dessiner();
+        const r = $("suite").getBoundingClientRect();
+        if (r.bottom > innerHeight || [...document.querySelectorAll("#noms button")].some(b => b.getBoundingClientRect().bottom > r.top)) caches.push(f.titre);
+      }
+      partie = avant; dessiner(); return caches;
+    }, [fiches, interprete]);
+    controle(`iPhone dans Safari, 10 prénoms, 570 titres, interprète de ${interprete.length} lettres : aucun prénom caché`, fiches.length === 570 && !caches.length, [caches.length, caches.slice(0, 5)]);
+  }
   await m.setViewportSize(TELEPHONE);
   controle("salon en 1366 × 768 : rien ne se chevauche", await s.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), j = r("#joueurs"), d = r("#boule"), a = r(".actions"); return j.bottom <= innerHeight + 1 && d.bottom <= j.top + 2 && a.bottom <= j.top + 2 && a.left >= d.right - 2 }));
 
@@ -46,6 +58,7 @@ parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, p
   await appuyer(m, "suite"); await attendre(() => s.evaluate(() => G.vu)); await lisible(s, "réponse révélée");
   await appuyer(m, "corriger"); await lisible(m, "correction des points");
   await s.evaluate(() => { G.j.forEach((j, i) => j.s = 10 - i); finir() }); await lisible(s, "podium");
+  await s.click("#voirliste"); await lisible(s, "chansons de la partie"); await s.click("#retourliste"); await s.click("#voirpalmares"); await lisible(s, "palmarès");
   await s.evaluate(() => { voir("verif"); $("vl").innerHTML = "<li><div><b>A</b><small>Trouvé</small></div><button>Écouter</button></li>" }); await lisible(s, "vérification");
 
   const seul = await salon({ mj: true, noms: ["Léa"] }), t = await connecter(seul), libre = () => t.$eval("#noms button", b => !b.disabled);

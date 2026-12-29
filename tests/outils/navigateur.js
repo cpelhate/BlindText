@@ -70,4 +70,4 @@ async function parcours(scenario) {
   await navigateur.close();
   process.exit(code || rates ? 1 : 0);
 }
-module.exports = { parcours, attendre, TELEPHONE };
+module.exports = { parcours, attendre, TELEPHONE, SALON };
