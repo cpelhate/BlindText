@@ -1,5 +1,5 @@
 /* ===== Navigation ===== */
-function voir(id){["accueil","jeu","fin","verif"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0);raconter()}
+function voir(id){["accueil","jeu","fin","verif","chansons","palmares"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0);raconter()}
 const titres=t=>t.ch.filter(c=>cfg.decs.includes(c.d)&&!exclus.includes(c.id));
 const choisis=()=>THEMES.filter(t=>cfg.themes.includes(t.id));
 function disques(){const tout=cfg.decs.length===DECS.length;
@@ -16,7 +16,7 @@ function accueil(){oublier();son.pause();fermer(true);jetonVerif++;tour++;voir("
  disques();
  $("liste").innerHTML=cfg.noms.map((x,i)=>`<li style="--j:${COUL[i]}"><span>${esc(x)}</span><button data-i="${i}" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||'<li class="vide">Ajoutez de 1 à 10 joueurs ou équipes.</li>';
  $("nb").innerHTML=[10,15,20,30].map(x=>`<button data-n="${x}" aria-pressed="${cfg.nb===x}">${x}</button>`).join("");
- const p=lire("bt2-partie",null);$("encours").hidden=!p;
+ const p=lire("bt2-partie",null);$("encours").hidden=!p;$("versliste").hidden=!(p&&p.fini&&p.liste&&p.liste.length);
  $("go").className=p?"btn leger":"btn fort";$("go").textContent=p?"Nouvelle partie, scores à zéro":"Lancer la partie";
  if(p)$("scores").textContent=(p.fini?p.no+" chansons jouées. ":"Partie en pause, chanson "+p.no+" sur "+p.total+". ")+[...p.j].sort((a,b)=>b.s-a.s).map(j=>j.nom+" "+j.s).join(", ");
  $("msg").textContent=""}

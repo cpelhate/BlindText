@@ -112,6 +112,27 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 #vl .non b{text-decoration:line-through}
 #bilan{font-weight:800;font-size:1.2rem}
 
+/* Chansons de la partie et palmarès */
+.bas{display:flex;flex-wrap:wrap;gap:0 1.8rem}
+.entete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:1rem}
+.entete h1{font-size:3rem}
+#bilanliste,#sanspartie{font-weight:700;font-size:1.2rem;margin-bottom:1rem}
+#filtre{max-width:32rem;margin-bottom:1rem}
+:is(#lc,#soirees,#victoires){list-style:none;padding:0}
+#lc{columns:30rem;column-gap:3rem}
+#lc li{break-inside:avoid;display:grid;grid-template-columns:2rem 2.8rem minmax(0,1fr) minmax(0,1fr);gap:.8rem;align-items:center;padding:.5rem 0;border-bottom:1px solid #a9c9bd}
+#lc button{width:2.8rem;height:2.8rem;border-radius:50%;background:var(--menthe);box-shadow:inset 0 0 0 2px var(--pin);display:grid;place-items:center}
+#lc svg{width:1.1rem;height:1.1rem;fill:var(--encre)}
+#lc :is(strong,small),#soirees :is(strong,small){display:block;overflow-wrap:anywhere}
+.qui{display:inline-block;background:var(--j);box-shadow:inset 0 0 0 1px var(--pin);font-weight:700;border-radius:.4em;padding:.15em .5em;margin:.1em .3em .1em 0;overflow-wrap:anywhere}
+.manque{display:block;font-weight:700;color:#a3152b}
+#palmares h2{font-size:1.7rem;margin-bottom:.8rem}
+#victoires{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.7rem;margin-bottom:2rem}
+#victoires li{background:var(--j);border:2px solid var(--pin);border-radius:.8rem;padding:.6rem .8rem}
+#victoires :is(strong,.gros,small){display:block;overflow-wrap:anywhere}#victoires .gros{font-size:2.6rem}#victoires small{font-weight:700}
+#soirees{max-width:60rem}
+#soirees li{display:flex;gap:1rem;align-items:center;padding:.7rem 0;border-bottom:1px solid #a9c9bd}#soirees div{flex:1;min-width:0}
+
 @media(max-width:820px){
  .cols{grid-template-columns:1fr}.themes{grid-template-columns:repeat(2,minmax(0,1fr))}
  #jeu{height:auto}.scene{grid-template-columns:1fr;justify-items:center;text-align:center}

@@ -15,7 +15,7 @@ function informerMj(){[...$("meneur").children].forEach(b=>b.setAttribute("aria-
 /* ce que montre le téléphone ; les libellés viennent des boutons du salon */
 const etape=()=>[tour,G.no,G.ch,G.vu,G.pal,juge,G.ch?parties().map(p=>+!!p.par).join(""):""].join();
 function fiche(){const f={sit:"accueil",invite:mj.invite&&mj.invite.code};
- if(!$("fin").hidden)return{...f,sit:"podium",texte:$("gagnant").textContent};
+ if(G&&G.fini&&["fin","chansons","palmares"].some(x=>!$(x).hidden))return{...f,sit:"podium",texte:$("gagnant").textContent};
  if($("jeu").hidden||!G)return f;
  const c=G.ch&&CH[G.ch],s=G.no<G.total&&suivante&&suivante.x&&CH[suivante.x.id];
  Object.assign(f,{etape:etape(),ou:$("ou").textContent,suite:$("suite").textContent});

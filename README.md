@@ -8,6 +8,14 @@ Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dan
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
+## Chansons de la partie et palmarès
+
+Au podium, « Voir les chansons » montre qui a trouvé quoi et permet de réécouter chaque extrait. « Palmarès » garde les victoires d'une soirée à l'autre ; il est aussi accessible depuis l'accueil.
+
+- « Continuer avec ces scores » prolonge la même partie : elle ne compte qu'une fois.
+- Un joueur est reconnu à son prénom : gardez la même orthographe d'une soirée à l'autre.
+- Le palmarès reste dans le navigateur de l'ordinateur du salon. Effacer les données du navigateur l'efface aussi.
+
 ## Maître du jeu
 
 À l'accueil, sous « Qui mène le jeu ? », choisissez « Un téléphone ». Le premier téléphone qui scanne le QR code voit les réponses et pilote la partie : pause, réécouter, révéler, changer de chanson, chanson suivante. L'écran du salon garde tous ses boutons.

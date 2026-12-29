@@ -38,7 +38,7 @@ $("go").onclick=()=>{if(!pret())return;
  if(!$("encours").hidden&&Date.now()-raz>4000){raz=Date.now();$("go").textContent="Appuyez encore pour effacer les scores";setTimeout(()=>{if(!$("encours").hidden)$("go").textContent="Nouvelle partie, scores à zéro"},4000);return}
  raz=0;const pool=composer([]);
  if(!pool.length)return $("msg").textContent="Aucun titre ne correspond. Élargissez les décennies.";
- G={j:cfg.noms.map((nom,i)=>({nom,c:COUL[i],s:0,p:[0,0]})),pool,total:Math.min(cfg.nb,pool.length),base:0,no:0,ch:null,r:null,vu:false,faits:[],sig:signe()};
+ G={j:cfg.noms.map((nom,i)=>({nom,c:COUL[i],s:0,p:[0,0]})),pool,total:Math.min(cfg.nb,pool.length),base:0,no:0,ch:null,r:null,vu:false,faits:[],sig:signe(),id:Date.now(),liste:[]};
  suivante=null;voir("jeu");avancer()};
 /* reprend la partie : mêmes disques = même chanson ; nouveaux disques = chanson suivante. Les scores restent. */
 $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())return;
@@ -49,6 +49,7 @@ $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())retur
  if(!pool.length)return $("msg").textContent="Tous les titres de cette sélection ont déjà été joués. Ajoutez un disque ou une décennie.";
  /* la chanson interrompue ne compte que si elle a été révélée ou a donné des points */
  const no=v.fini||(v.ch&&(v.vu||v.j.some(x=>x.p.some(Boolean))))?v.no:Math.max(0,v.no-1);
+ if(!v.fini)noter(v);
  G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false};
  suivante=null;voir("jeu");avancer()};
 $("categorie").onclick=()=>{garder();accueil()};
@@ -62,6 +63,7 @@ function preparer(){if(suivante)return suivante;const g=G;
 const marque=()=>G.j.some(j=>j.p.some(Boolean));
 async function avancer(change){const t=++tour;oublier();if(change&&marque())change=false;son.pause();fermer(true);arc(0);
  if(!change&&G.no>=G.total)return finir();
+ noter(G);
  /* les points restent toujours acquis ; une chanson sans point peut être remplacée sans compter */
  G.j.forEach(j=>j.p=[0,0]);
  if(!change)G.no++;
@@ -130,7 +132,7 @@ addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidde
  else if(e.key==="ArrowRight"&&!$("suite").disabled)$("suite").click()});
 
 /* la partie reste enregistrée au podium : recharger la page ne perd pas les scores */
-function finir(){tour++;oublier();son.pause();fermer(true);suivante=null;G.fini=true;G.j.forEach(j=>j.p=[0,0]);garder();
+function finir(){tour++;oublier();son.pause();fermer(true);suivante=null;noter(G);classer();G.fini=true;G.j.forEach(j=>j.p=[0,0]);garder();
  const o=[...G.j].sort((a,b)=>b.s-a.s);o.forEach(j=>j.rang=1+o.filter(x=>x.s>j.s).length);
  const g=o.filter(j=>j.rang===1).map(j=>j.nom);
  $("gagnant").textContent=o[0].s<=0?"Personne n'a marqué !":g.length===1?g[0]+" remporte la partie !":g.length>3?"Égalité générale !":"Égalité entre "+g.slice(0,-1).join(", ")+" et "+g.at(-1)+" !";
@@ -139,6 +141,6 @@ function finir(){tour++;oublier();son.pause();fermer(true);suivante=null;G.fini=
  $("reste").innerHTML=o.slice(3).map(j=>`<li>${j.rang}e ${esc(j.nom)}, ${j.s} pt${Math.abs(j.s)>1?"s":""}</li>`).join("");
  document.querySelectorAll(".flocon").forEach(x=>x.remove());
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let i=0;i<45;i++){const f=document.createElement("i");f.className="flocon";f.style.cssText=`left:${Math.random()*100}%;--k:${COUL[i%10]};--d:${4+Math.random()*5}s;--r:-${Math.random()*9}s`;$("fin").append(f)}
- voir("fin")}
+ $("voirliste").hidden=!G.liste||!G.liste.length;voir("fin")}
 $("revanche").onclick=()=>{try{localStorage.removeItem("bt2-partie")}catch{}accueil()};
 

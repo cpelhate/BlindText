@@ -21,7 +21,7 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay |  | Chanson suivante |  |  | Léa−4+TitreArtiste | Papa−5+TitreArtiste",
   "Chanson 10 sur 10, dessins animés, années 90 | Écoutez bien… | Quel dessin animé ? |  | Révéler la réponse | Changer de chanson |  | Léa−4+Dessin animéChanter la suite | Papa−5+Dessin animéChanter la suite",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−5+Dessin animéChanter la suite | Papa−5+Dessin animéChanter la suite",
-  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Repartir à zéro"
+  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ],
  "dec": [
   "Chanson 1 sur 10, chansons | Écoutez bien… | Quel titre, quel artiste ? Et la décennie ? |  | Révéler la réponse | Changer de chanson |  | Léa−0+TitreArtisteDécennie | Papa−0+TitreArtisteDécennie",
@@ -45,7 +45,7 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay | Années 2000.  | Chanson suivante |  |  | Léa−4+TitreArtisteDécennie | Papa−5+TitreArtisteDécennie",
   "Chanson 10 sur 10, dessins animés | Écoutez bien… | Quel dessin animé ? Et la décennie de diffusion en France ? |  | Révéler la réponse | Changer de chanson |  | Léa−4+Dessin animéChanter la suiteDécennie | Papa−5+Dessin animéChanter la suiteDécennie",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | Années 90. interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−5+Dessin animéChanter la suiteDécennie | Papa−5+Dessin animéChanter la suiteDécennie",
-  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Repartir à zéro"
+  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ],
  "intro": [
   "Chanson 1 sur 10, chansons, années 80 | Écoutez bien… | Quel titre, quel artiste ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−0+Titre +3Artiste +1 | Papa−0+Titre +3Artiste +1",
@@ -74,7 +74,7 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay |  | Chanson suivante |  |  | Léa−10+Titre +2Artiste +1 | Papa−8+Titre +2Artiste +1",
   "Chanson 10 sur 10, dessins animés, années 90 | Écoutez bien… | Quel dessin animé ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−10+Dessin animé +3Chanter la suite +1 | Papa−8+Dessin animé +3Chanter la suite +1",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−13+Dessin animé +3Chanter la suite +1 | Papa−8+Dessin animé +3Chanter la suite +1",
-  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Repartir à zéro"
+  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ],
  "dec + intro": [
   "Chanson 1 sur 10, chansons | Écoutez bien… | Quel titre, quel artiste ? Et la décennie ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−0+Titre +3Artiste +1Décennie +1 | Papa−0+Titre +3Artiste +1Décennie +1",
@@ -103,7 +103,7 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay | Années 2000.  | Chanson suivante |  |  | Léa−10+Titre +2Artiste +1Décennie +1 | Papa−8+Titre +2Artiste +1Décennie +1",
   "Chanson 10 sur 10, dessins animés | Écoutez bien… | Quel dessin animé ? Et la décennie de diffusion en France ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−10+Dessin animé +3Chanter la suite +1Décennie +1 | Papa−8+Dessin animé +3Chanter la suite +1Décennie +1",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | Années 90. interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−13+Dessin animé +3Chanter la suite +1Décennie +1 | Papa−8+Dessin animé +3Chanter la suite +1Décennie +1",
-  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Repartir à zéro"
+  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ],
  "buzz": [
   "Chanson 1 sur 10, chansons, années 80 | Écoutez bien… | Quel titre, quel artiste ? |  | Révéler la réponse | Changer de chanson |  | Léa−0+TitreArtiste | Papa−0+TitreArtiste",
@@ -127,7 +127,7 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay |  | Chanson suivante |  |  | Léa−4+TitreArtiste | Papa−5+TitreArtiste",
   "Chanson 10 sur 10, dessins animés, années 90 | Écoutez bien… | Quel dessin animé ? |  | Révéler la réponse | Changer de chanson |  | Léa−4+Dessin animéChanter la suite | Papa−5+Dessin animéChanter la suite",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−5+Dessin animéChanter la suite | Papa−5+Dessin animéChanter la suite",
-  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Repartir à zéro"
+  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ],
  "dec + buzz": [
   "Chanson 1 sur 10, chansons | Écoutez bien… | Quel titre, quel artiste ? Et la décennie ? |  | Révéler la réponse | Changer de chanson |  | Léa−0+TitreArtisteDécennie | Papa−0+TitreArtisteDécennie",
@@ -151,7 +151,7 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay | Années 2000.  | Chanson suivante |  |  | Léa−4+TitreArtisteDécennie | Papa−5+TitreArtisteDécennie",
   "Chanson 10 sur 10, dessins animés | Écoutez bien… | Quel dessin animé ? Et la décennie de diffusion en France ? |  | Révéler la réponse | Changer de chanson |  | Léa−4+Dessin animéChanter la suiteDécennie | Papa−5+Dessin animéChanter la suiteDécennie",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | Années 90. interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−5+Dessin animéChanter la suiteDécennie | Papa−5+Dessin animéChanter la suiteDécennie",
-  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Repartir à zéro"
+  "Égalité entre Léa et Papa ! Léa 5 points Papa 5 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ],
  "intro + buzz": [
   "Chanson 1 sur 10, chansons, années 80 | Écoutez bien… | Quel titre, quel artiste ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−0+Titre +3Artiste +1 | Papa−0+Titre +3Artiste +1",
@@ -180,7 +180,7 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay |  | Chanson suivante |  |  | Léa−10+Titre +2Artiste +1 | Papa−8+Titre +2Artiste +1",
   "Chanson 10 sur 10, dessins animés, années 90 | Écoutez bien… | Quel dessin animé ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−10+Dessin animé +3Chanter la suite +1 | Papa−8+Dessin animé +3Chanter la suite +1",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−13+Dessin animé +3Chanter la suite +1 | Papa−8+Dessin animé +3Chanter la suite +1",
-  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Repartir à zéro"
+  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ],
  "dec + intro + buzz": [
   "Chanson 1 sur 10, chansons | Écoutez bien… | Quel titre, quel artiste ? Et la décennie ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−0+Titre +3Artiste +1Décennie +1 | Papa−0+Titre +3Artiste +1Décennie +1",
@@ -209,6 +209,6 @@
   "Chanson 9 sur 10, chansons, années 2000 | Viva la Vida | Coldplay | Années 2000.  | Chanson suivante |  |  | Léa−10+Titre +2Artiste +1Décennie +1 | Papa−8+Titre +2Artiste +1Décennie +1",
   "Chanson 10 sur 10, dessins animés | Écoutez bien… | Quel dessin animé ? Et la décennie de diffusion en France ? |  | Révéler la réponse | Changer de chanson | 10 secondes, 2 points | Léa−10+Dessin animé +3Chanter la suite +1Décennie +1 | Papa−8+Dessin animé +3Chanter la suite +1Décennie +1",
   "Chanson 10 sur 10, dessins animés, années 90 | Les Tortues Ninja |  | Années 90. interprété par Interprète da:Les Tortues Ninja | Tortues Ninja | Voir le podium |  |  | Léa−13+Dessin animé +3Chanter la suite +1Décennie +1 | Papa−8+Dessin animé +3Chanter la suite +1Décennie +1",
-  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Repartir à zéro"
+  "Léa remporte la partie ! Léa 13 points Papa 8 points Continuer avec ces scores Voir les chansons Palmarès Repartir à zéro"
  ]
 }
