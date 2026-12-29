@@ -53,6 +53,10 @@ parcours(async ({ controle, attendre, salon, buzzer, info, actif, appuyer, conne
   controle("on n'attend plus l'absent", await attendre(async () => /^Tout le monde/.test(await texte(s, "temps"))));
   await papa.evaluate(() => dispatchEvent(new Event("online"))); await ouverte(s, papa); await choisir(papa, bon);
   controle("revenu, il répond", await attendre(async () => await etats(s) === "A répondu,A répondu,A répondu"), await etats(s));
+  /* le salon oublie Papa un instant, comme juste après une coupure : sa réponse est d'abord ignorée */
+  await s.evaluate(() => { const id = bz.pris["Papa"]; delete bz.pris["Papa"]; setTimeout(() => { bz.pris["Papa"] = id }, 500) }); await choisir(papa, faux(bon)); await s.waitForTimeout(300);
+  const perdue = await s.evaluate(i => qz.reps["Papa"].r !== i, faux(bon));
+  controle("réponse ignorée : renvoyée toute seule", perdue && await attendre(() => s.evaluate(i => qz.reps["Papa"].r === i, faux(bon)), 3000)); await choisir(papa, bon); await attendre(() => s.evaluate(i => qz.reps["Papa"].r === i, bon));
   await mamie.reload(); await ouverte(s, mamie);
   controle("téléphone rechargé : réponse gardée", await attendre(async () => await info(mamie) === "Réponse déjà reçue. Vous pouvez la changer."), await info(mamie));
   await fin(s);
@@ -63,7 +67,7 @@ parcours(async ({ controle, attendre, salon, buzzer, info, actif, appuyer, conne
 
   await s.click("#suite"); await ouverte(s, lea); const props = await s.evaluate(() => G.qcm.join()); await choisir(lea, 0); await attendre(async () => /^A rép/.test(await etats(s)));
   await s.reload(); await attendre(() => s.evaluate(() => !!bz && Object.keys(bz.pris).length === 3), 9000); await s.click("#reprendre");
-  controle("salon rechargé : mêmes propositions, réponses effacées", await attendre(() => s.evaluate(p => !!qz && G.qcm.join() === p && !Object.keys(qz.reps).length && restant() === 20000, props)) && await info(lea) === "Attendez la musique.", await info(lea));
+  controle("salon rechargé : mêmes propositions, réponses effacées", await attendre(() => s.evaluate(p => !!qz && G.qcm.join() === p && !Object.keys(qz.reps).length && restant() === 20000, props)) && await attendre(async () => await info(lea) === "Attendez la musique."), await info(lea));
   await s.click("#play"); await ouverte(s, lea); await s.click("#suite");
   controle("sans réponse : 0 point", await attendre(async () => await info(lea) === "Pas de réponse, 0 point") && await etats(s) === "Pas de réponse,Pas de réponse,Pas de réponse");
   await s.click("#categorie"); await s.click('#regles [data-k="dec"]'); await s.click("#reprendre"); await ouverte(s, lea, papa, mamie);
