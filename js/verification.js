@@ -1,6 +1,6 @@
 /* ===== Vérification avant la soirée ===== */
 $("retour").onclick=accueil;
-$("versverif").onclick=async()=>{if(!cfg.themes.length)return $("msg").textContent="Choisissez les disques à vérifier.";
+$("versverif").onclick=async()=>{if(!choisis().length)return $("msg").textContent="Choisissez les disques à vérifier.";
  voir("verif");const jt=++jetonVerif,l=choisis().flatMap(t=>t.ch.filter(c=>cfg.decs.includes(c.d))),ul=$("vl");ul.innerHTML="";let ok=0,ko=0;
  for(const c of l){let r;$("bilan").textContent=`${ok+ko} sur ${l.length} vérifiés, ${ko} introuvable${ko>1?"s":""}`;
   try{r=await trouver(c)}catch{if(jt===jetonVerif)$("bilan").textContent=panne().join(". ");return}

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Buzzer, le blind test de Noël</title>
+<title>Buzzer, le blind test</title>
 <style>
 :root{--pin:#0d4a3c;--neige:#f4faf6;--canne:#e02b45;--mandarine:#ffb02e;--givre:#bfe3d5;--encre:#0a2a22}
 *{box-sizing:border-box;margin:0}
@@ -30,7 +30,7 @@ form button{background:var(--canne);color:#fff;border-radius:.7em;padding:.7em 1
 </style>
 </head>
 <body>
-<h1 id="titre">Le blind test de Noël</h1>
+<h1 id="titre">Le blind test</h1>
 <p id="info" role="status"></p>
 <form id="saisie" hidden><input id="code" maxlength="6" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button>Rejoindre</button></form>
 <div id="noms" hidden></div>
@@ -53,7 +53,7 @@ let client=null,canal=null,partie=null,enligne=false,envoye=0,avis="",fin=0,horl
 function dessiner(){
  const nom=moi.nom;
  $("noms").hidden=!partie||!!nom;$("jouer").hidden=!partie||!nom;
- $("titre").textContent=nom||"Le blind test de Noël";
+ $("titre").textContent=nom||"Le blind test";
  $("info").textContent=!enligne?"Reconnexion…":avis||(!partie?"En attente de l'écran principal. Vérifiez le code "+code+".":nom?"":partie.noms.length?"Qui êtes-vous ?":"Ajoutez d'abord des joueurs sur l'écran principal.");
  if(!partie)return;
  $("noms").innerHTML=partie.noms.map(n=>`<button data-n="${esc(n)}" ${!enligne||(partie.pris[n]&&partie.pris[n]!==moi.id)?"disabled":""}>${esc(n)}</button>`).join("");

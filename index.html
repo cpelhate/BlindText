@@ -4,16 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
-<title>Le blind test de Noël</title>
+<title>Le blind test</title>
 <link rel="preload" href="fonts/bagel-fat-one.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/figtree.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/style.css">
+<script src="js/ambiance.js"></script>
 </head>
 <body>
 <main id="accueil">
- <h1>Le blind test de Noël</h1>
+ <h1 id="nomjeu"></h1><script>habiller()</script>
  <div class="cols">
-  <section><h2>Choisissez vos disques</h2><div class="themes" id="themes"></div><h2 class="sous">Quelles décennies ?</h2><div class="nb decs" id="decs"></div><p id="compte"></p></section>
+  <section><h2>Choisissez vos disques</h2><div class="themes" id="themes"></div><h2 class="sous">Quelles décennies ?</h2><div class="nb decs" id="decs"></div><p id="compte"></p>
+   <h2 class="sous">Quelle ambiance ?</h2><div class="nb decs" id="ambiances"></div>
+   <label for="titrejeu">Votre titre, si vous voulez</label><input id="titrejeu" maxlength="30" autocomplete="off"></section>
   <section>
    <h2>Qui joue ?</h2>
    <form class="ajout" id="ajout"><input id="nom" maxlength="14" placeholder="Prénom ou équipe" aria-label="Prénom ou équipe" autocomplete="off"><button class="btn">Ajouter</button></form>
@@ -39,7 +42,7 @@
  <div class="haut"><p id="ou"></p><span class="liens"><button class="lien" id="maitre" hidden></button><button class="lien" id="buzzers" hidden></button><button class="lien" id="categorie">Changer de catégorie</button><button class="lien" id="quitter">Terminer la partie</button></span></div>
  <div class="scene">
   <div class="boule" id="boule">
-   <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" stroke="#b9d8cc"/><circle id="arc" cx="50" cy="50" r="47" stroke="#ffb02e" pathLength="100" stroke-dasharray="0 100"/></svg>
+   <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" style="stroke:var(--anneau)"/><circle id="arc" cx="50" cy="50" r="47" style="stroke:var(--mandarine)" pathLength="100" stroke-dasharray="0 100"/></svg>
    <div class="disque"></div>
    <button id="play" aria-label="Écouter ou mettre en pause"></button>
   </div>
