@@ -1,0 +1,14 @@
+{
+  "name": "blind-test-tests",
+  "private": true,
+  "scripts": {
+    "test": "node lancer.js",
+    "rapides": "node --test rapides.test.js",
+    "en-ligne": "node en-ligne.js",
+    "enregistrer": "node parcours/reference.js --enregistrer"
+  },
+  "devDependencies": {
+    "playwright-core": "1.66.1",
+    "qrcode-generator": "2.0.4"
+  }
+}

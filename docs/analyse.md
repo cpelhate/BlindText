@@ -126,7 +126,9 @@ Non testés : Safari, iPhone, téléviseur, longue partie complète.
 | **B. Modules JavaScript natifs, sans build (conseillée)** | Code lisible et testable, déploiement immédiat, aucune dépendance | Un petit serveur local est nécessaire pour développer |
 | C. Next.js avec base temps réel | Permet téléphones buzzers et scores partagés | Serveur, coûts et maintenance ; inutile sur un seul écran |
 
-**Choix proposé : B.** L'état du jeu est simple et l'interface tient en quatre écrans : un framework n'apporterait rien ici.
+**Choix retenu depuis :** ni A ni B, mais des scripts classiques chargés dans l'ordre, sans réécriture. Voir [la conception du découpage](superpowers/specs/2026-12-29-decoupage-tests-design.md). La suite de cette partie est conservée pour mémoire.
+
+**Choix proposé à l'origine : B.** L'état du jeu est simple et l'interface tient en quatre écrans : un framework n'apporterait rien ici.
 
 ```
 index.html
@@ -168,7 +170,7 @@ Ne stocker que l'identifiant, pas l'adresse de l'extrait, qui peut changer.
 - Corriger les problèmes 1, 2 et 4.
 - Vérifier : recharger au podium conserve les scores ; une partie en pause depuis 20 minutes reprend sur le même titre ; Espace active le bouton sélectionné.
 
-### Lot 2 : découpage et tests
+### Lot 2 : découpage et tests (fait, devenu le lot 1 de la nouvelle feuille de route)
 
 - Passer à l'option B sans changer le comportement.
 - Vérifier : tests verts et parcours identique, avec les réglages existants conservés.
