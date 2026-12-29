@@ -22,8 +22,8 @@ parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, p
   await m.setViewportSize({ width: 320, height: 568 });
   controle("petit téléphone : pas de débordement", await m.evaluate(() => document.documentElement.scrollWidth <= 320 && [...document.querySelectorAll("#noms button")].every(b => b.getBoundingClientRect().height >= 44)));
   await m.setViewportSize({ width: 375, height: 660 });
-  /* titre d'une ligne, toujours le même : le titre tiré au hasard change la hauteur de la page */
-  controle("iPhone dans Safari : 10 prénoms et Révéler sans défiler", await attendre(() => m.evaluate(() => { $("titre").textContent = "Africa"; $("artiste").textContent = "Toto"; const r = document.getElementById("suite").getBoundingClientRect(); return r.bottom <= innerHeight && [...document.querySelectorAll("#noms button")].every(b => b.getBoundingClientRect().bottom <= r.top) })));
+  /* fiche courte, toujours la même : le titre et l'interprète tirés au hasard changent la hauteur de la page */
+  controle("iPhone dans Safari : 10 prénoms et Révéler sans défiler", await attendre(() => m.evaluate(() => { $("titre").textContent = "Africa"; $("artiste").textContent = "Toto"; $("credit").hidden = true; const r = document.getElementById("suite").getBoundingClientRect(); return r.bottom <= innerHeight && [...document.querySelectorAll("#noms button")].every(b => b.getBoundingClientRect().bottom <= r.top) })));
   await m.setViewportSize(TELEPHONE);
   controle("salon en 1366 × 768 : rien ne se chevauche", await s.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), j = r("#joueurs"), d = r("#boule"), a = r(".actions"); return j.bottom <= innerHeight + 1 && d.bottom <= j.top + 2 && a.bottom <= j.top + 2 && a.left >= d.right - 2 }));
 
