@@ -4,7 +4,7 @@ Blind test à jouer en famille sur un seul écran : 7 catégories, filtre par d�
 
 ## Fonctionnement
 
-Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
+Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers, Quiz et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
@@ -16,6 +16,16 @@ Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur
 - Sans choix, c'est Noël en décembre et « Toute l'année » le reste du temps.
 - Les téléphones gardent les mêmes couleurs dans toutes les ambiances.
 - Les titres et les couleurs sont dans `js/ambiance.js`.
+
+## Quiz
+
+L'option « Quiz » propose quatre réponses sur le téléphone de chaque joueur et sur l'écran du salon. Tous ceux qui ont juste marquent 1 point, et 1 de plus avec le bonus décennie.
+
+- Chaque joueur doit avoir son téléphone : la partie ne se lance pas s'il en manque un.
+- Il y a 20 secondes pour répondre et changer d'avis ; le temps s'arrête quand la musique est en pause.
+- La réponse s'affiche quand le maître du jeu, ou l'écran du salon, la révèle.
+- Le quiz remplace les buzzers et l'extrait court. Il a besoin d'Internet.
+- Le code est dans `js/quiz.js`.
 
 ## Chansons de la partie et palmarès
 

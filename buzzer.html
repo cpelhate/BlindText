@@ -27,6 +27,18 @@ form button{background:var(--canne);color:#fff;border-radius:.7em;padding:.7em 1
 #buzz:disabled{background:var(--givre);color:var(--encre);box-shadow:none;cursor:default}
 #buzz.gagne{background:var(--mandarine);color:var(--encre)}
 #changer{background:none;text-decoration:underline;color:var(--givre);padding:.5em}
+/* quiz : fond clair, et tout doit tenir sans défiler sur un petit écran */
+body.quiz{background:var(--neige);color:var(--encre);padding:.8rem 1rem calc(.4rem + env(safe-area-inset-bottom));gap:.5rem}
+.quiz :focus-visible{outline-color:var(--encre)}.quiz h1{font-size:1.4rem}.quiz #info,.quiz #changer{color:var(--pin)}
+.quiz #noms button,#quiz button{background:#fff;color:var(--encre);border:2px solid var(--pin)}
+.quiz #jouer{align-items:stretch;justify-content:flex-start;gap:.4rem}.quiz #changer{margin-top:auto;font-size:1rem}
+#quiz{display:grid;gap:.5rem;text-align:left}#quiz h2{font-size:1.2rem;line-height:1.15}
+#temps{font-weight:800}
+#reps,#decs{display:grid;gap:.5rem}#decs{grid-template-columns:repeat(3,1fr)}
+#quiz button{border-radius:.7em;padding:.3em .7em;min-height:3.1rem;line-height:1.1;overflow-wrap:anywhere;font-size:1.1rem}
+#reps button{text-align:left;background:var(--k)}#decs button{text-align:center;min-height:2.75rem;padding:.2em;font-size:1rem}
+#quiz button:disabled{cursor:default}#quiz .choisi{outline:4px solid var(--encre);outline-offset:1px}#decs .choisi{background:var(--mandarine)}#quiz .autre{background:#fff}
+#quiz .bon{background:var(--mandarine);outline:4px solid var(--encre);outline-offset:1px}#quiz .autre.choisi{outline-style:dashed}
 </style>
 </head>
 <body>
@@ -34,7 +46,7 @@ form button{background:var(--canne);color:#fff;border-radius:.7em;padding:.7em 1
 <p id="info" role="status"></p>
 <form id="saisie" hidden><input id="code" maxlength="6" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button>Rejoindre</button></form>
 <div id="noms" hidden></div>
-<div id="jouer" hidden><button id="buzz"></button><button id="changer">Changer de nom</button></div>
+<div id="jouer" hidden><div id="quiz" hidden><p id="temps"></p><h2 id="q"></h2><div id="reps"></div><h2 id="qd"></h2><div id="decs"></div></div><button id="buzz"></button><button id="changer">Changer de nom</button></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js" integrity="sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om" crossorigin="anonymous"></script>
 <script>
@@ -50,13 +62,36 @@ noter();
 
 /* partie : dernier état reçu de l'écran principal, seul arbitre */
 let client=null,canal=null,partie=null,enligne=false,envoye=0,avis="",fin=0,horloge=0;
+/* quiz : mes choix pour la question id, k = numéro du dernier envoi. Le salon renvoie le numéro qu'il a reçu. */
+let choix={},finquiz=0,tic=0;
+const PROPOS=["#ffb02e","#7fd6ef","#ff8fb1","#a6e05a"];
+const restant=q=>q.marche?Math.max(0,finquiz-Date.now()):q.reste;
+const envoyer=()=>canal.publish("repondre",choix).catch(()=>{});
+const garnir=(z,l,f)=>{while(z.children.length>l.length)z.lastChild.remove();while(z.children.length<l.length)z.append(document.createElement("button"));l.forEach((t,i)=>{const b=z.children[i];f(b,i);if(b.textContent!==t)b.textContent=t})};
+function quizzer(q,nom){clearTimeout(tic);$("quiz").hidden=!q.choix;$("buzz").hidden=true;if(!q.choix)return avis||q.attente;
+ const v=q.vu,rep=v?v.rep[nom]||[null,null]:choix.id===q.id?[choix.r,choix.d]:[null,null],s=v?0:Math.ceil(restant(q)/1000),ouvert=enligne&&!v&&!q.clos&&s>0,recu=!v&&q.recus[nom];
+ $("temps").hidden=!!v;$("temps").textContent=q.clos||!s?"Temps écoulé":s+" seconde"+(s>1?"s":"")+(q.marche?"":", en pause");
+ $("q").textContent=q.q;$("qd").textContent=q.qd;$("qd").hidden=!q.decs.length;
+ const poser=(x,bon)=>(b,i)=>{b.disabled=!ouvert;b.dataset.x=x;b.dataset.i=i;b.style.setProperty("--k",PROPOS[i%4]);b.setAttribute("aria-pressed",rep[x]===i);
+  b.classList.toggle("choisi",rep[x]===i);b.classList.toggle("bon",!!v&&i===bon);b.classList.toggle("autre",v?i!==bon:!x&&rep[0]!==null&&rep[0]!==i)};
+ const note=(t,x,bon,i)=>t+(v?i===bon?x?" ✓":" : bonne réponse":rep[x]===i&&!x?" : votre réponse":"":"");
+ garnir($("reps"),q.choix.map((t,i)=>"ABCD"[i]+". "+note(t,0,v&&v.bon,i)),poser(0,v&&v.bon));
+ garnir($("decs"),q.decs.map((t,i)=>note(t,1,v&&v.dec,i)),poser(1,v&&v.dec));
+ if(ouvert&&q.marche)tic=setTimeout(dessiner,200);
+ if(v){const n=v.pts[nom]||0;return n?"Bravo, "+n+" point"+(n>1?"s":"")+" !":rep[0]===null&&rep[1]===null?"Pas de réponse, 0 point":"Raté, 0 point"}
+ if(!ouvert)return recu?"Votre réponse est enregistrée.":"Trop tard, pas de réponse.";
+ if(choix.id!==q.id)return recu?"Réponse déjà reçue. Vous pouvez la changer.":"Choisissez votre réponse.";
+ if(recu!==choix.k)return"Envoi…";
+ return choix.r===null?"Choisissez aussi "+q.q.replace(/^Quel est ce /,"le ").replace(/^Quelle /,"la ").replace(/^Quel /,"le ").replace(" ?","."):q.decs.length&&choix.d===null?"Il reste la décennie à choisir.":"C'est envoyé. Vous pouvez encore changer."}
 function dessiner(){
- const nom=moi.nom;
+ const nom=moi.nom,q=partie&&partie.quiz;document.body.classList.toggle("quiz",!!q);
  $("noms").hidden=!partie||!!nom;$("jouer").hidden=!partie||!nom;
  $("titre").textContent=nom||"Le blind test";
  $("info").textContent=!enligne?"Reconnexion…":avis||(!partie?"En attente de l'écran principal. Vérifiez le code "+code+".":nom?"":partie.noms.length?"Qui êtes-vous ?":"Ajoutez d'abord des joueurs sur l'écran principal.");
  if(!partie)return;
  $("noms").innerHTML=partie.noms.map(n=>`<button data-n="${esc(n)}" ${!enligne||(partie.pris[n]&&partie.pris[n]!==moi.id)?"disabled":""}>${esc(n)}</button>`).join("");
+ if(q){if(nom){const t=quizzer(q,nom);$("info").textContent=enligne?t:"Reconnexion…"}return}
+ $("quiz").hidden=true;$("buzz").hidden=false;
  const g=partie.gagnant,bloque=Math.max(0,Math.ceil((fin-Date.now())/1000)),pret=enligne&&partie.ouvert&&!bloque&&envoye!==partie.manche;
  clearTimeout(horloge);if(bloque)horloge=setTimeout(dessiner,200);
  $("buzz").disabled=!pret;$("buzz").classList.toggle("gagne",enligne&&!!g&&g===nom);
@@ -68,6 +103,8 @@ function recevoir(m){partie=m.data;const n=moi.nom,a=n&&partie.pris[n];
  else if(n&&!a)rejoindre();
  /* après une erreur : le salon envoie la durée restante, les horloges des téléphones pouvant différer */
  const r=moi.nom&&partie.bloques&&partie.bloques[moi.nom];fin=r?Date.now()+r:0;if(r)envoye=0;
+ /* une réponse que le salon n'a pas reçue repart, tant qu'il est temps */
+ const q=partie.quiz;if(q&&q.id){finquiz=Date.now()+q.reste;if(choix.id===q.id&&!q.clos&&moi.nom&&q.recus[moi.nom]!==choix.k&&Date.now()-choix.k>700)envoyer()}
  noter();dessiner()}
 function connecter(){if(client)client.close();
  enligne=false;
@@ -80,6 +117,8 @@ function connecter(){if(client)client.close();
 
 $("noms").onclick=e=>{const n=e.target.dataset.n;if(!n)return;moi.nom=n;avis="";noter();rejoindre();veiller();dessiner()};
 $("changer").onclick=()=>{moi.nom=null;avis="";noter();canal.publish("quitter",{}).catch(()=>{});dessiner()};
+$("quiz").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const q=partie.quiz;if(choix.id!==q.id)choix={id:q.id,r:null,d:null};
+ choix[b.dataset.x==="0"?"r":"d"]=+b.dataset.i;choix.k=Date.now();if(navigator.vibrate)navigator.vibrate(30);envoyer();veiller();dessiner()};
 /* pointerdown réagit plus vite que click ; click reste utile au clavier */
 $("buzz").onpointerdown=$("buzz").onclick=()=>{if($("buzz").disabled)return;const m=envoye=partie.manche;
  if(navigator.vibrate)navigator.vibrate(60);

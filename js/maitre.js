@@ -22,7 +22,7 @@ function fiche(){const f={sit:"accueil",invite:mj.invite&&mj.invite.code};
  if(!c)return $("suite").disabled?{...f,sit:"recherche"}:{...f,sit:"panne",texte:$("titre").textContent+". "+$("artiste").textContent};
  return{...f,sit:G.vu?"revele":"chanson",titre:c.a,artiste:c.b,credit:credit(c,G.r),dec:annee(c),suivant:s?[s.a,s.b].filter(Boolean).join(", "):"",
   joue:!son.paused&&!son.ended,parties:parties(),juge:juge===null?null:{nom:G.j[juge].nom,buzz:!!bz&&!!bz.gagnant},bravo,bloques:bloques(),
-  joueurs:G.j.map(j=>({nom:j.nom,c:j.c,s:j.s,tel:!!bz&&!!bz.enligne&&!!bz.pris[j.nom]})),passer:G.vu?null:$("passer").textContent,plus:$("plus").hidden?null:$("plus").textContent}}
+  joueurs:G.j.map(j=>({nom:j.nom,c:j.c,s:j.s,tel:!!bz&&!!bz.enligne&&!!bz.pris[j.nom]})),passer:G.vu?null:$("passer").textContent,plus:$("plus").hidden?null:$("plus").textContent,quiz:ficheQuiz()}}
 /* regroupe les changements simultanés et n'envoie que ce qui a changé */
 let conte=false;
 function raconter(tout){if(!mj||!mj.prive)return;if(tout)mj.dit="";if(conte)return;conte=true;
@@ -34,7 +34,7 @@ function obeir({action,etape:e,i,d,ok}){
  if(action==="annuler")desinviter(mj);
  else if(action==="point"){if(!$("jeu").hidden&&G)cliquer(`[data-i="${+i}"][data-d="${d>0?1:-1}"]`)}
  else if(!$("jeu").hidden&&G&&e===etape()){
-  if(action==="designer"){if(G.ch&&!G.vu&&juge===null&&G.j[i]&&!reste(G.j[i].nom))interroger(i)}
+  if(action==="designer"){if(!cfg.quiz&&G.ch&&!G.vu&&juge===null&&G.j[i]&&!reste(G.j[i].nom))interroger(i)}
   else if(action==="juger"){if(juge!==null&&Array.isArray(ok))juger(ok)}
   else if(action==="faux"){if(juge!==null)refuser()}
   else if(action==="erreur"){if(juge!==null)relancer()}
