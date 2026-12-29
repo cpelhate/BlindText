@@ -7,7 +7,9 @@ module.exports=(racine,cleApi="app.k:secret")=>{process.env.ABLY_API_KEY=cleApi;
  const lib=()=>{window.AblyPubSub={createClient(o){const st={cbs:[],subs:[],pres:[]};let conn=null,ferme=false,es,mort=false;
   const change=s=>{const p=connection.state;if(p===s)return;connection.state=s;st.cbs.forEach(f=>f({current:s,previous:p}))};
   const connection={state:"connecting",on:f=>st.cbs.push(f),ping:async()=>{if(connection.state!=="connected")throw 1}};
-  const op=async(q)=>{if(connection.state!=="connected")throw Error("hors ligne");const r=await fetch("/faux/op",{method:"POST",body:JSON.stringify({conn,...q})});if(!r.ok)throw Error("refus "+await r.text());return r.json()};
+  /* une requête à la fois : comme Ably, les messages d'une connexion arrivent dans l'ordre */
+  let file=Promise.resolve();const op=q=>{const r=file.then(()=>envoyer(q));file=r.catch(()=>{});return r};
+  const envoyer=async(q)=>{if(connection.state!=="connected")throw Error("hors ligne");const r=await fetch("/faux/op",{method:"POST",body:JSON.stringify({conn,...q})});if(!r.ok)throw Error("refus "+await r.text());return r.json()};
   const ouvrir=async()=>{if(ferme||mort)return;change("connecting");try{const r=await fetch(o.authUrl+"?"+new URLSearchParams(o.authParams));if(!r.ok)throw 0;const t=await r.text();if(ferme)return;
    es=new EventSource("/faux/flux?t="+encodeURIComponent(t));es.onmessage=e=>{const m=JSON.parse(e.data);if(m.conn){conn=m.conn;change("connected");return}
     if(m.presence)st.pres.filter(x=>x.ch===m.ch).forEach(x=>x.f(m));else st.subs.filter(x=>x.ch===m.ch&&x.n.includes(m.name)).forEach(x=>x.f(m))};
