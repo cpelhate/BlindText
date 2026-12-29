@@ -4,9 +4,17 @@ Blind test à jouer en famille sur un seul écran : 7 catégories, filtre par d�
 
 ## Fonctionnement
 
-Le jeu tient dans `index.html` : pas de serveur, pas de clé, pas d'étape de build. Seule l'option Buzzers utilise un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
+Le jeu tient dans `index.html` : pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
 
-Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active.
+Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
+
+## Maître du jeu
+
+À l'accueil, sous « Qui mène le jeu ? », choisissez « Un téléphone ». Le premier téléphone qui scanne le QR code voit les réponses et pilote la partie : pause, réécouter, révéler, changer de chanson, chanson suivante. Les points se donnent sur l'écran du salon, dont tous les boutons restent actifs.
+
+« Passer le rôle », sur ce téléphone, affiche un QR code pour le suivant. Depuis le salon, « Changer de maître du jeu » retire le rôle aussitôt.
+
+Les réponses passent par un canal que les téléphones des joueurs ne peuvent pas lire.
 
 ## Règles en option
 
@@ -16,14 +24,14 @@ Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur
 - **Extrait court** : la réponse principale vaut 3 points après 3 secondes, 2 après 10 secondes, 1 avec tout l'extrait. La seconde réponse vaut toujours 1 point.
 - **Buzzers** : chaque joueur scanne le QR code, choisit son nom et buzze depuis son téléphone. Le premier appui met la musique en pause. Relancer la musique rouvre les buzzers.
 
-### Mettre en service les buzzers
+### Mettre en service les téléphones
 
 Les téléphones passent par [Ably](https://ably.com), gratuit pour cet usage.
 
 1. Créez un compte et une application Ably, puis une clé API limitée à `publish`, `subscribe` et `presence`.
 2. Dans Vercel, ajoutez la variable d'environnement `ABLY_API_KEY`, puis redéployez.
 
-Ne mettez jamais la clé dans ce repo, qui est public. Fichiers concernés : `buzzer.html` (page du téléphone) et `api/jeton.js` (accès temporaire à une partie).
+Ne mettez jamais la clé dans ce repo, qui est public. Fichiers concernés : `buzzer.html` (téléphone d'un joueur), `maitre.html` (téléphone du maître du jeu) et `api/jeton.js` (accès temporaire à une partie).
 
 ## Ajouter ou retirer une chanson
 

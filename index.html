@@ -55,8 +55,8 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 .nb.serre{margin-bottom:.8rem}#aide{color:var(--givre);margin-bottom:2rem}
 #go,#reprendre{width:100%}#encours{margin-bottom:1rem}#scores{font-weight:700;margin-bottom:.8rem;overflow-wrap:anywhere}
 .salon{display:flex;flex-wrap:wrap;gap:.6rem 1rem;align-items:center;margin-bottom:2rem;font-weight:700}
-#qr{margin:auto;border:0;border-radius:1rem;padding:1.5rem;width:min(26rem,90vw);background:var(--neige);color:var(--encre);text-align:center}
-#qr::backdrop{background:#000a}#qr svg{display:block;width:100%;height:auto}#qr .gros{font-size:2.6rem;letter-spacing:.12em}#qr p{overflow-wrap:anywhere;margin-bottom:.6rem}#qr .btn{background:var(--encre);color:var(--neige)}
+:is(#qr,#qrmj){margin:auto;border:0;border-radius:1rem;padding:1.5rem;width:min(26rem,90vw);background:var(--neige);color:var(--encre);text-align:center}
+:is(#qr,#qrmj)::backdrop{background:#000a}:is(#qr,#qrmj) svg{display:block;width:100%;height:auto}#qr .gros{font-size:2.6rem;letter-spacing:.12em}:is(#qr,#qrmj) p{overflow-wrap:anywhere;margin-bottom:.6rem}#qrmj form{margin-top:.6rem}:is(#qr,#qrmj) .btn{background:var(--encre);color:var(--neige)}
 .joueur.buzz{box-shadow:0 0 0 .3rem var(--mandarine)}
 .liens{display:flex;flex-wrap:wrap;gap:0 1.8rem;justify-content:flex-end}.suites{display:flex;flex-wrap:wrap;gap:1rem;justify-content:center;align-items:center}
 .msg{min-height:1.4em;margin-top:.9rem;color:var(--mandarine);font-weight:700}
@@ -139,6 +139,9 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
    <h2>Qui joue ?</h2>
    <form class="ajout" id="ajout"><input id="nom" maxlength="14" placeholder="Prénom ou équipe" aria-label="Prénom ou équipe" autocomplete="off"><button class="btn">Ajouter</button></form>
    <ul id="liste"></ul>
+   <h2>Qui mène le jeu ?</h2>
+   <div class="nb" id="meneur"><button data-mj="">Cet écran</button><button data-mj="1">Un téléphone</button></div>
+   <div class="salon" id="salonmj" hidden><button class="btn leger" id="montrermj"></button><p id="etatmj" role="status"></p></div>
    <h2>Combien de chansons ?</h2>
    <div class="nb" id="nb"></div>
    <h2>Des règles en plus ?</h2>
@@ -154,7 +157,7 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 </main>
 
 <main id="jeu" hidden>
- <div class="haut"><p id="ou"></p><span class="liens"><button class="lien" id="buzzers" hidden></button><button class="lien" id="categorie">Changer de catégorie</button><button class="lien" id="quitter">Terminer la partie</button></span></div>
+ <div class="haut"><p id="ou"></p><span class="liens"><button class="lien" id="maitre" hidden></button><button class="lien" id="buzzers" hidden></button><button class="lien" id="categorie">Changer de catégorie</button><button class="lien" id="quitter">Terminer la partie</button></span></div>
  <div class="scene">
   <div class="boule" id="boule">
    <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="47" stroke="#093529"/><circle id="arc" cx="50" cy="50" r="47" stroke="#ffb02e" pathLength="100" stroke-dasharray="0 100"/></svg>
@@ -183,6 +186,10 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 </main>
 <dialog id="qr" aria-label="Rejoindre avec un téléphone">
  <p>Scannez pour buzzer avec votre téléphone</p><div id="qrimage"></div><p class="gros" id="qrtexte"></p><p id="qradresse"></p>
+ <form method="dialog"><button class="btn">Fermer</button></form>
+</dialog>
+<dialog id="qrmj" aria-label="Maître du jeu">
+ <p id="textemj"></p><div id="qrmjimage"></div><button class="btn" id="changermj">Changer de maître du jeu</button>
  <form method="dialog"><button class="btn">Fermer</button></form>
 </dialog>
 <audio id="son" preload="auto"></audio>
@@ -790,7 +797,7 @@ const $=i=>document.getElementById(i), son=$("son");
 const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 const lire=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const ecrire=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-let cfg=Object.assign({themes:["ch","no"],decs:DECS.map(d=>d[0]),nb:15,dec:false,intro:false,buzz:false,noms:lire("bt-cfg",{}).noms||[]},lire("bt2-cfg",{})), cache=lire("bt2-cache",{}), exclus=lire("bt2-exclus",[]), joues=lire("bt2-joues",[]);
+let cfg=Object.assign({themes:["ch","no"],decs:DECS.map(d=>d[0]),nb:15,dec:false,intro:false,buzz:false,mj:false,noms:lire("bt-cfg",{}).noms||[]},lire("bt2-cfg",{})), cache=lire("bt2-cache",{}), exclus=lire("bt2-exclus",[]), joues=lire("bt2-joues",[]);
 let G=null, suivante=null, tour=0, jetonVerif=0;
 
 /* ===== Recherche des extraits : Apple d'abord, Deezer en secours ===== */
@@ -849,7 +856,7 @@ async function trouver(c){
  return r}
 
 /* ===== Navigation ===== */
-function voir(id){["accueil","jeu","fin","verif"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0)}
+function voir(id){["accueil","jeu","fin","verif"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0);raconter()}
 const titres=t=>t.ch.filter(c=>cfg.decs.includes(c.d)&&!exclus.includes(c.id));
 const choisis=()=>THEMES.filter(t=>cfg.themes.includes(t.id));
 function disques(){const tout=cfg.decs.length===DECS.length;
@@ -923,7 +930,7 @@ const garder=()=>ecrire("bt2-partie",G);
 function preparer(){if(suivante)return suivante;const g=G;
  const p=(async()=>{while(g.pool.length){const id=g.pool[0],c=CH[id];if(!c){g.pool.shift();continue}
    const r=await trouver(c);g.pool.shift();if(r){return{id,r}}}return null})();
- p.catch(()=>{if(suivante===p)suivante=null});return suivante=p}
+ p.then(x=>{p.x=x;raconter()},()=>{if(suivante===p)suivante=null});return suivante=p}
 const marque=()=>G.j.some(j=>j.p.some(Boolean));
 async function avancer(change){const t=++tour;if(change&&marque())change=false;son.pause();fermer(true);arc(0);
  if(!change&&G.no>=G.total)return finir();
@@ -932,7 +939,7 @@ async function avancer(change){const t=++tour;if(change&&marque())change=false;s
  if(!change)G.no++;
  G.ch=G.r=null;G.vu=false;G.pal=0;dessiner();
  let x;try{x=await preparer()}catch{if(t!==tour)return;if(!change)G.no--;const m=panne();$("titre").textContent=m[0];$("titre").className="long";$("artiste").textContent=m[1];
-  $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(change);return}
+  $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(change);raconter();return}
  if(t!==tour)return;suivante=null;
  if(!x){G.no--;return finir()}
  G.ch=x.id;G.r=x.r;G.faits=[...(G.faits||[]),x.id];joues=[...joues.filter(i=>i!==x.id),x.id].slice(-250);ecrire("bt2-joues",joues);
@@ -949,7 +956,7 @@ son.onerror=async()=>{if($("jeu").hidden||!G||!G.ch||!son.getAttribute("src"))re
  if(!G.vu)avancer(true)};
 const arc=p=>$("arc").setAttribute("stroke-dasharray",p+" 100");
 const IC={p:'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>'};
-function etat(){const on=!son.paused&&!son.ended;$("boule").classList.toggle("joue",on);$("play").innerHTML=on?IC.s:IC.p;
+function etat(){raconter();const on=!son.paused&&!son.ended;$("boule").classList.toggle("joue",on);$("play").innerHTML=on?IC.s:IC.p;
  if(bz&&G&&G.ch&&!G.vu)$("info").textContent=bz.gagnant&&!on?"Relancez la musique pour rouvrir les buzzers.":"";
  if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":bz&&bz.gagnant?bz.gagnant+" a buzzé !":son.ended||son.currentTime>=limite()?"Alors, une idée ?":"Prêts ?"}
 ["play","playing","pause","ended"].forEach(e=>son.addEventListener(e,etat));
@@ -957,9 +964,11 @@ function etat(){const on=!son.paused&&!son.ended;$("boule").classList.toggle("jo
 const borner=()=>{if(!son.paused&&son.currentTime>=limite())son.pause()};
 son.addEventListener("timeupdate",borner);
 (function b(){borner();if(son.duration&&!$("jeu").hidden)arc(Math.min(100,son.currentTime/Math.min(son.duration,limite())*100));requestAnimationFrame(b)})();
-const libelle=()=>$("passer").textContent=!marque()?"Changer de chanson":G.no>=G.total?"Voir le podium":"Chanson suivante";
+const libelle=()=>{$("passer").textContent=!marque()?"Changer de chanson":G.no>=G.total?"Voir le podium":"Chanson suivante";raconter()};
+const annee=c=>c.d==="60"?"années 60 et avant":c.d==="10"?"depuis 2010":"années "+(c.d==="00"?"2000":c.d);
+const credit=(c,r)=>c.th.mode&&c.th.mode!=="fi"?(c.sa&&c.th.mode!=="di"?"« "+c.st+" », ":"")+"interprété par "+r.artiste:"";
 function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
- const an=c?(c.d==="60"?"années 60 et avant":c.d==="10"?"depuis 2010":"années "+(c.d==="00"?"2000":c.d)):"";
+ const an=c?annee(c):"";
  $("ou").textContent="Chanson "+G.no+" sur "+G.total+(c?", "+(/^(di|fi)$/.test(c.th.id)?c.th.nom:c.th.nom[0].toLowerCase()+c.th.nom.slice(1))+(bd&&!vu?"":", "+an):"");
  $("boule").style.setProperty("--c",c?c.th.c:"#e02b45");
  $("play").style.backgroundImage=vu&&G.r.img?`linear-gradient(#0003,#0003),url("${encodeURI(G.r.img)}")`:"";
@@ -968,7 +977,7 @@ function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  const der=G.no>=G.total;
  $("suite").disabled=!c;$("suite").textContent=vu?(der?"Voir le podium":"Chanson suivante"):"Révéler la réponse";$("suite").onclick=vu?()=>avancer(false):reveler;
  if(!c){ti.textContent="On cherche le disque…";$("artiste").textContent=$("info").textContent=""}
- else if(vu){ti.textContent=c.a;$("artiste").textContent=c.b;$("info").textContent=(bd?an[0].toUpperCase()+an.slice(1)+". ":"")+(c.th.mode&&c.th.mode!=="fi"?(c.sa&&c.th.mode!=="di"?"« "+c.st+" », ":"")+"interprété par "+G.r.artiste:"")}
+ else if(vu){ti.textContent=c.a;$("artiste").textContent=c.b;$("info").textContent=(bd?an[0].toUpperCase()+an.slice(1)+". ":"")+credit(c,G.r)}
  else{$("artiste").textContent=(c.th.q||"Quel titre, quel artiste ?")+(bd?" Et la décennie"+({fi:" du film",di:" du film",se:" de la série",da:" de diffusion en France"}[c.th.mode]||"")+" ?":"");$("info").textContent="";etat()}
  ti.className=vu&&c.a.length>22?"long":"";
  const k=G.j.length;$("joueurs").style.setProperty("--n",k>6?Math.ceil(k/2):k);
@@ -987,7 +996,7 @@ $("passer").onclick=()=>avancer(true);
 let sur=0;$("quitter").onclick=()=>{if(Date.now()-sur<4000){sur=0;$("quitter").textContent="Terminer la partie";finir()}else{sur=Date.now();$("quitter").textContent="Appuyez encore pour terminer";setTimeout(()=>$("quitter").textContent="Terminer la partie",4000)}};
 /* Espace active le bouton choisi avec Tab ; sinon, même après un clic, c'est lecture ou pause */
 let auClavier=false;addEventListener("pointerdown",()=>auClavier=false);
-addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidden||$("qr").open||e.repeat||e.ctrlKey||e.metaKey)return;
+addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidden||$("qr").open||$("qrmj").open||e.repeat||e.ctrlKey||e.metaKey)return;
  if(e.code==="Space"){if(auClavier&&document.activeElement.matches("button"))return;e.preventDefault();document.activeElement.blur();bascule()}
  else if(e.key==="ArrowRight"&&!$("suite").disabled)$("suite").click()});
 
@@ -1043,12 +1052,14 @@ function recu(m){const nom=Object.keys(bz.pris).find(n=>bz.pris[n]===m.clientId)
 /* un téléphone arrive ou part : on libère les noms des absents, puis tout le monde reçoit l'état */
 async function presents(b){try{const la=new Set((await b.canal.presence.get()).map(m=>m.clientId));for(const n in b.pris)if(!la.has(b.pris[n]))delete b.pris[n]}catch{}
  if(b===bz)diffuser()}
+let libs=null;
+const biblis=()=>libs||(libs=Promise.all([window.AblyPubSub||charger1("https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js","sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om"),
+ window.qrcode||charger1("https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js","sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA")]).catch(e=>{libs=null;throw e}));
 async function buzzers(montrer){
  if(!cfg.buzz){const v=bz;bz=null;informer();if(v&&v.canal){await v.canal.publish("etat",{noms:[],pris:{},manche:0,ouvert:false,gagnant:null}).catch(()=>{});v.client.close()}return}
  if(bz)return;
  const b=bz={code:codeBuzz(),pris:{},manche:0,ouvert:false,gagnant:null,enligne:null,canal:null};informer();
- try{await Promise.all([window.AblyPubSub||charger1("https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js","sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om"),
-  window.qrcode||charger1("https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js","sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA")])}
+ try{await biblis()}
  catch{if(b===bz){b.enligne=false;informer()}return}
  if(b!==bz)return;
  const adresse=new URL("buzzer.html",location.href).href,q=qrcode(0,"M");q.addData(adresse+"#"+b.code);q.make();
@@ -1064,7 +1075,77 @@ $("montrerqr").onclick=$("buzzers").onclick=()=>$("qr").showModal();
 /* page ouverte sans Internet : on réessaie dès que la connexion revient */
 addEventListener("online",()=>{if(bz&&!bz.canal){bz=null;buzzers()}});
 
-accueil();buzzers();
+/* ===== Maître du jeu sur téléphone (option) =====
+   Le téléphone voit la réponse et demande des actions ; l'écran du salon reste seul arbitre.
+   mj.invite : QR code en attente d'un téléphone. mj.prive : canal secret du maître du jeu actuel, à mj.la s'il est présent. */
+let mj=null;
+const secret=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+const relais=acces=>AblyPubSub.createClient({authUrl:"/api/jeton",authParams:{id:"ecran",...acces},clientId:"ecran",queueMessages:false,echoMessages:false});
+function informerMj(){[...$("meneur").children].forEach(b=>b.setAttribute("aria-pressed",!!b.dataset.mj===cfg.mj));
+ $("salonmj").hidden=$("maitre").hidden=!mj;if(!mj)return $("qrmj").close();
+ const t=mj.enligne===false?"Maître du jeu hors ligne, utilisez cet écran":mj.prive?mj.la?"Maître du jeu connecté":"Téléphone du maître du jeu déconnecté":mj.invite?"Pas encore de maître du jeu":"Connexion…";
+ $("etatmj").textContent=$("maitre").textContent=t;$("maitre").disabled=$("montrermj").disabled=!mj.prive&&!mj.invite;
+ $("montrermj").textContent=mj.prive?"Changer de maître du jeu":"Afficher le QR code";
+ $("textemj").textContent=mj.prive?t+".":"Réservé au maître du jeu : les réponses s'afficheront sur ce téléphone. Un seul peut scanner.";
+ $("changermj").hidden=!mj.prive;$("qrmjimage").hidden=!!mj.prive;
+ if(!mj.prive&&mj.invite){const q=qrcode(0,"M");q.addData(new URL("maitre.html",location.href).href+"#"+mj.invite.code);q.make();$("qrmjimage").innerHTML=q.createSvgTag({scalable:true,margin:8})}}
+/* ce que montre le téléphone ; les libellés viennent des boutons du salon */
+const etape=()=>[tour,G.no,G.ch,G.vu,G.pal].join();
+function fiche(){const f={sit:"accueil",invite:mj.invite&&mj.invite.code};
+ if(!$("fin").hidden)return{...f,sit:"podium",texte:$("gagnant").textContent};
+ if($("jeu").hidden||!G)return f;
+ const c=G.ch&&CH[G.ch],s=G.no<G.total&&suivante&&suivante.x&&CH[suivante.x.id];
+ Object.assign(f,{etape:etape(),ou:$("ou").textContent,suite:$("suite").textContent});
+ if(!c)return $("suite").disabled?{...f,sit:"recherche"}:{...f,sit:"panne",texte:$("titre").textContent+". "+$("artiste").textContent};
+ return{...f,sit:G.vu?"revele":"chanson",titre:c.a,artiste:c.b,credit:credit(c,G.r),dec:annee(c),suivant:s?[s.a,s.b].filter(Boolean).join(", "):"",
+  joue:!son.paused&&!son.ended,buzz:!G.vu&&bz?bz.gagnant:null,passer:G.vu?null:$("passer").textContent,plus:$("plus").hidden?null:$("plus").textContent}}
+/* regroupe les changements simultanés et n'envoie que ce qui a changé */
+let conte=false;
+function raconter(tout){if(!mj||!mj.prive)return;if(tout)mj.dit="";if(conte)return;conte=true;
+ Promise.resolve().then(()=>{conte=false;const m=mj;if(!m||!m.prive)return;const f=fiche(),t=JSON.stringify(f);if(t===m.dit)return;
+  m.dit=t;m.prive.canal.publish("etat",f).catch(()=>{m.dit=""})})}
+/* un ordre passe par le bouton du salon ; s'il vise une étape dépassée, il est ignoré */
+function obeir({action,etape:e}){
+ if(action==="inviter")return inviter(mj);
+ if(action==="annuler")desinviter(mj);
+ else if(!$("jeu").hidden&&G&&e===etape()){
+  if(action==="lire"||action==="pause"){if((action==="pause")===(!son.paused&&!son.ended))bascule()}
+  else{const b=$({suite:"suite",passer:"passer",reecouter:"debut",plus:"plus"}[action]);if(b&&!b.disabled&&!b.hidden)b.click()}}
+ raconter(true)}
+function desinviter(m){if(m.invite){m.invite.client.close();m.invite=null}}
+async function inviter(m){const s=secret(),h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));if(m!==mj)return;
+ desinviter(m);const code=[...h.slice(0,16)].map(x=>x.toString(16).padStart(2,"0")).join(""),c=relais({salon:s}),k=c.channels.get("mji:"+code);
+ m.invite={code,client:c};
+ k.subscribe("prendre",x=>{const cle=x.data&&x.data.cle;if(m!==mj||!m.invite||m.invite.client!==c||!/^[0-9a-f]{32}$/.test(cle))return;
+  desinviter(m);congedier(m);ecrire("bt2-mj",{cle,fin:Date.now()+432e5});relier(m,cle);$("qrmj").close()}).catch(()=>{});
+ c.connection.on(e=>{if(m!==mj||!m.invite||m.invite.client!==c||e.current==="connecting")return;
+  if(!m.prive){m.enligne=e.current==="connected";informerMj()}if(e.current==="connected")k.attach().catch(()=>{})});
+ informerMj();raconter()}
+/* l'ancien maître du jeu perd tout accès : son canal ne sert plus */
+function congedier(m){const p=m.prive;if(!p)return;m.prive=null;m.la=false;try{localStorage.removeItem("bt2-mj")}catch{}
+ p.canal.publish("fini",{}).catch(()=>{}).then(()=>p.client.close())}
+function relier(m,cle){const c=relais({prive:cle}),k=c.channels.get("mj:"+cle),p=m.prive={client:c,canal:k},ici=()=>m===mj&&m.prive===p;m.la=false;m.dit="";
+ const presence=async()=>{try{const l=await k.presence.get();if(ici())m.la=l.some(x=>x.clientId!=="ecran")}catch{}if(ici()){informerMj();raconter(true)}};
+ k.subscribe("ordre",x=>{if(ici())obeir(x.data)}).catch(()=>{});
+ k.presence.subscribe(presence).catch(()=>{});
+ c.connection.on(e=>{if(!ici()||e.current==="connecting")return;m.enligne=e.current==="connected";informerMj();
+  if(m.enligne)k.attach().then(()=>k.presence.enter()).then(presence).catch(()=>{})});
+ informerMj()}
+async function maitre(montrer){
+ if(!cfg.mj){const m=mj;mj=null;informerMj();if(m){desinviter(m);congedier(m)}return}
+ if(mj)return;
+ const m=mj={invite:null,prive:null,la:false,enligne:null,dit:""};informerMj();
+ try{await biblis()}catch{if(m===mj){m.enligne=false;informerMj()}return}
+ if(m!==mj)return;
+ const v=lire("bt2-mj",null);if(v&&v.fin>Date.now())relier(m,v.cle);else await inviter(m);
+ if(montrer&&m===mj&&m.invite)$("qrmj").showModal()}
+$("meneur").onclick=e=>{const v=e.target.dataset.mj;if(v===undefined||!!v===cfg.mj)return;cfg.mj=!!v;ecrire("bt2-cfg",cfg);maitre(true)};
+$("changermj").onclick=async()=>{const m=mj;congedier(m);await inviter(m)};
+$("montrermj").onclick=async()=>{if(mj.prive)await $("changermj").onclick();$("qrmj").showModal()};
+$("maitre").onclick=()=>$("qrmj").showModal();
+addEventListener("online",()=>{if(mj&&!mj.prive&&!mj.invite){mj=null;maitre()}});
+
+accueil();buzzers();maitre();
 </script>
 </body>
 </html>

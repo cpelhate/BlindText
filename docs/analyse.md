@@ -85,6 +85,8 @@ Points faibles : séries françaises, dessins animés après 1990, Noël de 1990
 | `bt2-joues` | 250 derniers titres joués |
 | `bt2-buzz` | Code des buzzers, valable 12 heures |
 | `bt-buzzer` | Sur le téléphone : son identifiant et le nom choisi |
+| `bt2-mj` | Secret du canal du maître du jeu, valable 12 heures |
+| `bt-maitre` | Sur le téléphone du maître du jeu : son identifiant, l'invitation scannée et le même secret |
 
 Conserver ces clés, ou prévoir une migration, pour ne pas perdre les réglages existants.
 
@@ -188,6 +190,10 @@ Comptes, classement en ligne, reconnaissance vocale, éditeur de catalogue.
 ### Buzzers sur téléphone (ajouté depuis)
 
 Option désactivée par défaut, avec Ably. Voir [la conception](superpowers/specs/2026-12-23-buzzer-design.md). Le jeu reste un site statique, plus une fonction Vercel : `api/jeton.js`.
+
+### Téléphone du maître du jeu (ajouté depuis)
+
+Option désactivée par défaut, page `maitre.html`. Voir [la conception et la suite de la feuille de route](superpowers/specs/2026-12-29-maitre-du-jeu-design.md).
 
 ## 8. Méthode Git et Vercel
 

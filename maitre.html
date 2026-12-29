@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Maître du jeu, le blind test de Noël</title>
+<style>
+:root{--pin:#0d4a3c;--pin2:#093529;--neige:#f4faf6;--canne:#c41f39;--mandarine:#ffb02e;--givre:#bfe3d5;--encre:#0a2a22}
+*{box-sizing:border-box;margin:0}
+[hidden]{display:none!important}
+body{font:600 1.1rem/1.35 system-ui,sans-serif;background:var(--pin);color:var(--neige);min-height:100vh;min-height:100dvh;padding:1.2rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:1rem;-webkit-user-select:none;user-select:none}
+h1{font-size:1.6rem;line-height:1.1}
+button{font:inherit;font-weight:800;color:inherit;border:0;cursor:pointer;touch-action:manipulation;background:var(--pin2);border-radius:.7em;padding:.9em .5em;min-height:3.4rem;width:100%}
+button.fort{background:var(--canne);color:#fff;min-height:4.4rem;font-size:1.25rem}
+button.lien{background:none;text-decoration:underline;color:var(--givre);padding:.4em;min-height:2.75rem;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:4px solid var(--mandarine);outline-offset:3px}
+#ou,#suivant{color:var(--givre);font-size:.95rem}
+#carte{background:var(--neige);color:var(--encre);border-radius:.9rem;padding:1rem;overflow-wrap:anywhere}
+#titre{font-size:1.75rem;line-height:1.1}#artiste{font-size:1.25rem;margin-top:.3rem}
+#credit,#dec{font-weight:500;margin-top:.3rem}#dec::first-letter{text-transform:uppercase}
+#info{min-height:1.4em;color:var(--mandarine);font-weight:700;font-size:1.2rem}
+#deux{display:grid;grid-template-columns:1fr 1fr;gap:.7rem}#deux.seul{grid-template-columns:1fr}
+#bas{margin-top:auto;display:grid;gap:.7rem}
+#qr{background:var(--neige);border-radius:.9rem;padding:.5rem}#qr svg{display:block;width:100%;max-height:60vh}
+</style>
+</head>
+<body>
+<p id="ou"></p>
+<div id="carte" hidden><h1 id="titre"></h1><p id="artiste"></p><p id="credit"></p><p id="dec"></p></div>
+<p id="info" role="status"></p>
+<div id="qr" hidden></div>
+<div id="deux"><button data-a="lire" id="lire"></button><button data-a="reecouter" id="reecouter">Réécouter</button></div>
+<button data-a="plus" id="plus"></button>
+<p id="suivant"></p>
+<div id="bas"><button data-a="passer" id="passer"></button><button class="fort" data-a="suite" id="suite"></button><button class="lien" data-a="inviter" id="role"></button></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js" integrity="sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om" crossorigin="anonymous"></script>
+<script>
+const $=i=>document.getElementById(i);
+const secret=()=>[...crypto.getRandomValues(new Uint8Array(16))].map(x=>x.toString(16).padStart(2,"0")).join("");
+/* moi : identifiant du téléphone, invitation scannée, et secret du canal privé proposé à l'écran du salon */
+let moi={};try{moi=JSON.parse(localStorage.getItem("bt-maitre"))||{}}catch{}
+const invite=location.hash.slice(1)||moi.invite||"";
+if(moi.invite!==invite||!moi.cle)moi={id:"m-"+secret(),invite,cle:secret()};
+const valable=/^[0-9a-f]{32}$/.test(invite);
+if(valable)try{localStorage.setItem("bt-maitre",JSON.stringify(moi))}catch{}
+
+/* partie : dernier état reçu du salon, seul arbitre. envoi : un ordre attend sa réponse */
+let client=null,canal=null,partie=null,enligne=false,salon=false,fini=false,envoi=0,tape=0,refus=false;
+const texte=(i,t)=>{$(i).textContent=t||"";$(i).hidden=!t};
+function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",passe=!!p.invite,vu=p.sit==="revele",pret=enligne&&salon&&!envoi&&!fini;
+ if(fini)partie=null;
+ $("carte").hidden=!c||fini||passe;texte("ou",fini||passe?"":p.ou||"Maître du jeu");
+ if(c){texte("titre",p.titre);texte("artiste",p.artiste);texte("credit",p.credit);texte("dec",p.dec)}
+ $("info").textContent=fini?"Vous n'êtes plus maître du jeu."
+  :!enligne?"Reconnexion…"
+  :!partie?refus?"L'écran du salon ne répond pas. Ce QR code a peut-être déjà servi : demandez-en un nouveau.":"Connexion à l'écran du salon…"
+  :!salon?"L'écran du salon ne répond pas."
+  :passe?"Faites scanner ce code au prochain maître du jeu. Vous gardez le rôle jusqu'à ce qu'il soit connecté."
+  :p.sit==="accueil"?"C'est vous qui menez. Lancez ou reprenez la partie sur l'écran du salon, les réponses s'afficheront ici."
+  :p.sit==="recherche"?"On cherche le disque…"
+  :p.sit==="panne"||p.sit==="podium"?p.texte
+  :vu?"Réponse affichée au salon":p.buzz?p.buzz+" a buzzé !":p.joue?"Musique en cours":"Musique en pause";
+ const b=(i,t)=>{texte(i,!fini&&t);$(i).disabled=!pret};
+ const jeu=c&&!passe;
+ $("lire").dataset.a=p.joue?"pause":"lire";
+ b("lire",jeu&&(p.joue?"Pause":p.buzz?"Relancer la musique":"Reprendre"));b("reecouter",jeu&&!vu&&!p.buzz&&"Réécouter");
+ $("deux").classList.toggle("seul",$("reecouter").hidden);
+ b("plus",jeu&&!p.buzz&&p.plus);b("passer",jeu&&!p.buzz&&p.passer);b("suite",(jeu||p.sit==="panne")&&!passe&&p.suite);
+ texte("suivant",jeu&&p.suivant&&"Ensuite : "+p.suivant);
+ $("role").dataset.a=passe?"annuler":"inviter";b("role",partie&&(passe?"Annuler":"Passer le rôle"));
+ montrer(passe&&!fini?p.invite:null)}
+
+/* QR code du prochain maître du jeu */
+let montre=null;
+function montrer(code){$("qr").hidden=!code;if(!code||code===montre&&$("qr").firstChild)return void(montre=code);montre=code;$("qr").textContent="";
+ const trace=()=>{if(montre!==code)return;const q=qrcode(0,"M");q.addData(location.href.split("#")[0]+"#"+code);q.make();$("qr").innerHTML=q.createSvgTag({scalable:true,margin:8})};
+ if(window.qrcode)return trace();
+ const s=document.createElement("script");Object.assign(s,{src:"https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js",integrity:"sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA",crossOrigin:"anonymous",onload:trace,onerror:()=>{s.remove();if(montre===code)$("info").textContent="Le QR code ne se charge pas. Annulez, puis réessayez."}});document.head.append(s)}
+
+/* se présente jusqu'à ce que le salon réponde sur le canal privé */
+function connecter(){if(client)client.close();enligne=false;
+ const c=client=AblyPubSub.createClient({authUrl:"/api/jeton",authParams:{id:moi.id,invite,prive:moi.cle},clientId:moi.id,queueMessages:false,echoMessages:false});
+ const k=canal=c.channels.get("mj:"+moi.cle),porte=c.channels.get("mji:"+invite),ici=()=>c===client&&!fini;
+ const presence=async()=>{try{const l=await k.presence.get();if(ici())salon=l.some(m=>m.clientId==="ecran")}catch{}if(ici())dessiner()};
+ const saluer=n=>{if(n>15||!ici()||partie||!enligne)return;if(n>4){refus=true;dessiner()}
+  porte.publish("prendre",{cle:moi.cle}).catch(()=>{});setTimeout(saluer,2000,n+1)};
+ k.subscribe("etat",m=>{if(!ici())return;partie=m.data;salon=true;envoi=0;dessiner()}).catch(()=>{});
+ k.subscribe("fini",()=>{if(!ici())return;fini=true;partie=null;dessiner();c.close()}).catch(()=>{});
+ k.presence.subscribe(presence).catch(()=>{});
+ c.connection.on(e=>{if(!ici()||e.current==="connecting")return;enligne=e.current==="connected";dessiner();
+  if(enligne)k.attach().then(()=>k.presence.enter()).then(()=>{presence();saluer(0)}).catch(()=>{})});
+ dessiner()}
+
+/* un appui à la fois : le bouton suivant peut prendre la place de celui qu'on vient de toucher */
+document.body.onclick=e=>{const a=e.target.dataset.a;if(!a||e.target.disabled||Date.now()-tape<500)return;tape=Date.now();
+ const n=envoi=tape;dessiner();veiller();
+ const rendre=()=>{if(envoi===n){envoi=0;dessiner()}};setTimeout(rendre,2500);
+ canal.publish("ordre",{action:a,etape:partie&&partie.etape}).catch(rendre)};
+
+/* garde l'écran allumé, si le navigateur le permet */
+let verrou=null;
+async function veiller(){if(verrou||!navigator.wakeLock)return;try{verrou=await navigator.wakeLock.request("screen");verrou.onrelease=()=>verrou=null}catch{}}
+/* au réveil, la connexion peut être morte sans que le navigateur le sache : on la teste avant de rendre les boutons */
+document.addEventListener("visibilitychange",()=>{if(document.hidden||!client||fini)return;veiller();
+ const c=client;if(c.connection.state!=="connected")return connecter();
+ enligne=false;dessiner();
+ Promise.race([c.connection.ping(),new Promise((_,ko)=>setTimeout(ko,2000))]).then(()=>{if(c===client){enligne=c.connection.state==="connected";dessiner()}},()=>{if(c===client)connecter()})});
+addEventListener("pageshow",e=>{if(e.persisted)location.reload()});
+addEventListener("hashchange",()=>location.reload());
+
+dessiner();
+if(!valable)$("info").textContent=invite?"Ce lien n'est pas valable. Scannez de nouveau le QR code.":"Scannez le QR code du maître du jeu affiché sur l'écran du salon.";
+else if(!window.AblyPubSub)$("info").textContent="La page ne se charge pas bien. Vérifiez Internet, puis rechargez-la.";
+else connecter();
+</script>
+</body>
+</html>
