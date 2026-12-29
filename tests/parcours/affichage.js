@@ -24,17 +24,19 @@ parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, p
   await m.setViewportSize({ width: 375, height: 660 });
   /* toutes les chansons : le titre et l'interprète changent la hauteur de la page */
   const fiches = await s.evaluate(() => { const g = G, l = []; for (const id in CH) { G = { ...g, ch: id }; dessiner(); l.push(fiche()) } G = g; dessiner(); return l });
-  for (const interprete of ["Toto", "Un nom d'interprète vraiment très long & son orchestre symphonique"]) {
-    const caches = await m.evaluate(([fiches, interprete]) => {
+  /* seconde mesure en texte élargi : la police change d'un téléphone à l'autre */
+  for (const [interprete, police] of [["Toto", ""], ["Un nom d'interprète vraiment très long & son orchestre symphonique", "Verdana"]]) {
+    const caches = await m.evaluate(([fiches, interprete, police]) => {
+      document.body.style.fontFamily = police; document.body.style.letterSpacing = police && ".06em";
       const avant = partie, caches = [];
       for (const f of fiches) {
         partie = { ...avant, ...f, credit: f.credit && "interprété par " + interprete }; dessiner();
         const r = $("suite").getBoundingClientRect();
         if (r.bottom > innerHeight || [...document.querySelectorAll("#noms button")].some(b => b.getBoundingClientRect().bottom > r.top)) caches.push(f.titre);
       }
-      partie = avant; dessiner(); return caches;
-    }, [fiches, interprete]);
-    controle(`iPhone dans Safari, 10 prénoms, 570 titres, interprète de ${interprete.length} lettres : aucun prénom caché`, fiches.length === 570 && !caches.length, [caches.length, caches.slice(0, 5)]);
+      partie = avant; document.body.style.fontFamily = document.body.style.letterSpacing = ""; dessiner(); return caches;
+    }, [fiches, interprete, police]);
+    controle(`iPhone dans Safari, 10 prénoms, 570 titres, interprète de ${interprete.length} lettres${police && ", texte large"} : aucun prénom caché`, fiches.length === 570 && !caches.length, [caches.length, caches.slice(0, 5)]);
   }
   await m.setViewportSize(TELEPHONE);
   controle("salon en 1366 × 768 : rien ne se chevauche", await s.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), j = r("#joueurs"), d = r("#boule"), a = r(".actions"); return j.bottom <= innerHeight + 1 && d.bottom <= j.top + 2 && a.bottom <= j.top + 2 && a.left >= d.right - 2 }));
