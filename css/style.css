@@ -90,6 +90,14 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 .pop{animation:pop .35s}
 @keyframes pop{50%{transform:scale(1.35)}}
 
+/* Quiz */
+#propos{list-style:none;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:.8rem}
+#propos li{background:var(--k);border:2px solid var(--pin);border-radius:.7rem;padding:.5em .8em;font-size:1.35rem;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
+#propos .autre{background:#fff}#propos .bon,#propdecs .bon{outline:.25rem solid var(--encre);outline-offset:.1rem}#propos li span{display:block;font-size:1rem}
+#qcm #propdecs{margin-top:.8rem}#propdecs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-weight:700}#propdecs span{background:#fff;border:2px solid var(--pin);border-radius:.6em;padding:.2em .7em}#propdecs .bon{background:var(--mandarine)}
+.enquiz .rep h2{font-size:clamp(1.8rem,3.4vw,4rem)}.enquiz .rep p{font-size:1.3rem}.etatq{font-weight:700}
+#regles{flex-wrap:wrap}#regles button{flex:1 1 9rem}
+
 /* Podium */
 #fin{min-height:100vh;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.5rem;overflow:hidden;position:relative}
 #fin h1{font-size:clamp(2.6rem,6vw,7rem)}
