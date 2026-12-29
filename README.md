@@ -4,7 +4,7 @@ Blind test à jouer en famille sur un seul écran : 7 catégories, filtre par d�
 
 ## Fonctionnement
 
-Le jeu tient dans `index.html` : pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
+Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
@@ -41,7 +41,27 @@ Ne mettez jamais la clé dans ce repo, qui est public. Fichiers concernés : `bu
 
 ## Ajouter ou retirer une chanson
 
-Dans `index.html`, cherchez `LES CHANSONS`. Une ligne = un titre, rangé par catégorie et par décennie. Le format est rappelé au-dessus de chaque catégorie.
+Dans `js/catalogue.js`, cherchez `LES CHANSONS`. Une ligne = un titre, rangé par catégorie et par décennie. Le format est rappelé au-dessus de chaque catégorie.
+
+## Tester
+
+Il faut Node et Chrome. La première fois :
+
+```powershell
+npm ci --prefix tests
+```
+
+Ensuite, avant chaque mise en ligne (une minute environ) :
+
+```powershell
+npm test --prefix tests
+```
+
+Les tests se lancent aussi à chaque pull request sur GitHub. Ils simulent les téléphones et la musique : ils ne remplacent pas un essai sur de vrais appareils.
+
+Après un changement voulu des textes, des règles ou du catalogue, mettez à jour la partie de référence avec `npm run enregistrer --prefix tests`, puis relisez les différences.
+
+Après une mise en ligne, `npm run en-ligne --prefix tests` joue une courte partie sur le site public avec le vrai service.
 
 ## Mise en ligne
 

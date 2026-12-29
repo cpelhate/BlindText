@@ -1,0 +1,66 @@
+/* Jugement sans buzzers : le maître du jeu touche le prénom de celui qui répond. */
+const { parcours } = require("../outils/navigateur.js");
+parcours(async ({ controle, attendre, salon, info, actif, visible, appuyer, toucher, boutons, pret, connecter, memesScores }) => {
+  const s = await salon({ mj: true }), m = await connecter(s);
+  const designer = async nom => { await toucher(m, "noms", nom); await attendre(() => visible(m, "faux")) };
+  const bloque = () => m.$eval("#noms button", b => b.disabled);
+  await s.click("#go"); await pret(s, m);
+  controle("prénoms proposés", await boutons(m, "noms") === "Léa,Papa");
+  await designer("Léa");
+  controle("désigné : musique arrêtée, salon informé", await attendre(async () => await info(m) === "Léa répond" && await s.evaluate(() => son.paused && $("titre").textContent === "Léa répond")));
+  controle("Valider inactif sans choix", !await actif(m, "valider") && await actif(m, "faux"));
+  await appuyer(m, "erreur");
+  controle("erreur de prénom : relance sans blocage", await attendre(() => s.evaluate(() => !son.paused && juge === null && !Object.keys(bloques()).length)));
+  await pret(s, m);
+  const position = await s.evaluate(() => son.currentTime);
+  await designer("Léa"); await appuyer(m, "faux");
+  controle("faux : relance au même endroit, sans perdre de point", await attendre(() => s.evaluate(() => !son.paused)) && await s.evaluate(p => son.currentTime >= p && G.j[0].s === 0, position));
+  controle("bloquée sur les deux écrans", await attendre(async () => await bloque() && /^Léa, [45] s$/.test(await m.$eval("#noms button", b => b.textContent)) && await s.evaluate(() => /Bloqué/.test($("joueurs").textContent))));
+  await m.evaluate(() => canal.publish("ordre", { action: "designer", etape: partie.etape, i: 0 }));
+  await m.waitForTimeout(300);
+  controle("ordre forcé pendant le blocage : refusé", await s.evaluate(() => juge === null));
+  await designer("Papa");
+  controle("un autre répond entre-temps", await attendre(async () => await info(m) === "Papa répond"));
+  await toucher(m, "choix", "Titre");
+  controle("choix coché", await m.$eval("#choix button", b => b.textContent === "✓ Titre +1" && b.getAttribute("aria-pressed") === "true"));
+  await m.waitForTimeout(520);
+  await m.evaluate(() => { const b = document.getElementById("valider"); b.click(); b.click() });
+  controle("juste en partie : un seul point, pas révélé", await attendre(async () => await info(m) === "Bien joué Papa !") && await s.evaluate(() => G.j[1].s === 1 && !G.vu));
+  controle("ce qui reste est annoncé", await m.$eval("#lire", b => b.textContent) === "Relancer pour : artiste" && await s.evaluate(() => $("info").textContent) === "Titre : Papa. Reste : artiste.");
+  await appuyer(m, "lire"); await pret(s, m);
+  controle("débloquée après 5 secondes", await attendre(async () => !await bloque(), 7000));
+  await designer("Léa");
+  controle("seul l'artiste reste à gagner", await boutons(m, "choix") === "Artiste +1");
+  const etape = await m.evaluate(() => partie.etape);
+  await toucher(m, "choix", "Artiste"); await appuyer(m, "valider");
+  const unPoint = () => s.evaluate(() => G.vu && G.j[0].s === 1 && G.j[1].s === 1);
+  controle("tout trouvé : révélé aussitôt", await attendre(unPoint));
+  await m.evaluate(etape => canal.publish("ordre", { action: "juger", etape, ok: [0, 1] }), etape);
+  await m.waitForTimeout(300);
+  controle("jugement rejoué : ignoré", await unPoint());
+
+  await appuyer(m, "corriger");
+  const corriger = async (i, d) => { await attendre(() => m.evaluate(() => !envoi)); const but = await s.evaluate(([i, d]) => G.j[i].s + d, [i, d]); await m.click(`#points [data-n="${i}"][data-d="${d}"]`); await attendre(() => s.evaluate(([i, but]) => G.j[i].s === but, [i, but])) };
+  await corriger(1, 1); await corriger(1, 1); await corriger(0, -1);
+  controle("corriger : +2 et -1, écrans identiques", await s.evaluate(() => G.j[0].s === 0 && G.j[1].s === 3) && await memesScores(s, m));
+  await appuyer(m, "corriger"); await appuyer(m, "suite"); await pret(s, m);
+  controle("chanson suivante : tout est à gagner", await m.evaluate(() => partie.parties.every(p => !p.par) && !partie.juge));
+
+  /* interruptions pendant un jugement */
+  await designer("Papa");
+  await m.context().setOffline(true); await m.evaluate(() => dispatchEvent(new Event("offline")));
+  controle("hors ligne : inactif", await attendre(async () => !await actif(m, "faux")));
+  await s.click('#joueurs [data-i="1"][data-p="0"]');
+  await m.context().setOffline(false);
+  controle("retour : état du salon repris", await attendre(async () => await boutons(m, "choix") === "Artiste +1" && await actif(m, "faux")));
+  await s.click('#joueurs [data-i="0"][data-p="1"]');
+  controle("tout donné au salon : révéler proposé", await attendre(async () => await actif(m, "suite") && !await visible(m, "choix")));
+  const avant = await s.evaluate(() => G.ch + G.j.map(j => j.s));
+  await s.reload(); await s.click("#reprendre"); await attendre(() => actif(m, "lire"));
+  controle("salon rechargé : scores gardés, jugement abandonné", await s.evaluate(() => juge === null && G.ch + G.j.map(j => j.s)) === avant && await memesScores(s, m));
+  const passer = async () => { await appuyer(m, "suite"); await attendre(() => s.evaluate(() => G.vu)); await appuyer(m, "suite"); await pret(s, m) };
+  await passer(); await designer("Léa"); await s.click("#play");
+  controle("relance au salon : annulé, sans blocage", await attendre(async () => await info(m) === "Musique en cours" && await s.evaluate(() => juge === null && !Object.keys(bloques()).length)));
+  await designer("Léa"); await appuyer(m, "faux"); await passer();
+  controle("nouvelle chanson : blocage effacé", !await bloque());
+});

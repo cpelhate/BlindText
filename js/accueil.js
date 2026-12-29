@@ -1,0 +1,32 @@
+/* ===== Navigation ===== */
+function voir(id){["accueil","jeu","fin","verif"].forEach(x=>$(x).hidden=x!==id);scrollTo(0,0);raconter()}
+const titres=t=>t.ch.filter(c=>cfg.decs.includes(c.d)&&!exclus.includes(c.id));
+const choisis=()=>THEMES.filter(t=>cfg.themes.includes(t.id));
+function disques(){const tout=cfg.decs.length===DECS.length;
+ $("themes").innerHTML=THEMES.map(t=>{const n=titres(t).length;return `<button class="theme" data-t="${t.id}" aria-pressed="${n>0&&cfg.themes.includes(t.id)}" ${n?"":"disabled"} style="--c:${t.c};--t:${t.t}"><span class="disque"></span><span class="poch"><span class="gros">${t.nom}</span><small>${n?n+" titre"+(n>1?"s":""):"Rien ici"}</small></span></button>`}).join("");
+ $("decs").innerHTML=`<button data-d="*" aria-pressed="${tout}">Toutes</button>`+DECS.map(([d,n])=>`<button data-d="${d}" aria-pressed="${!tout&&cfg.decs.includes(d)}">${n}</button>`).join("");
+ $("regles").innerHTML=[["dec","Bonus décennie"],["intro","Extrait court"],["buzz","Buzzers"]].map(([k,n])=>`<button data-k="${k}" aria-pressed="${k==="dec"?bonusDec():cfg[k]}" ${k==="dec"&&cfg.decs.length<2?"disabled":""}>${n}</button>`).join("");
+ compter()}
+function compter(){const n=choisis().reduce((a,t)=>a+titres(t).length,0);$("compte").textContent=n?n+" titre"+(n>1?"s":"")+" dans votre sélection"+(n<cfg.nb?", la partie sera plus courte que prévu":""):"Aucun titre dans votre sélection"}
+/* « Toutes » puis un clic sur une décennie : on ne garde qu'elle ; les suivantes s'ajoutent */
+$("decs").onclick=e=>{const d=e.target.dataset.d;if(!d)return;const T=DECS.map(x=>x[0]);
+ if(d==="*")cfg.decs=T;else if(cfg.decs.length===T.length)cfg.decs=[d];else cfg.decs=cfg.decs.includes(d)?cfg.decs.filter(x=>x!==d):[...cfg.decs,d];
+ if(!cfg.decs.length)cfg.decs=T;ecrire("bt2-cfg",cfg);disques();const b=$("decs").querySelector(`[data-d="${d}"]`);b&&b.focus({preventScroll:true})};
+function accueil(){oublier();son.pause();fermer(true);jetonVerif++;tour++;voir("accueil");
+ disques();
+ $("liste").innerHTML=cfg.noms.map((x,i)=>`<li style="--j:${COUL[i]}"><span>${esc(x)}</span><button data-i="${i}" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||'<li class="vide">Ajoutez de 1 à 10 joueurs ou équipes.</li>';
+ $("nb").innerHTML=[10,15,20,30].map(x=>`<button data-n="${x}" aria-pressed="${cfg.nb===x}">${x}</button>`).join("");
+ const p=lire("bt2-partie",null);$("encours").hidden=!p;
+ $("go").className=p?"btn leger":"btn fort";$("go").textContent=p?"Nouvelle partie, scores à zéro":"Lancer la partie";
+ if(p)$("scores").textContent=(p.fini?p.no+" chansons jouées. ":"Partie en pause, chanson "+p.no+" sur "+p.total+". ")+[...p.j].sort((a,b)=>b.s-a.s).map(j=>j.nom+" "+j.s).join(", ");
+ $("msg").textContent=""}
+$("themes").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t,on=!cfg.themes.includes(t);
+ cfg.themes=on?[...cfg.themes,t]:cfg.themes.filter(x=>x!==t);b.setAttribute("aria-pressed",on);ecrire("bt2-cfg",cfg);compter()};
+$("nb").onclick=e=>{if(e.target.dataset.n){cfg.nb=+e.target.dataset.n;ecrire("bt2-cfg",cfg);[...$("nb").children].forEach(b=>b.setAttribute("aria-pressed",b===e.target));compter()}};
+$("regles").onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];ecrire("bt2-cfg",cfg);e.target.setAttribute("aria-pressed",cfg[k]);if(k==="buzz")buzzers(true)};
+$("ajout").onsubmit=e=>{e.preventDefault();const v=$("nom").value.trim();$("nom").focus();if(!v)return;
+ if(cfg.noms.length>=10){$("msg").textContent="10 joueurs maximum. Regroupez-vous en équipes.";return}
+ if(cfg.noms.some(x=>net(x)===net(v)&&x.toLowerCase()===v.toLowerCase())){$("msg").textContent="Ce prénom est déjà pris.";return}
+ cfg.noms.push(v);ecrire("bt2-cfg",cfg);$("nom").value="";accueil();$("nom").focus()};
+$("liste").onclick=e=>{if(e.target.dataset.i){cfg.noms.splice(+e.target.dataset.i,1);ecrire("bt2-cfg",cfg);accueil()}};
+
