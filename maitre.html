@@ -25,13 +25,13 @@ button.lien:disabled{background:none}
 #titre{font-size:1.75rem;line-height:1.1}#artiste{font-size:1.25rem;margin-top:.3rem}
 #credit,#dec{font-weight:500;margin-top:.3rem}#dec::first-letter{text-transform:uppercase}
 #info{min-height:1.4em;font-weight:700;font-size:1.2rem}
-#deux,#choix,#noms{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}#choix.trois{grid-template-columns:1fr}#deux.seul{grid-template-columns:1fr}
+#deux,#choix,#noms,#pouces{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}#choix.trois{grid-template-columns:1fr}#deux.seul{grid-template-columns:1fr}
 #points{display:grid;gap:.5rem}#points div{display:grid;grid-template-columns:1fr 3.4rem 2.6rem 3.4rem;gap:.4rem;align-items:center;text-align:center}#points span{text-align:left;overflow-wrap:anywhere}
 #bas{margin-top:auto;display:grid;gap:.6rem}#pied{display:flex}
 /* reste visible quand la liste des joueurs dépasse l'écran */
 #suite{position:sticky;bottom:.6rem;box-shadow:0 0 0 .6rem var(--neige)}
 /* plus de 6 prénoms : tout doit tenir sans défiler */
-.serre{gap:.6rem;padding-top:.7rem}.serre #noms{grid-template-columns:repeat(3,1fr);gap:.4rem}.serre #noms button{min-height:2.75rem;padding:.2em;line-height:1.1;font-size:1rem}.serre #carte{padding:.6rem .9rem}.serre #titre{font-size:1.25rem}.serre #artiste{font-size:1.05rem}.serre :is(#artiste,#credit,#dec){margin-top:.1rem}.serre #credit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.serre #suite{min-height:3.4rem}
+.serre{gap:.6rem;padding-top:.7rem}.serre #noms{grid-template-columns:repeat(3,1fr);gap:.4rem}.serre #noms button{min-height:2.75rem;padding:.2em;line-height:1.1;font-size:1rem}.serre #carte{padding:.6rem .9rem}.serre #titre{font-size:1.25rem}.serre #artiste{font-size:1.05rem}.serre :is(#artiste,#credit,#dec){margin-top:.1rem}.serre #credit{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.serre #suite{min-height:3.4rem}.serre.aide{gap:.5rem}.serre.aide #info{font-size:1rem}.serre #pouces button{min-height:2.75rem;padding:.2em;font-size:1rem;line-height:1.1}
 #qr{background:#fff;border-radius:.9rem;padding:.5rem}#qr svg{display:block;width:100%;max-height:60vh}
 </style>
 </head>
@@ -45,6 +45,7 @@ button.lien:disabled{background:none}
 <div id="qr" hidden></div>
 <div id="deux"><button data-a="lire" id="lire"></button><button data-a="reecouter" id="reecouter">Réécouter</button></div>
 <button data-a="plus" id="plus"></button>
+<div id="pouces" hidden><button data-a="pouce" id="pouce"></button><button data-a="sanspouce" id="sanspouce"></button></div>
 <div id="repond" hidden><p id="qui"></p><div id="noms"></div></div>
 <p id="suivant"></p>
 <div id="bas"><button data-a="passer" id="passer"></button><button class="fort" data-a="juger" id="valider"></button><button class="faux" data-a="faux" id="faux"></button><button class="lien" data-a="erreur" id="erreur"></button><div id="pied"><button class="lien" data-l="points" id="corriger"></button><button class="lien" data-a="inviter" id="role"></button></div></div>
@@ -68,8 +69,12 @@ let coche=[],vue="",corrige=false,fins={},horloge=0;
 /* quiz : le temps restant est compté ici entre deux messages du salon */
 let finquiz=0,ticquiz=0;
 function infoQuiz(q){const s=Math.ceil((q.marche?Math.max(0,finquiz-Date.now()):q.reste)/1000);if(q.marche&&s)ticquiz=setTimeout(dessiner,200);
- return !q.ouverte?"La question s'affichera avec la musique":q.clos||!s?"Temps écoulé":(q.tous?"Tout le monde a répondu, ":"")+s+" seconde"+(s>1?"s":"")+(q.marche?"":", en pause")}
-const suiviQuiz=q=>q.gains||[["A répondu",q.oui],["On attend",q.non],["Déconnecté",q.absents]].filter(x=>x[1].length).map(x=>x[0]+" : "+x[1].join(", ")).join(". ")+".";
+ return(q.pouce?"Coup de pouce. ":"")+(!q.ouverte?"La question s'affichera avec la musique":q.clos||!s?"Temps écoulé":(q.tous?"Tout le monde a répondu, ":"")+s+" seconde"+(s>1?"s":"")+(q.marche?"":", en pause"))}
+/* coup de pouce attendu : même compte à rebours qu'au salon */
+let finpouce=0;
+function infoPouce(x){const s=Math.ceil((x.marche?Math.max(0,finpouce-Date.now()):x.reste)/1000);if(x.marche&&s)ticquiz=setTimeout(dessiner,200);
+ return s?", coup de pouce dans "+s+" s":x.tel?"":", aucun téléphone relié"}
+const suiviQuiz=q=>q.gains||[["A répondu",q.oui],["On attend",q.non],[q.pouce?"Sans téléphone":"Déconnecté",q.absents]].filter(x=>x[1].length).map(x=>x[0]+" : "+x[1].join(", ")).join(". ")+".";
 const texte=(i,t)=>{$(i).textContent=t||"";$(i).hidden=!t};
 function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",passe=!!p.invite,vu=p.sit==="revele",pret=enligne&&salon&&!lent&&!fini,juge=c&&!passe&&!vu&&p.juge,libres=c?p.parties.map((x,n)=>({...x,n})).filter(x=>!x.par):[];
  if(p.etape!==vue){vue=p.etape;coche=[]}if(!c||juge||passe)corrige=false;
@@ -85,7 +90,7 @@ function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",pas
   :p.sit==="accueil"?"C'est vous qui menez. Lancez ou reprenez la partie sur l'écran du salon, les réponses s'afficheront ici."
   :p.sit==="recherche"?"On cherche le disque…"
   :p.sit==="panne"||p.sit==="podium"?p.texte
-  :corrige?"Corriger les points":q&&!vu?infoQuiz(q):vu?"Réponse affichée au salon":juge?p.juge.nom+(p.juge.buzz?" a buzzé !":" répond"):p.bravo?"Bien joué "+p.bravo+" !":p.joue?"Musique en cours":"Musique en pause";
+  :corrige?"Corriger les points":q&&!vu?infoQuiz(q):vu?"Réponse affichée au salon":juge?p.juge.nom+(p.juge.buzz?" a buzzé !":" répond"):p.bravo?"Bien joué "+p.bravo+" !":(p.joue?"Musique en cours":"Musique en pause")+(ecoute&&p.pouce?infoPouce(p.pouce):"");
  const b=(i,t)=>{texte(i,!fini&&t);$(i).disabled=!pret};
  $("lire").dataset.a=p.joue?"pause":"lire";
  const noms=libres.map(x=>x.nom.toLowerCase()).join(" et "),n=coche.length,trouve=c?p.parties.filter(x=>x.par):[];
@@ -98,6 +103,7 @@ function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",pas
  designer(ecoute&&!q?p.joueurs.map((x,i)=>({...x,i})).filter(x=>!x.tel):[],ecoute&&!q?p:{},pret);
  $("points").hidden=!corrige;if(corrige)lignes(p.joueurs,pret);b("corriger",(corrige||jeu&&!juge)&&(corrige?"Terminé":"Corriger les points"));
  $("deux").classList.toggle("seul",$("reecouter").hidden);
+ const aide=ecoute&&!q&&p.pouce;document.body.classList.toggle("aide",!!aide);$("pouces").hidden=!aide||fini;b("pouce",aide&&"Coup de pouce maintenant");b("sanspouce",aide&&"Pas de coup de pouce");if(aide&&!aide.tel)$("pouce").disabled=true;
  b("plus",ecoute&&p.plus);b("passer",ecoute&&p.passer);b("suite",(jeu||p.sit==="panne")&&!passe&&(!juge||!libres.length)&&(q&&!vu?"Révéler maintenant":p.suite));
  texte("suivant",jeu&&p.suivant&&"Ensuite : "+p.suivant);
  $("role").dataset.a=passe?"annuler":"inviter";b("role",partie&&!juge&&!corrige&&(passe?"Annuler":"Passer le rôle"));
@@ -131,7 +137,7 @@ function connecter(){if(client)client.close();enligne=false;
  const presence=async()=>{try{const l=await k.presence.get();if(ici())salon=l.some(m=>m.clientId==="ecran")}catch{}if(ici())dessiner()};
  const saluer=n=>{if(n>15||!ici()||partie||!enligne)return;if(n>4){refus=true;dessiner()}
   porte.publish("prendre",{cle:moi.cle}).catch(()=>{});setTimeout(saluer,2000,n+1)};
- k.subscribe("etat",m=>{if(!ici())return;partie=m.data;salon=true;envoi=0;lent=false;fins={};for(const n in partie.bloques)fins[n]=Date.now()+partie.bloques[n];if(partie.quiz)finquiz=Date.now()+partie.quiz.reste;dessiner()}).catch(()=>{});
+ k.subscribe("etat",m=>{if(!ici())return;partie=m.data;salon=true;envoi=0;lent=false;fins={};for(const n in partie.bloques)fins[n]=Date.now()+partie.bloques[n];if(partie.quiz)finquiz=Date.now()+partie.quiz.reste;if(partie.pouce)finpouce=Date.now()+partie.pouce.reste;dessiner()}).catch(()=>{});
  k.subscribe("fini",()=>{if(!ici())return;fini=true;partie=null;dessiner();c.close()}).catch(()=>{});
  k.presence.subscribe(presence).catch(()=>{});
  c.connection.on(e=>{if(!ici()||e.current==="connecting")return;enligne=e.current==="connected";dessiner();

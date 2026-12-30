@@ -8,16 +8,17 @@ const charger1=(src,integrity)=>new Promise((ok,ko)=>{const s=document.createEle
 function codeBuzz(){const v=lire("bt2-buzz",null);if(v&&v.fin>Date.now())return v.code;
  const l="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",code=[...crypto.getRandomValues(new Uint8Array(6))].map(x=>l[x%32]).join("");
  ecrire("bt2-buzz",{code,fin:Date.now()+432e5});return code}
+const service=()=>cfg.quiz?"Quiz":cfg.buzz?"Buzzers":"Coup de pouce";
 function informer(){$("salon").hidden=$("buzzers").hidden=!bz;if(!bz)return $("qr").close();const n=Object.keys(bz.pris);
- $("telephones").textContent=bz.enligne?n.length?"Connectés : "+n.join(", "):"Aucun téléphone connecté":bz.enligne===null?"Connexion des "+(cfg.quiz?"téléphones…":"buzzers…"):cfg.quiz?"Quiz hors ligne.":"Buzzers hors ligne, le jeu continue sans.";
- $("buzzers").textContent=bz.enligne?(cfg.quiz?"Téléphones : ":"Buzzers : ")+n.length+" sur "+cfg.noms.length:(cfg.quiz?"Quiz":"Buzzers")+" hors ligne";$("qrbut").textContent="Scannez pour "+(cfg.quiz?"répondre":"buzzer")+" avec votre téléphone";$("montrerqr").disabled=$("buzzers").disabled=!bz.canal}
+ $("telephones").textContent=bz.enligne?n.length?"Connectés : "+n.join(", "):"Aucun téléphone connecté":bz.enligne===null?"Connexion des "+(cfg.buzz?"buzzers…":"téléphones…"):service()+" hors ligne"+(cfg.quiz?".":", le jeu continue sans.");
+ $("buzzers").textContent=bz.enligne?(cfg.buzz?"Buzzers : ":"Téléphones : ")+n.length+" sur "+cfg.noms.length:service()+" hors ligne";$("qrbut").textContent="Scannez pour "+(cfg.buzz?"buzzer":"répondre")+" avec votre téléphone";$("montrerqr").disabled=$("buzzers").disabled=!bz.canal}
 function surligner(){if(!G||$("jeu").hidden)return;clearTimeout(horloge);
  [...$("joueurs").children].forEach((x,i)=>{const j=G.j[i],r=reste(j.nom);x.classList.toggle("buzz",!G.vu&&(juge===i||!!bz&&!!bz.gagnant&&j.nom===bz.gagnant));x.querySelector(".nom").textContent=r?"Bloqué "+Math.ceil(r/1000)+" s":j.nom});
  if(Object.keys(bloques()).length)horloge=setTimeout(surligner,250)}
-async function diffuser(b=bz){for(const n in b.pris)if(!cfg.noms.includes(n))delete b.pris[n];informer();if(b===bz&&cfg.quiz){peindre();raconter()}
+async function diffuser(b=bz){for(const n in b.pris)if(!cfg.noms.includes(n))delete b.pris[n];informer();if(b===bz&&enQuiz()){peindre();raconter()}
  if(b.canal)try{await b.canal.publish("etat",{noms:cfg.noms,pris:{...b.pris},manche:b.manche,ouvert:b.ouvert,gagnant:b.gagnant,bloques:bloques(),quiz:etatQuiz()})}catch{}}
 function fermer(oublier){if(!bz)return;bz.ouvert=false;if(oublier)bz.gagnant=null;diffuser()}
-son.addEventListener("play",()=>{if(!bz||cfg.quiz||bz.ouvert||$("jeu").hidden||!G||!G.ch||G.vu)return;
+son.addEventListener("play",()=>{if(!bz||enQuiz()||bz.ouvert||$("jeu").hidden||!G||!G.ch||G.vu)return;if(!cfg.buzz)return void diffuser();
  bz.manche=Date.now();bz.ouvert=true;bz.gagnant=null;surligner();diffuser()});
 function recu(m){const nom=Object.keys(bz.pris).find(n=>bz.pris[n]===m.clientId);
  if(m.name==="rejoindre"){const n=m.data.nom;if(n!==nom&&cfg.noms.includes(n)&&!bz.pris[n]){delete bz.pris[nom];bz.pris[n]=m.clientId}diffuser()}
@@ -32,7 +33,7 @@ let libs=null;
 const biblis=()=>libs||(libs=Promise.all([window.AblyPubSub||charger1("https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js","sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om"),
  window.qrcode||charger1("https://cdn.jsdelivr.net/npm/qrcode-generator@2.0.4/dist/qrcode.js","sha384-e9EFD6BGC90bkW9aDV5xbbBfzwN7G8YImHao2lfLVKV/hPB0E0go+H3I64h7oHtA")]).catch(e=>{libs=null;throw e}));
 async function buzzers(montrer){
- if(!cfg.buzz&&!cfg.quiz){const v=bz;bz=null;informer();if(v&&v.canal){await v.canal.publish("etat",{noms:[],pris:{},manche:0,ouvert:false,gagnant:null}).catch(()=>{});v.client.close()}return}
+ if(!cfg.buzz&&!cfg.quiz&&!cfg.pouce){const v=bz;bz=null;informer();if(v&&v.canal){await v.canal.publish("etat",{noms:[],pris:{},manche:0,ouvert:false,gagnant:null}).catch(()=>{});v.client.close()}return}
  if(bz)return void diffuser();
  const b=bz={code:codeBuzz(),pris:{},manche:0,ouvert:false,gagnant:null,enligne:null,canal:null};informer();
  try{await biblis()}

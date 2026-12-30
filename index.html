@@ -28,7 +28,7 @@
    <div class="nb" id="nb"></div>
    <h2>Des règles en plus ?</h2>
    <div class="nb serre" id="regles"></div>
-   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone. Quiz : quatre réponses au choix sur le téléphone de chaque joueur.</p>
+   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone. Quiz : quatre réponses au choix sur le téléphone de chaque joueur. Coup de pouce : quatre réponses au choix si personne n'a trouvé après 30 secondes.</p>
    <div class="salon" id="salon" hidden><button class="btn leger" id="montrerqr">Afficher le QR code</button><p id="telephones" role="status"></p></div>
    <div id="encours" hidden><p id="scores"></p><button class="btn fort" id="reprendre">Continuer la partie</button><button class="lien" id="versliste">Voir les chansons de la partie</button></div>
    <button class="btn fort" id="go">Lancer la partie</button>
@@ -50,6 +50,7 @@
    <div aria-live="polite"><h2 id="titre"></h2><p id="artiste"></p><p class="info" id="info"></p></div>
    <div id="qcm" hidden><p id="temps"></p><ol id="propos"></ol><p id="propdecs"></p></div>
    <div class="actions"><button class="btn fort" id="suite"></button><button class="btn leger" id="plus" hidden></button><button class="btn leger" id="debut">Réécouter</button><button class="btn leger" id="passer">Changer de chanson</button></div>
+   <div class="actions" id="pouces" hidden><button class="btn leger" id="pouce">Coup de pouce maintenant</button><button class="btn leger" id="sanspouce">Pas de coup de pouce</button><span id="attente"></span></div>
   </div>
  </div>
  <div class="joueurs" id="joueurs"></div>
@@ -109,6 +110,7 @@
 <script src="js/perso.js"></script>
 <script src="js/verification.js"></script>
 <script src="js/buzzers.js"></script>
+<script src="js/pouce.js"></script>
 <script src="js/maitre.js"></script>
 </body>
 </html>

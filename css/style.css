@@ -97,6 +97,7 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 #qcm #propdecs{margin-top:.8rem}#propdecs{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;font-weight:700}#propdecs span{background:#fff;border:2px solid var(--pin);border-radius:.6em;padding:.2em .7em}#propdecs .bon{background:var(--mandarine)}
 .enquiz .rep h2{font-size:clamp(1.8rem,3.4vw,4rem)}.enquiz .rep p{font-size:1.3rem}.etatq{font-weight:700}
 @media(min-width:821px){.rangs2.enquiz .rep h2.long{font-size:clamp(1.6rem,2.8vw,3.4rem)}}
+#jeu #pouces{margin-top:.8rem}#attente{font-weight:700;font-size:1.1rem}
 #regles{flex-wrap:wrap}#regles button{flex:1 1 9rem}
 
 /* Podium */

@@ -4,7 +4,7 @@ Blind test à jouer en famille sur un seul écran : 7 catégories, filtre par d�
 
 ## Fonctionnement
 
-Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers, Quiz et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
+Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers, Quiz, Coup de pouce et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
@@ -36,6 +36,16 @@ L'option « Quiz » propose quatre réponses sur le téléphone de chaque joueur
 - La réponse s'affiche quand le maître du jeu, ou l'écran du salon, la révèle.
 - Le quiz remplace les buzzers et l'extrait court. Il a besoin d'Internet.
 - Le code est dans `js/quiz.js`.
+
+## Coup de pouce
+
+Avec l'option « Coup de pouce », si personne n'a rien trouvé après 30 secondes de musique, l'extrait repart et quatre réponses s'affichent au salon et sur les téléphones. Tous ceux qui ont juste marquent 1 point, et 1 de plus avec le bonus décennie.
+
+- Le compte s'arrête pendant un buzz, un jugement ou une pause.
+- Le maître du jeu, ou l'écran du salon, peut l'avancer ou l'annuler pour la chanson en cours.
+- Un joueur sans téléphone peut jouer, mais ne profite pas du coup de pouce.
+- Compatible avec les buzzers, pas avec le quiz ni l'extrait court. Il a besoin d'Internet.
+- Le code est dans `js/pouce.js` ; les questions sont celles de `js/quiz.js`.
 
 ## Chansons de la partie et palmarès
 

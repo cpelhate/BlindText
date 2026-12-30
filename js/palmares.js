@@ -3,7 +3,7 @@
    bt2-palmares : [{id, fin, n, j:[{nom, s}]}], une entrée par partie arrivée au podium. */
 /* ne compte que les chansons révélées ou qui ont donné des points ; les règles sont celles de la partie, pas celles de l'accueil */
 function noter(g){const c=CH[g.ch];if(!c||!(g.vu||g.j.some(j=>j.p.some(Boolean))))return;
- const l=libelles(c.th,g.sig.includes("|quiz"),g.sig.includes("|dec"));
+ const l=libelles(c.th,g.sig.includes("|quiz")||g.pouce==="ouvert",g.sig.includes("|dec"));
  g.liste=[...(g.liste||[]),{id:g.ch,r:l.map((nom,x)=>[nom,g.j.filter(j=>j.p[x]).map(j=>j.nom)])}]}
 /* « Continuer avec ces scores » garde le même identifiant : la partie est remplacée, pas ajoutée */
 function classer(){const n=G.id?G.liste.length:G.no;G.id=G.id||Date.now();
