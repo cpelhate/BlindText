@@ -14,7 +14,7 @@
 <main id="accueil">
  <h1 id="nomjeu"></h1><script>habiller()</script>
  <div class="cols">
-  <section><h2>Choisissez vos disques</h2><div class="themes" id="themes"></div><h2 class="sous">Quelles décennies ?</h2><div class="nb decs" id="decs"></div><p id="compte"></p>
+  <section><h2>Choisissez vos disques</h2><div class="themes" id="themes"></div><button class="btn leger" id="versperso"></button><h2 class="sous">Quelles décennies ?</h2><div class="nb decs" id="decs"></div><p id="compte"></p>
    <h2 class="sous">Quelle ambiance ?</h2><div class="nb decs" id="ambiances"></div>
    <label for="titrejeu">Votre titre, si vous voulez</label><input id="titrejeu" maxlength="30" autocomplete="off"></section>
   <section>
@@ -79,6 +79,16 @@
  <p id="sanspartie">Aucune partie terminée pour l'instant.</p>
  <div id="avecparties"><h2>Victoires</h2><ul id="victoires"></ul><h2>Les parties</h2><ul id="soirees"></ul></div>
 </main>
+
+<main id="perso" hidden>
+ <div class="entete"><h1>Nos chansons</h1><button class="btn" id="retourperso">Revenir à l'accueil</button></div>
+ <p class="note">Attention, les réponses s'affichent. Cherchez une chanson, écoutez-la, puis ajoutez-la à votre disque. La décennie proposée est à vérifier : c'est souvent celle de l'album.</p>
+ <form class="ajout" id="chercher"><input id="requete" maxlength="80" placeholder="Titre et artiste" aria-label="Titre et artiste" autocomplete="off"><button class="btn">Chercher</button></form>
+ <p class="msg" id="msgperso" role="status"></p>
+ <ul id="trouves"></ul>
+ <div class="entete"><h2 id="nbperso"></h2><div class="fichiers"><button class="btn leger" id="sauver">Enregistrer la liste</button><button class="btn leger" id="ouvrir">Ouvrir une liste</button><input type="file" id="fichier" accept=".json,application/json" hidden></div></div>
+ <ul id="mesch"></ul>
+</main>
 <dialog id="qr" aria-label="Rejoindre avec un téléphone">
  <p id="qrbut"></p><div id="qrimage"></div><p class="gros" id="qrtexte"></p><p id="qradresse"></p>
  <form method="dialog"><button class="btn">Fermer</button></form>
@@ -96,6 +106,7 @@
 <script src="js/partie.js"></script>
 <script src="js/quiz.js"></script>
 <script src="js/palmares.js"></script>
+<script src="js/perso.js"></script>
 <script src="js/verification.js"></script>
 <script src="js/buzzers.js"></script>
 <script src="js/maitre.js"></script>

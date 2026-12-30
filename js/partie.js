@@ -45,7 +45,7 @@ $("go").onclick=()=>{if(!pret())return;
 $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())return;
  const base=v.fini?v.no:v.base||0,faits=v.faits||[],nouveau=v.fini||v.sig!==signe()||!v.ch||!v.r;
  const j=cfg.noms.map((nom,i)=>{const x=v.j.find(y=>y.nom===nom);return x?{...x,c:COUL[i]}:{nom,c:COUL[i],s:0,p:[0,0]}});
- if(!nouveau){G={...v,j,base,total:Math.max(v.no,Math.min(base+cfg.nb,v.no+v.pool.length))};suivante=null;poser();voir("jeu");dessiner();garder();charger(false);if(G.pool.length)preparer();return}
+ if(!nouveau){v.pool=v.pool.filter(id=>CH[id]);G={...v,j,base,total:Math.max(v.no,Math.min(base+cfg.nb,v.no+v.pool.length))};suivante=null;poser();voir("jeu");dessiner();garder();charger(false);if(G.pool.length)preparer();return}
  const pool=composer(faits);
  if(!pool.length)return $("msg").textContent="Tous les titres de cette sélection ont déjà été joués. Ajoutez un disque ou une décennie.";
  /* la chanson interrompue ne compte que si elle a été révélée ou a donné des points */

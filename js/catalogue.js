@@ -584,7 +584,9 @@ Santa Tell Me | Ariana Grande
 One More Sleep | Leona Lewis
 Mistletoe | Justin Bieber
 Snowman | Sia
-Cozy Little Christmas | Katy Perry`}}
+Cozy Little Christmas | Katy Perry`}},
+/* rempli par js/perso.js */
+{id:"nc",nom:"Nos chansons",c:"#5fe0b7",t:"#0a2a22",l:{}}
 ];
 const DECS=[["60","60 et avant"],["70","70"],["80","80"],["90","90"],["00","2000"],["10","2010 et +"]];
 const COUL=["#ffb02e","#7fd6ef","#ff8fb1","#a6e05a","#c9b6ff","#ff8a5c","#f4faf6","#5fe0b7","#ffe45c","#f29bf0"];

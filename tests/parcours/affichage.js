@@ -38,7 +38,7 @@ parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, p
   for (const dec of [false, true]) for (const intro of [false, true]) {
     const faux = await s.evaluate(([dec, intro]) => {
       Object.assign(cfg, { dec, intro }); const g = G, faux = [];
-      for (const th of THEMES) for (const pal of intro ? [0, 1, 2] : [0]) {
+      for (const th of THEMES.filter(t => t.ch.length)) for (const pal of intro ? [0, 1, 2] : [0]) {
         const c = th.ch[0]; G = { ...g, ch: c.id, r: cache[c.id].r, vu: false, pal, j: g.j.map(j => ({ ...j, s: 0, p: [0, 0] })) }; dessiner();
         const l = parties(), salon = [...$("joueurs").children[3].querySelectorAll(".pts button")].map(b => b.textContent.replace(/ \+\d$/, "")).join();
         juge = 3; juger(l.map((_, i) => i));
