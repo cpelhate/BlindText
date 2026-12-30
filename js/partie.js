@@ -1,6 +1,6 @@
 /* ===== Partie ===== */
 const melange=a=>{for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
-const signe=()=>choisis().map(t=>t.id).sort()+"|"+[...cfg.decs].sort()+(bonusDec()?"|dec":"")+(cfg.intro?"|intro":"")+(cfg.quiz?"|quiz":"");
+const signe=()=>choisis().map(t=>t.id).sort()+"|"+[...cfg.decs].sort()+(bonusDec()?"|dec":"")+(cfg.intro?"|intro":"")+(cfg.quiz?"|quiz":"")+(cfg.pouce?"|pouce":"");
 /* règles en option. Bonus décennie : sans intérêt si une seule décennie est choisie.
    Extrait court : [secondes, points de la réponse principale], G.pal = palier en cours */
 const bonusDec=()=>cfg.dec&&cfg.decs.length>1;
@@ -24,7 +24,7 @@ const reste=nom=>Math.max(0,(bloc[nom]||0)-Date.now());
 const bloques=()=>Object.fromEntries(Object.keys(bloc).filter(reste).map(n=>[n,reste(n)]));
 /* les parties de la réponse, et qui les a trouvées, au téléphone ou au salon */
 const libelles=(th,quiz,dec)=>[...(quiz?th.pts.slice(0,1):th.pts),...(dec?["Décennie"]:[])];
-const parties=()=>libelles(CH[G.ch].th,cfg.quiz,bonusDec()).map((nom,x)=>({nom,pts:valeur(x),par:G.j.filter(j=>j.p[x]).map(j=>j.nom).join(", ")}));
+const parties=()=>libelles(CH[G.ch].th,enQuiz(),bonusDec()).map((nom,x)=>({nom,pts:valeur(x),par:G.j.filter(j=>j.p[x]).map(j=>j.nom).join(", ")}));
 const cliquer=s=>{const b=$("joueurs").querySelector(s);if(b)b.click()};
 function interroger(i){juge=i;bravo=null;ecoute=false;son.pause();if(bz)fermer();etat();surligner()}
 function juger(ok){const nom=G.j[juge].nom,l=parties();let n=0;
@@ -51,7 +51,7 @@ $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())retur
  /* la chanson interrompue ne compte que si elle a été révélée ou a donné des points */
  const no=v.fini||(v.ch&&(v.vu||v.j.some(x=>x.p.some(Boolean))))?v.no:Math.max(0,v.no-1);
  if(!v.fini)noter(v);
- G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false};
+ G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false,pouce:null};
  suivante=null;voir("jeu");avancer()};
 $("categorie").onclick=()=>{garder();accueil()};
 $("manche").onclick=accueil;
@@ -68,7 +68,7 @@ async function avancer(change){const t=++tour;oublier();if(change&&marque())chan
  /* les points restent toujours acquis ; une chanson sans point peut être remplacée sans compter */
  G.j.forEach(j=>j.p=[0,0]);
  if(!change)G.no++;
- G.ch=G.r=null;G.vu=false;G.pal=0;dessiner();
+ G.ch=G.r=G.pouce=null;G.vu=false;G.pal=0;dessiner();
  let x;try{x=await preparer()}catch{if(t!==tour)return;if(!change)G.no--;const m=panne();$("titre").textContent=m[0];$("titre").className="long";$("artiste").textContent=m[1];
   $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(change);raconter();return}
  if(t!==tour)return;suivante=null;
@@ -89,7 +89,7 @@ son.onerror=async()=>{if($("jeu").hidden||!G||!G.ch||!son.getAttribute("src"))re
 const arc=p=>$("arc").setAttribute("stroke-dasharray",p+" 100");
 const IC={p:'<svg viewBox="0 0 24 24"><path d="M6 3l15 9-15 9z"/></svg>',s:'<svg viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z"/></svg>'};
 function etat(){raconter();const on=!son.paused&&!son.ended;$("boule").classList.toggle("joue",on);$("play").innerHTML=on?IC.s:IC.p;
- if(cfg.quiz)return peindre();
+ if(enQuiz())return peindre();
  if(bz&&G&&G.ch&&!G.vu)$("info").textContent=bz.gagnant&&!on?"Relancez la musique pour rouvrir les buzzers.":"";
  if(mj&&G&&G.ch&&!G.vu){const l=parties(),t=l.filter(p=>p.par);if(t.length||!bz)$("info").textContent=t.length?t.map(p=>p.nom+" : "+p.par).join(". ")+(t.length<l.length?". Reste : "+l.filter(p=>!p.par).map(p=>p.nom.toLowerCase()).join(" et "):"")+".":""}
  if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":bravo?"Bien joué "+bravo+" !":juge!==null&&!(bz&&bz.gagnant)?G.j[juge].nom+" répond":bz&&bz.gagnant?bz.gagnant+" a buzzé !":son.ended||son.currentTime>=limite()?"Alors, une idée ?":"Prêts ?"}
@@ -113,16 +113,16 @@ function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  $("suite").disabled=!c;$("suite").textContent=vu?(der?"Voir le podium":"Chanson suivante"):"Révéler la réponse";$("suite").onclick=vu?()=>avancer(false):reveler;
  if(!c){ti.textContent="On cherche le disque…";$("artiste").textContent=$("info").textContent=""}
  else if(vu){ti.textContent=c.a;$("artiste").textContent=c.b;$("info").textContent=(bd?an[0].toUpperCase()+an.slice(1)+". ":"")+credit(c,G.r)}
- else{$("artiste").textContent=cfg.quiz?"":(c.th.q||"Quel titre, quel artiste ?")+(bd?" Et "+decennie(c)+" ?":"");$("info").textContent="";etat()}
+ else{$("artiste").textContent=enQuiz()?"":(c.th.q||"Quel titre, quel artiste ?")+(bd?" Et "+decennie(c)+" ?":"");$("info").textContent="";etat()}
  ti.className=vu&&c.a.length>22?"long":"";
  const k=G.j.length;$("joueurs").style.setProperty("--n",k>6?Math.ceil(k/2):k);
  const pts=[...(c?c.th.pts:["Titre","Artiste"]),...(bd?["Décennie"]:[])];
- $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);$("jeu").classList.toggle("enquiz",cfg.quiz);if(!cfg.quiz)$("qcm").hidden=true;
- $("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${cfg.quiz?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");surligner();peindre()}
+ $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);$("jeu").classList.toggle("enquiz",enQuiz());if(!enQuiz())$("qcm").hidden=true;
+ $("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${enQuiz()?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");surligner();peindre()}
 $("joueurs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=G.j[b.dataset.i];
  if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;const v=j.p[x]||0;j.p[x]=v?0:valeur(x);j.s+=v?-v:j.p[x];b.setAttribute("aria-pressed",!!j.p[x]);if(cfg.intro)b.textContent=b.textContent.replace(/\d$/,j.p[x]||valeur(x));libelle()}
  if(mj)etat();const s=b.closest(".joueur").querySelector("b");s.textContent=j.s;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop");garder()};
-function reveler(){if(!G.ch||G.vu)return;if(cfg.quiz)corriger();G.vu=true;oublier();fermer();dessiner();garder()}
+function reveler(){if(!G.ch||G.vu)return;if(enQuiz())corriger();G.vu=true;oublier();fermer();dessiner();garder()}
 const bascule=()=>{if(!G||!G.ch)return;ecoute=son.paused||son.ended;if(ecoute&&son.currentTime>=limite())son.currentTime=0;ecoute?son.play().catch(()=>{}):son.pause()};
 $("play").onclick=bascule;
 $("debut").onclick=()=>{ecoute=true;son.currentTime=0;son.play().catch(()=>{})};

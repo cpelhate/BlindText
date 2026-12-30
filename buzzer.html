@@ -71,7 +71,7 @@ const garnir=(z,l,f)=>{while(z.children.length>l.length)z.lastChild.remove();whi
 function quizzer(q,nom){clearTimeout(tic);$("quiz").hidden=!q.choix;$("buzz").hidden=true;if(!q.choix)return avis||q.attente;
  const v=q.vu,rep=v?v.rep[nom]||[null,null]:choix.id===q.id?[choix.r,choix.d]:[null,null],s=v?0:Math.ceil(restant(q)/1000),ouvert=enligne&&!v&&!q.clos&&s>0,recu=!v&&q.recus[nom];
  $("temps").hidden=!!v;$("temps").textContent=q.clos||!s?"Temps écoulé":s+" seconde"+(s>1?"s":"")+(q.marche?"":", en pause");
- $("q").textContent=q.q;$("qd").textContent=q.qd;$("qd").hidden=!q.decs.length;
+ $("q").textContent=(q.pouce?"Coup de pouce ! ":"")+q.q;$("qd").textContent=q.qd;$("qd").hidden=!q.decs.length;
  const poser=(x,bon)=>(b,i)=>{b.disabled=!ouvert;b.dataset.x=x;b.dataset.i=i;b.style.setProperty("--k",PROPOS[i%4]);b.setAttribute("aria-pressed",rep[x]===i);
   b.classList.toggle("choisi",rep[x]===i);b.classList.toggle("bon",!!v&&i===bon);b.classList.toggle("autre",v?i!==bon:!x&&rep[0]!==null&&rep[0]!==i)};
  const note=(t,x,bon,i)=>t+(v?i===bon?x?" ✓":" : bonne réponse":rep[x]===i&&!x?" : votre réponse":"":"");
