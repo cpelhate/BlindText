@@ -17,6 +17,16 @@ Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur
 - Les téléphones gardent les mêmes couleurs dans toutes les ambiances.
 - Les titres et les couleurs sont dans `js/ambiance.js`.
 
+## Nos chansons
+
+À l'accueil, « Ajouter nos chansons » permet de chercher un titre chez Apple et Deezer, de l'écouter, puis de l'ajouter au disque « Nos chansons ».
+
+- Le jeu rejoue exactement l'enregistrement choisi. S'il disparaît, il cherche par titre et artiste.
+- Le titre, l'artiste et la décennie se corrigent à tout moment. La décennie proposée est souvent celle de l'album : vérifiez-la.
+- 200 chansons au plus, 45 caractères pour le titre et pour l'artiste.
+- La liste reste dans le navigateur de l'ordinateur du salon. « Enregistrer la liste » crée un fichier, qui sert de sauvegarde et s'ouvre sur un autre ordinateur.
+- Le code est dans `js/perso.js`.
+
 ## Quiz
 
 L'option « Quiz » propose quatre réponses sur le téléphone de chaque joueur et sur l'écran du salon. Tous ceux qui ont juste marquent 1 point, et 1 de plus avec le bonus décennie.
@@ -66,7 +76,7 @@ Les téléphones passent par [Ably](https://ably.com), gratuit pour cet usage.
 
 Ne mettez jamais la clé dans ce repo, qui est public. Fichiers concernés : `buzzer.html` (téléphone d'un joueur), `maitre.html` (téléphone du maître du jeu) et `api/jeton.js` (accès temporaire à une partie).
 
-## Ajouter ou retirer une chanson
+## Modifier le catalogue
 
 Dans `js/catalogue.js`, cherchez `LES CHANSONS`. Une ligne = un titre, rangé par catégorie et par décennie. Le format est rappelé au-dessus de chaque catégorie.
 

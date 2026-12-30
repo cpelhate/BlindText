@@ -9,9 +9,10 @@ let qz=null,ticquiz=0;
 const question=th=>th.mode==="di"?"Quelle chanson ?":th.q||"Quel est ce titre ?";
 const decsQuiz=()=>bonusDec()?DECS.filter(d=>cfg.decs.includes(d[0])):[];
 /* trois autres réponses du même disque, d'abord pas encore jouées, puis de décennie proche.
-   Avec le bonus décennie, la proximité donnerait un indice : elle est ignorée. */
+   Avec le bonus décennie, la proximité donnerait un indice : elle est ignorée.
+   Un petit disque « Nos chansons » est complété avec le disque Chansons. */
 function proposer(c){const rang=d=>DECS.findIndex(x=>x[0]===d),poids=x=>((G.faits||[]).includes(x.id)?10:0)+(bonusDec()?0:Math.abs(rang(x.d)-rang(c.d)));
- const l=[c.a];for(const x of melange([...c.th.ch]).sort((a,b)=>poids(a)-poids(b)))if(l.length<4&&!l.some(a=>net(a)===net(x.a)))l.push(x.a);
+ const l=[c.a];for(const th of[c.th,THEMES[0]])if(l.length<4)for(const x of melange([...th.ch]).sort((a,b)=>poids(a)-poids(b)))if(l.length<4&&!l.some(a=>net(a)===net(x.a)))l.push(x.a);
  return melange(l)}
 function poser(){clearTimeout(ticquiz);qz=cfg.quiz&&!G.vu?{id:Date.now(),reps:{},reste:DUREE,depuis:null,ouverte:false,clos:0}:null}
 const restant=()=>qz?Math.max(0,qz.reste-(qz.depuis?Date.now()-qz.depuis:0)):0;

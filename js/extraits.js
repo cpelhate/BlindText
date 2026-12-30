@@ -37,19 +37,28 @@ function choisir(c,res){let top=null,max=0;const m=c.th.mode;
   s-=Math.min(.6,.12*net(r.titre.replace(/[(\[].*?[)\]]/g," ").split(" - ")[0]).split(" ").filter(x=>x&&!VIDE.has(x)&&!vu.has(x)).length);
   s-=(r.i||0)*.03;if(s>max){max=s;top=r}});
  return top}
+const deApple=(x,i)=>({i,titre:x.trackName,artiste:x.artistName,album:x.collectionName,url:x.previewUrl,img:(x.artworkUrl100||"").replace("100x100","600x600")});
+const deDeezer=(x,i)=>({i,dz:1,titre:x.title,artiste:x.artist&&x.artist.name,album:x.album&&x.album.title,url:x.preview,img:x.album&&x.album.cover_big});
+/* l'enregistrement choisi dans « Nos chansons » ; null s'il n'existe plus */
+async function exact(ref){const id=ref.slice(2);let r;
+ if(ref[0]==="a"){await cadence();const[x]=(await jsonp("https://itunes.apple.com/lookup?id="+id+"&country=FR")).results||[];r=x&&deApple(x,0)}
+ else{const x=await jsonp("https://api.deezer.com/track/"+id+"?output=jsonp");if(x.error&&x.error.code!==800)throw Error("réseau");r=!x.error&&deDeezer(x,0)}
+ return r&&r.url?r:null}
 /* renvoie l'extrait, null si introuvable ; lève une erreur si pas de réseau */
 async function trouver(c){
  const k=cache[c.id];if(k&&k.fin>Date.now())return k.r;
  const q=encodeURIComponent(c.sa?c.st.replace(/[()]/g," ")+" "+c.sa:c.a+" générique");
- let r=null,rates=0,res=[];
- await cadence();
+ let r=null,rates=0,res=[],coupe=false;
+ if(c.ref)try{r=await exact(c.ref)}catch{coupe=true}
+ if(!r){await cadence();
  try{const d=await jsonp("https://itunes.apple.com/search?term="+q+"&country=FR&media=music&entity=song&limit=25");
-  res=(d.results||[]).map((x,i)=>({i,titre:x.trackName,artiste:x.artistName,album:x.collectionName,url:x.previewUrl,img:(x.artworkUrl100||"").replace("100x100","600x600")}));r=choisir(c,res)}catch{rates++}
+  res=(d.results||[]).map(deApple);r=choisir(c,res)}catch{rates++}}
  /* dessins animés et Disney : on compare les deux catalogues pour éviter les reprises */
  if(!r||(c.th.mode&&c.th.mode!=="fi")){try{const d=await jsonp("https://api.deezer.com/search?q="+q+"&limit=25&output=jsonp");if(d.error)throw 0;
-  res=res.concat((d.data||[]).map((x,i)=>({i,dz:1,titre:x.title,artiste:x.artist&&x.artist.name,album:x.album&&x.album.title,url:x.preview,img:x.album&&x.album.cover_big})));r=choisir(c,res)}catch{rates++}}
+  res=res.concat((d.data||[]).map(deDeezer));r=choisir(c,res)}catch{rates++}}
  const deezer=!!(r&&r.dz);
  if(!r&&rates===2)throw Error("réseau");
- if(r||!rates){cache[c.id]={r,fin:Date.now()+(deezer?6e5:2592e5)};ecrire("bt2-cache",cache)}
+ /* version de secours après une simple coupure : on redemandera l'enregistrement choisi */
+ if((r||!rates)&&!coupe){cache[c.id]={r,fin:Date.now()+(deezer?6e5:2592e5)};ecrire("bt2-cache",cache)}
  return r}
 
