@@ -1,11 +1,11 @@
 # Feuille de route
 
-État au 31 décembre 2026. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `c0a928e`).
+État au 31 décembre 2026. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `dac1406`).
 
 ## En bref
 
-- Les lots 1 à 9 sont en ligne. Le lot 9, « Vraies équipes », reste à essayer sur de vrais appareils.
-- Prochain lot : le lot 10, « Année exacte ». Développé et testé, pas encore en ligne.
+- Les lots 1 à 10 sont en ligne. Les lots 9, « Vraies équipes », et 10, « Année exacte », restent à essayer sur de vrais appareils.
+- Prochain lot : le lot 11, versions Apple fixées. Développé et testé, pas encore en ligne.
 - Aucun défaut connu, mais un risque extérieur : Deezer pourrait fermer son accès public en janvier 2027.
 
 ## Ce que le jeu sait faire
@@ -17,7 +17,7 @@
 | Joueurs | De 1 à 10 noms, ou de 2 à 6 équipes avec 8 téléphones au plus chacune |
 | Parties | 10, 15, 20 ou 30 chansons ; pause, reprise et changement de disques sans perdre les scores |
 | Points | Titre, artiste ou œuvre selon le disque ; correction à la main |
-| Règles en option | Bonus décennie, extrait court, buzzers, quiz, coup de pouce |
+| Règles en option | Bonus décennie, extrait court, buzzers, quiz, coup de pouce, année exacte |
 | Maître du jeu | Un téléphone voit les réponses, pilote et juge ; le rôle se transmet |
 | Fin de partie | Podium, chansons de la partie, palmarès des soirées |
 | Ambiances | Toute l'année, Noël, Anniversaire, Été ; titre personnalisé |
@@ -31,7 +31,7 @@
 | **Quiz** | | | non | non |
 | **Extrait court** | | | | non |
 
-Le maître du jeu est compatible avec toutes les règles.
+Le maître du jeu et l'année exacte sont compatibles avec toutes les règles.
 
 ## Ce qui est livré
 
@@ -48,6 +48,7 @@ Le maître du jeu est compatible avec toutes les règles.
 | 8 | Coup de pouce après 30 secondes | 30 décembre 2026 |
 | Correction | Prénoms toujours visibles sur le téléphone du maître du jeu | 30 décembre 2026 |
 | 9 | Vraies équipes | 31 décembre 2026 |
+| 10 | Année exacte | 31 décembre 2026 |
 
 Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `docs/superpowers/specs/`.
 
@@ -63,6 +64,7 @@ Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `doc
 - **Vrais appareils :** les tests automatiques ne remplacent pas une partie sur iPhone et sur Android.
 - **Deezer :** un responsable de sa communauté aurait annoncé en décembre 2026 la fin de l'accès public en janvier 2027, puis que le calendrier était à l'étude. Le jeu s'en sert en secours pour tous les disques, et en comparaison pour les séries, les dessins animés et Disney.
 - **Données :** scores, palmarès et « Nos chansons » restent dans le navigateur du PC du salon. Le palmarès n'a pas de sauvegarde.
+- **Années :** 9 titres du catalogue n'ont pas d'année sûre, donc pas de question « Année exacte ».
 - **Extraits :** les tests vérifient qu'un extrait existe, pas que c'est la bonne version. Seule l'écoute le confirme.
 - **Catalogue :** peu de choix pour les séries françaises (23 titres), les dessins animés après 1990 et les chansons de Noël de 1990 à 2009.
 - **Vérification des extraits :** environ 30 minutes pour tout le catalogue, à cause de la limite d'Apple.
@@ -71,15 +73,12 @@ Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `doc
 
 | Ordre | Lot | Pourquoi | Taille | État |
 |---|---|---|---|---|
-| 1 | **10. Année exacte** | 1 point pour l'année de sortie, tapée en 10 secondes après la réponse | Moyenne, plus 570 années à établir et à vérifier | Développé, pas encore en ligne |
-| 2 | 11. Identifiants Apple | Chansons trouvées sans attente, bonne version figée, dépendance à Deezer réduite | Moyenne, demande une écoute | Idée, à avancer si Deezer ferme |
-| 3 | 12. Sauvegarde du palmarès | Ne pas perdre l'historique en changeant de PC ou de navigateur | Petite | Idée |
-| 4 | 13. Manche finale | Points doublés sur les dernières chansons | Petite à moyenne | Idée |
-| 5 | 14. Catalogue | Compléter les cases faibles, écarter les mauvaises versions | Moyenne, demande une écoute | Idée |
+| 1 | **11. Versions Apple fixées** | Chansons trouvées sans attente, bonne version figée, dépendance à Deezer réduite | Moyenne | Développé, pas encore en ligne |
+| 2 | 12. Sauvegarde du palmarès | Ne pas perdre l'historique en changeant de PC ou de navigateur | Petite | Idée |
+| 3 | 13. Manche finale | Points doublés sur les dernières chansons | Petite à moyenne | Idée |
+| 4 | 14. Catalogue | Compléter les cases faibles, écarter les mauvaises versions | Moyenne, demande une écoute | Idée |
 
 L'ordre des lots 11 à 14 est une proposition. Les retours d'une vraie soirée passent avant.
-
-Conception du lot 10 : `docs/superpowers/specs/2026-12-31-annee-exacte-design.md`.
 
 ## Méthode
 

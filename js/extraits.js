@@ -39,26 +39,40 @@ function choisir(c,res){let top=null,max=0;const m=c.th.mode;
  return top}
 const deApple=(x,i)=>({i,titre:x.trackName,artiste:x.artistName,album:x.collectionName,url:x.previewUrl,img:(x.artworkUrl100||"").replace("100x100","600x600")});
 const deDeezer=(x,i)=>({i,dz:1,titre:x.title,artiste:x.artist&&x.artist.name,album:x.album&&x.album.title,url:x.preview,img:x.album&&x.album.cover_big});
-/* l'enregistrement choisi dans « Nos chansons » ; null s'il n'existe plus */
+/* l'enregistrement choisi dans « Nos chansons » ou fixé dans js/versions.js ; null s'il n'existe plus */
 async function exact(ref){const id=ref.slice(2);let r;
  if(ref[0]==="a"){await cadence();const[x]=(await jsonp("https://itunes.apple.com/lookup?id="+id+"&country=FR")).results||[];r=x&&deApple(x,0)}
  else{const x=await jsonp("https://api.deezer.com/track/"+id+"?output=jsonp");if(x.error&&x.error.code!==800)throw Error("réseau");r=!x.error&&deDeezer(x,0)}
  return r&&r.url?r:null}
+/* demande à Apple, en une fois, tous les enregistrements fixés de ces titres (js/versions.js et « Nos chansons »).
+   lotApple se termine toujours sans erreur : ce qui manque est cherché titre par titre par trouver(). */
+const PAQUET=150,TROISJOURS=2592e5,demandes=new Set();
+let lotApple=Promise.resolve();
+function grouper(ids){const l=ids.map(id=>CH[id]).filter(c=>{if(!c||!c.ref||c.ref[0]!=="a"||demandes.has(c.id))return;const k=cache[c.id];return!k||k.ref!==c.ref||k.fin<=Date.now()});
+ if(!l.length)return lotApple;
+ l.forEach(c=>demandes.add(c.id));
+ const refs=[...new Set(l.map(c=>c.ref.slice(2)))],paquets=[];while(refs.length)paquets.push(refs.splice(0,PAQUET));
+ return lotApple=lotApple.then(cadence).then(()=>Promise.all(paquets.map(async p=>{
+  try{const d=await jsonp("https://itunes.apple.com/lookup?id="+p.join(",")+"&country=FR"),m=new Map((d.results||[]).map(x=>["a:"+x.trackId,x]));
+   l.forEach(c=>{const x=m.get(c.ref);if(x&&x.previewUrl)cache[c.id]={r:deApple(x,0),ref:c.ref,fin:Date.now()+TROISJOURS}})}
+  catch{l.forEach(c=>p.includes(c.ref.slice(2))&&demandes.delete(c.id))}}))).then(()=>ecrire("bt2-cache",cache))}
 /* renvoie l'extrait, null si introuvable ; lève une erreur si pas de réseau */
 async function trouver(c){
+ if(c.ref)await lotApple;
  const k=cache[c.id];if(k&&k.fin>Date.now())return k.r;
  const q=encodeURIComponent(c.sa?c.st.replace(/[()]/g," ")+" "+c.sa:c.a+" générique");
  let r=null,rates=0,res=[],coupe=false;
  if(c.ref)try{r=await exact(c.ref)}catch{coupe=true}
+ const fixe=!!r;
  if(!r){await cadence();
  try{const d=await jsonp("https://itunes.apple.com/search?term="+q+"&country=FR&media=music&entity=song&limit=25");
   res=(d.results||[]).map(deApple);r=choisir(c,res)}catch{rates++}}
  /* dessins animés et Disney : on compare les deux catalogues pour éviter les reprises */
- if(!r||(c.th.mode&&c.th.mode!=="fi")){try{const d=await jsonp("https://api.deezer.com/search?q="+q+"&limit=25&output=jsonp");if(d.error)throw 0;
+ if(!r||(!fixe&&c.th.mode&&c.th.mode!=="fi")){try{const d=await jsonp("https://api.deezer.com/search?q="+q+"&limit=25&output=jsonp");if(d.error)throw 0;
   res=res.concat((d.data||[]).map(deDeezer));r=choisir(c,res)}catch{rates++}}
  const deezer=!!(r&&r.dz);
  if(!r&&rates===2)throw Error("réseau");
  /* version de secours après une simple coupure : on redemandera l'enregistrement choisi */
- if((r||!rates)&&!coupe){cache[c.id]={r,fin:Date.now()+(deezer?6e5:2592e5)};ecrire("bt2-cache",cache)}
+ if((r||!rates)&&!coupe){cache[c.id]={r,ref:c.ref,fin:Date.now()+(deezer?6e5:TROISJOURS)};ecrire("bt2-cache",cache)}
  return r}
 

@@ -58,7 +58,7 @@ $("categorie").onclick=()=>{garder();accueil()};
 $("manche").onclick=accueil;
 const garder=()=>ecrire("bt2-partie",G);
 /* prépare la chanson suivante en avance ; saute les introuvables */
-function preparer(){if(suivante)return suivante;const g=G;
+function preparer(){if(suivante)return suivante;const g=G;grouper(g.pool);
  const p=(async()=>{while(g.pool.length){const id=g.pool[0],c=CH[id];if(!c){g.pool.shift();continue}
    const r=await trouver(c);g.pool.shift();if(r){return{id,r}}}return null})();
  p.then(x=>{p.x=x;raconter()},()=>{if(suivante===p)suivante=null});return suivante=p}

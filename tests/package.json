@@ -5,6 +5,7 @@
     "test": "node lancer.js",
     "rapides": "node --test rapides.test.js",
     "en-ligne": "node en-ligne.js",
+    "versions": "node versions.js",
     "enregistrer": "node parcours/reference.js --enregistrer"
   },
   "devDependencies": {
