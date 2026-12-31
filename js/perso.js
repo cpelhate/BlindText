@@ -87,8 +87,7 @@ $("mesch").onchange=e=>{const li=e.target.closest("li"),x=saisie(li),avant=perso
  if(x.an&&e.target.matches("select"))return dire("La décennie suit l'année "+x.an+". Changez l'année, ou effacez-la.");
  garderPerso(perso.map(y=>y===avant?x:y));delaisser("nc:"+x.ref);dire(x.a+" est corrigée, "+annee(x)+".")};
 
-$("sauver").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({version:1,chansons:perso},null,1)],{type:"application/json"})),a=document.createElement("a");
- a.href=u;a.download="nos-chansons.json";a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);dire("La liste est enregistrée dans vos téléchargements : nos-chansons.json.")};
+$("sauver").onclick=()=>{telecharger("nos-chansons.json",{version:1,chansons:perso});dire("La liste est enregistrée dans vos téléchargements : nos-chansons.json.")};
 $("ouvrir").onclick=()=>$("fichier").click();
 $("fichier").onchange=async()=>{const f=$("fichier").files[0];if(!f)return;let l=null;
  try{if(f.size<1e6){const x=JSON.parse(await f.text());if(x.version===1&&Array.isArray(x.chansons))l=x.chansons.map(valide)}}catch{}
