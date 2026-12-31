@@ -8,7 +8,7 @@ function noter(g){const c=CH[g.ch];if(!c||!(g.vu||g.j.some(j=>j.p.some(Boolean))
 /* « Continuer avec ces scores » garde le même identifiant : la partie est remplacée, pas ajoutée */
 function classer(){const n=G.id?G.liste.length:G.no;G.id=G.id||Date.now();
  const l=lire("bt2-palmares",[]).filter(p=>p.id!==G.id);
- if(G.j.some(j=>j.s>0))l.push({id:G.id,fin:Date.now(),n,j:G.j.map(({nom,s})=>({nom,s}))});
+ if(G.j.some(j=>j.s>0))l.push({id:G.id,fin:Date.now(),n,j:G.j.map(({nom,s})=>({nom,s})),...(G.eq&&{eq:true})});
  ecrire("bt2-palmares",l.slice(-200))}
 const premiers=p=>{const m=Math.max(...p.j.map(j=>j.s));return p.j.filter(j=>j.s===m).map(j=>j.nom)};
 const pluriel=n=>Math.abs(n)>1?"s":"";
@@ -36,11 +36,11 @@ $("lc").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const 
 $("versliste").onclick=$("voirliste").onclick=chansons;$("retourliste").onclick=quitterListe;
 
 function palmares(){const l=lire("bt2-palmares",[]).reverse(),t={};
- /* un joueur est reconnu à son prénom, sans les majuscules */
- l.forEach(p=>{const g=premiers(p);p.j.forEach(j=>{const x=t[j.nom.toLowerCase()]??={nom:j.nom,v:0,n:0};x.n++;if(g.includes(j.nom))x.v++})});
- $("victoires").innerHTML=Object.values(t).sort((a,b)=>b.v-a.v||b.n-a.n).map((x,i)=>`<li style="--j:${COUL[i%COUL.length]}"><strong>${esc(x.nom)}</strong><b class="gros">${x.v}</b><small>victoire${pluriel(x.v)} sur ${x.n} partie${pluriel(x.n)}</small></li>`).join("");
+ /* un joueur est reconnu à son prénom, une équipe à son nom, sans les majuscules */
+ l.forEach(p=>{const g=premiers(p);p.j.forEach(j=>{const x=t[(p.eq?"équipe ":"joueur ")+j.nom.toLowerCase()]??={nom:j.nom,eq:p.eq,v:0,n:0};x.n++;if(g.includes(j.nom))x.v++})});
+ $("victoires").innerHTML=Object.values(t).sort((a,b)=>b.v-a.v||b.n-a.n).map((x,i)=>`<li style="--j:${COUL[i%COUL.length]}"><strong>${esc(x.nom)}</strong><b class="gros">${x.v}</b><small>victoire${pluriel(x.v)} sur ${x.n} partie${pluriel(x.n)}</small>${x.eq?"<small>Équipe</small>":""}</li>`).join("");
  $("soirees").innerHTML=l.map(p=>{const g=premiers(p),j=[...p.j].sort((a,b)=>b.s-a.s);
-  return`<li><div><strong>${new Date(p.fin).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}, ${g.length===1?esc(g[0])+" gagne":"égalité entre "+esc(g.slice(0,-1).join(", "))+" et "+esc(g.at(-1))}</strong><small>${p.n} chanson${pluriel(p.n)}. ${j.map(x=>esc(x.nom)+" "+x.s).join(", ")}</small></div><button class="btn leger" data-id="${p.id}">Retirer</button></li>`}).join("");
+  return`<li><div><strong>${new Date(p.fin).toLocaleDateString("fr-FR",{day:"numeric",month:"long",year:"numeric"})}, ${g.length===1?p.eq?"équipe gagnante : "+esc(g[0]):esc(g[0])+" gagne":"égalité entre "+esc(g.slice(0,-1).join(", "))+" et "+esc(g.at(-1))}</strong><small>${p.n} chanson${pluriel(p.n)}. ${j.map(x=>esc(x.nom)+" "+x.s).join(", ")}</small></div><button class="btn leger" data-id="${p.id}">Retirer</button></li>`}).join("");
  $("sanspartie").hidden=!!l.length;$("avecparties").hidden=!l.length}
 let depuisFin=false;
 $("verspalmares").onclick=$("voirpalmares").onclick=()=>{depuisFin=!$("fin").hidden;$("retourpalmares").textContent=depuisFin?"Revenir au podium":"Revenir à l'accueil";palmares();voir("palmares")};

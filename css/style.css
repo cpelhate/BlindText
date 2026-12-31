@@ -40,6 +40,9 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 #liste span{padding:.45em 0 .45em .8em}
 #liste button{padding:.45em .7em;font-weight:900}
 #liste .vide{background:none;box-shadow:none;color:var(--pin);font-weight:500}
+#liste.eqs{display:grid}#liste.eqs li:not(.vide){display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:0 .5rem;padding:.4em .8em}#liste.eqs span{padding:0;overflow-wrap:anywhere}#liste.eqs small{grid-column:1/-1;font-size:.95rem;font-weight:600;overflow-wrap:anywhere}#liste.eqs button{padding:.2em .4em}
+.taille{display:flex;align-items:center;gap:.2rem}#liste .taille button{width:2.2rem;height:2.2rem;font-size:1.2rem;padding:0}
+#aideeq{color:var(--pin);margin:-1rem 0 1.8rem}#aideeq:empty{display:none}
 .nb{display:flex;gap:.6rem;margin-bottom:2rem}
 .nb button{flex:1;font-weight:800;padding:.6em;border-radius:.7em;background:#fff;box-shadow:inset 0 0 0 2px var(--pin)}
 .nb [aria-pressed=true]{background:var(--mandarine)}
@@ -82,6 +85,9 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 .joueur .sc b{font-family:"Bagel Fat One";font-weight:400;font-size:2.1rem;line-height:1;min-width:1.2em;text-align:center}
 .joueur .sc button{width:2.1rem;height:2.1rem;border-radius:50%;font-weight:900;font-size:1.2rem}
 .joueur .sc button:hover{background:#fff9}
+.joueur .mbr{font-size:1rem;font-weight:700;min-height:1.35em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* en équipes, le nom a sa propre ligne : à six, il serait coupé à côté du score */
+.eqs .joueur{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}.eqs .joueur .l{display:contents}.eqs .joueur>*,.eqs .joueur .nom{grid-column:1/-1}.eqs .joueur .nom{font-size:1.15rem}.eqs .joueur .mbr{grid-row:2}.eqs .joueur .sc{grid-area:3/2}.eqs .joueur .etatq{grid-area:3/1;font-size:.95rem}.eqs .joueur .sc button{width:1.7rem}
 .pts{display:flex;flex-wrap:wrap;gap:.45rem;margin-top:.45rem}
 .pts button{flex:1 1 6rem;padding:.55em .3em;border-radius:.6em;font-weight:800;background:#ffffffb3;box-shadow:inset 0 0 0 2px var(--pin);min-height:2.8rem;line-height:1.1}
 .pts [aria-pressed=true]{background:var(--encre);color:#fff}
@@ -106,6 +112,7 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:.6rem;width:min(100%,56rem);flex:1}
 .marche{flex:1;min-width:0}
 .marche strong{display:block;font-size:1.6rem;overflow-wrap:anywhere;margin-bottom:.4rem}
+.marche p{font-weight:700;overflow-wrap:anywhere;margin-bottom:.4rem}
 .marche div{box-shadow:inset 0 0 0 2px var(--pin);background:var(--j);color:var(--encre);border-radius:.4rem .4rem 0 0;padding-top:1rem;font-size:3.2rem}
 .marche small{display:block;font:700 1rem Figtree}
 #reste{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:.4rem 1.6rem;justify-content:center;font-size:1.2rem;font-weight:700}

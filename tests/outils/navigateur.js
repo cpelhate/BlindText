@@ -55,7 +55,7 @@ async function parcours(scenario) {
     await t.waitForTimeout(520);
     await t.click("#" + id);
   }
-  async function toucher(t, zone, texte) { await t.waitForTimeout(520); await t.locator(`#${zone} button`, { hasText: texte }).first().click({ timeout: 4000 }) }
+  async function toucher(t, zone, texte) { await t.waitForTimeout(520); await t.locator(`#${zone} button`, { hasText: texte }).first().click({ timeout: 4000 }).catch(async e => { throw Error(`bouton absent : ${texte}, écran : ${await info(t)}, liste : ${await boutons(t, zone)}. ${e.message}`) }) }
   const boutons = (t, zone) => t.$$eval(`#${zone} button`, l => l.map(b => b.textContent).join());
   /* chanson lancée au salon et affichée au téléphone */
   const pret = (s, t) => attendre(async () => await s.evaluate(() => !!G.ch && !G.vu && !son.paused) && await t.$eval("#titre", e => e.textContent) === await s.evaluate(() => CH[G.ch].a) && await info(t) === "Musique en cours");

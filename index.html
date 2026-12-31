@@ -19,8 +19,9 @@
    <label for="titrejeu">Votre titre, si vous voulez</label><input id="titrejeu" maxlength="30" autocomplete="off"></section>
   <section>
    <h2>Qui joue ?</h2>
-   <form class="ajout" id="ajout"><input id="nom" maxlength="14" placeholder="Prénom ou équipe" aria-label="Prénom ou équipe" autocomplete="off"><button class="btn">Ajouter</button></form>
-   <ul id="liste"></ul>
+   <div class="nb serre" id="mode"><button data-eq="">Chacun pour soi</button><button data-eq="1">En équipes</button></div>
+   <form class="ajout" id="ajout"><input id="nom" maxlength="14" autocomplete="off"><button class="btn">Ajouter</button></form>
+   <ul id="liste"></ul><p id="aideeq" hidden></p>
    <h2>Qui mène le jeu ?</h2>
    <div class="nb" id="meneur"><button data-mj="">Cet écran</button><button data-mj="1">Un téléphone</button></div>
    <div class="salon" id="salonmj" hidden><button class="btn leger" id="montrermj"></button><p id="etatmj" role="status"></p></div>
@@ -109,6 +110,7 @@
 <script src="js/palmares.js"></script>
 <script src="js/perso.js"></script>
 <script src="js/verification.js"></script>
+<script src="js/equipes.js"></script>
 <script src="js/buzzers.js"></script>
 <script src="js/pouce.js"></script>
 <script src="js/maitre.js"></script>

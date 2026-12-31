@@ -61,14 +61,17 @@ function etatQuiz(){if(!cfg.quiz&&!cfg.pouce)return;
  const c=G.ch&&CH[G.ch];if(!c||!G.qcm||!G.vu&&!(qz&&qz.ouverte))return{attente:"Attendez la musique."};
  const q={pouce:cfg.quiz?undefined:true,q:question(c.th),choix:G.qcm,qd:"Et "+decennie(c)+" ?",decs:decsQuiz().map(d=>d[1])};
  if(G.vu)return{...q,vu:{bon:G.qcm.indexOf(c.a),dec:decsQuiz().findIndex(d=>d[0]===c.d),rep:G.rep||{},pts:Object.fromEntries(G.j.map(j=>[j.nom,(j.p[0]||0)+(j.p[1]||0)]))}};
- return{...q,id:qz.id,reste:restant(),marche:!!qz.depuis,clos:!!qz.clos,recus:Object.fromEntries(Object.entries(qz.reps).map(([n,x])=>[n,x.k]))}}
+ return{...q,id:qz.id,reste:restant(),marche:!!qz.depuis,clos:!!qz.clos,recus:Object.fromEntries(Object.entries(qz.reps).map(([n,x])=>[n,x.k])),
+  /* en équipes, les autres membres voient le choix du capitaine */
+  ...(cfg.eq&&{vus:Object.fromEntries(Object.entries(qz.reps).map(([n,x])=>[n,[x.r,x.d]]))})}}
 /* et celui du maître du jeu */
 const ficheQuiz=()=>!enQuiz()||!G.ch?undefined:G.vu?{gains:G.j.map(j=>j.nom+" : "+gain(j)).join(". ")+"."}
  :{pouce:cfg.quiz?undefined:true,ouverte:!!qz&&qz.ouverte,reste:restant(),marche:!!qz&&!!qz.depuis,clos:!!qz&&!!qz.clos,tous:tousOnt(),
   oui:G.j.filter(j=>aRepondu(j.nom)).map(j=>j.nom),non:G.j.filter(j=>!aRepondu(j.nom)&&present(j.nom)).map(j=>j.nom),absents:G.j.filter(j=>!present(j.nom)).map(j=>j.nom)};
 
 /* chaque joueur doit avoir son téléphone pour lancer ou reprendre */
-function quizPret(){const l=cfg.noms.filter(n=>!present(n));if(bz&&bz.enligne&&!l.length)return true;
+function quizPret(){const l=cfg.noms.filter(n=>cfg.eq?membres(n).length<taille(n):!present(n));if(bz&&bz.enligne&&!l.length)return true;
  $("msg").textContent=!bz||bz.enligne===false?"Le quiz a besoin d'Internet pour relier les téléphones.":bz.enligne===null?"Les téléphones se connectent, réessayez dans un instant."
+  :cfg.eq?"Il manque "+l.map(n=>telephones(taille(n)-membres(n).length)+" chez "+n).join(", ")+"."
   :"Il manque "+(l.length>1?"les téléphones de "+l.slice(0,-1).join(", ")+" et "+l.at(-1):"le téléphone de "+l[0])+".";
  if(bz&&bz.enligne)$("qr").showModal();return false}

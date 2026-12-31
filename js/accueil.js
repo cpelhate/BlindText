@@ -22,11 +22,12 @@ $("decs").onclick=e=>{const d=e.target.dataset.d;if(!d)return;const T=DECS.map(x
  if(!cfg.decs.length)cfg.decs=T;ecrire("bt2-cfg",cfg);disques();const b=$("decs").querySelector(`[data-d="${d}"]`);b&&b.focus({preventScroll:true})};
 function accueil(){oublier();son.pause();fermer(true);jetonVerif++;tour++;voir("accueil");
  disques();
- $("liste").innerHTML=cfg.noms.map((x,i)=>`<li style="--j:${COUL[i]}"><span>${esc(x)}</span><button data-i="${i}" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||'<li class="vide">Ajoutez de 1 à 10 joueurs ou équipes.</li>';
+ [...$("mode").children].forEach(b=>b.setAttribute("aria-pressed",!!b.dataset.eq===cfg.eq));$("nom").placeholder=$("nom").ariaLabel=cfg.eq?"Nom de l'équipe":"Prénom";$("aideeq").hidden=!cfg.eq;$("liste").className=cfg.eq?"eqs":"";
+ $("liste").innerHTML=cfg.noms.map(cfg.eq?ligneEquipe:(x,i)=>`<li style="--j:${COUL[i]}"><span>${esc(x)}</span><button data-i="${i}" aria-label="Retirer ${esc(x)}">✕</button></li>`).join("")||`<li class="vide">${cfg.eq?"Ajoutez de 2 à "+MAXEQ+" équipes.":"Ajoutez de 1 à 10 joueurs."}</li>`;nommer();
  $("nb").innerHTML=[10,15,20,30].map(x=>`<button data-n="${x}" aria-pressed="${cfg.nb===x}">${x}</button>`).join("");
- const p=lire("bt2-partie",null);$("encours").hidden=!p;$("versliste").hidden=!(p&&p.fini&&p.liste&&p.liste.length);
+ const p=lire("bt2-partie",null);$("encours").hidden=!p;const autre=!!p&&!!p.eq!==cfg.eq;$("reprendre").hidden=autre;$("versliste").hidden=!(p&&p.fini&&p.liste&&p.liste.length);
  $("go").className=p?"btn leger":"btn fort";$("go").textContent=p?"Nouvelle partie, scores à zéro":"Lancer la partie";
- if(p)$("scores").textContent=(p.fini?p.no+" chansons jouées. ":"Partie en pause, chanson "+p.no+" sur "+p.total+". ")+[...p.j].sort((a,b)=>b.s-a.s).map(j=>j.nom+" "+j.s).join(", ");
+ if(p)$("scores").textContent=(p.fini?p.no+" chansons jouées. ":"Partie en pause, chanson "+p.no+" sur "+p.total+". ")+[...p.j].sort((a,b)=>b.s-a.s).map(j=>j.nom+" "+j.s).join(", ")+(autre?". Pour la continuer, choisissez « "+(p.eq?"En équipes":"Chacun pour soi")+" ».":"");
  $("msg").textContent=""}
 $("themes").onclick=e=>{const b=e.target.closest("[data-t]");if(!b)return;const t=b.dataset.t,on=!cfg.themes.includes(t);
  cfg.themes=on?[...cfg.themes,t]:cfg.themes.filter(x=>x!==t);b.setAttribute("aria-pressed",on);ecrire("bt2-cfg",cfg);compter()};
@@ -36,8 +37,10 @@ $("regles").onclick=e=>{const k=e.target.dataset.k;if(!k)return;cfg[k]=!cfg[k];
  if(cfg[k])({quiz:["buzz","intro","pouce"],buzz:["quiz"],intro:["quiz","pouce"],pouce:["quiz","intro"]}[k]||[]).forEach(x=>cfg[x]=false);
  ecrire("bt2-cfg",cfg);[...$("regles").children].forEach(b=>b.setAttribute("aria-pressed",b.dataset.k==="dec"?bonusDec():cfg[b.dataset.k]));buzzers(cfg[k]&&["buzz","quiz","pouce"].includes(k))};
 $("ajout").onsubmit=e=>{e.preventDefault();const v=$("nom").value.trim();$("nom").focus();if(!v)return;
+ if(cfg.eq&&cfg.noms.length>=MAXEQ){$("msg").textContent=MAXEQ+" équipes maximum.";return}
  if(cfg.noms.length>=10){$("msg").textContent="10 joueurs maximum. Regroupez-vous en équipes.";return}
- if(cfg.noms.some(x=>net(x)===net(v)&&x.toLowerCase()===v.toLowerCase())){$("msg").textContent="Ce prénom est déjà pris.";return}
+ if(cfg.noms.some(x=>net(x)===net(v)&&x.toLowerCase()===v.toLowerCase())){$("msg").textContent=cfg.eq?"Ce nom est déjà pris.":"Ce prénom est déjà pris.";return}
  cfg.noms.push(v);ecrire("bt2-cfg",cfg);$("nom").value="";accueil();$("nom").focus()};
-$("liste").onclick=e=>{if(e.target.dataset.i){cfg.noms.splice(+e.target.dataset.i,1);ecrire("bt2-cfg",cfg);accueil()}};
+$("liste").onclick=e=>{const{t,v}=e.target.dataset;if(t){const n=cfg.noms[+t];cfg.tailles[n]=Math.min(MAXTEL,Math.max(1,taille(n)+ +v));ecrire("bt2-cfg",cfg);nommer();return}
+ if(e.target.dataset.i){cfg.noms.splice(+e.target.dataset.i,1);ecrire("bt2-cfg",cfg);accueil()}};
 
