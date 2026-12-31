@@ -1,12 +1,11 @@
 # Feuille de route
 
-État au 31 décembre 2026. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `469d3ea`).
+État au 31 décembre 2026. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `c0a928e`).
 
 ## En bref
 
-- Les 8 lots prévus sont en ligne.
-- Lot 9, « Vraies équipes » : développé et testé avec des téléphones simulés, pas encore en ligne.
-- Ensuite : le lot 10, « Année exacte ». Choix faits, conception à écrire.
+- Les lots 1 à 9 sont en ligne. Le lot 9, « Vraies équipes », reste à essayer sur de vrais appareils.
+- Prochain lot : le lot 10, « Année exacte ». Développé et testé, pas encore en ligne.
 - Aucun défaut connu, mais un risque extérieur : Deezer pourrait fermer son accès public en janvier 2027.
 
 ## Ce que le jeu sait faire
@@ -15,7 +14,7 @@
 |---|---|
 | Chansons | 570 titres, 7 disques, 6 périodes ; extraits de 30 secondes d'Apple et de Deezer |
 | Nos chansons | Jusqu'à 200 titres ajoutés par la famille, avec sauvegarde dans un fichier |
-| Joueurs | De 1 à 10 noms. Une « équipe » est un nom comme un autre : un seul téléphone |
+| Joueurs | De 1 à 10 noms, ou de 2 à 6 équipes avec 8 téléphones au plus chacune |
 | Parties | 10, 15, 20 ou 30 chansons ; pause, reprise et changement de disques sans perdre les scores |
 | Points | Titre, artiste ou œuvre selon le disque ; correction à la main |
 | Règles en option | Bonus décennie, extrait court, buzzers, quiz, coup de pouce |
@@ -48,6 +47,7 @@ Le maître du jeu est compatible avec toutes les règles.
 | 7 | Nos chansons | 30 décembre 2026 |
 | 8 | Coup de pouce après 30 secondes | 30 décembre 2026 |
 | Correction | Prénoms toujours visibles sur le téléphone du maître du jeu | 30 décembre 2026 |
+| 9 | Vraies équipes | 31 décembre 2026 |
 
 Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `docs/superpowers/specs/`.
 
@@ -71,20 +71,15 @@ Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `doc
 
 | Ordre | Lot | Pourquoi | Taille | État |
 |---|---|---|---|---|
-| 1 | **9. Vraies équipes** | Jouer à plus de 10, un téléphone par personne et un score commun | Grande | Développé, à mettre en ligne |
-| 2 | **10. Année exacte** | 1 point pour l'année de sortie, tapée en 10 secondes après la réponse | Moyenne, plus 570 années à établir et à vérifier | Choix faits, conception à écrire |
-| 3 | 11. Identifiants Apple | Chansons trouvées sans attente, bonne version figée, dépendance à Deezer réduite | Moyenne, demande une écoute | Idée, à avancer si Deezer ferme |
-| 4 | 12. Sauvegarde du palmarès | Ne pas perdre l'historique en changeant de PC ou de navigateur | Petite | Idée |
-| 5 | 13. Manche finale | Points doublés sur les dernières chansons | Petite à moyenne | Idée |
-| 6 | 14. Catalogue | Compléter les cases faibles, écarter les mauvaises versions | Moyenne, demande une écoute | Idée |
+| 1 | **10. Année exacte** | 1 point pour l'année de sortie, tapée en 10 secondes après la réponse | Moyenne, plus 570 années à établir et à vérifier | Développé, pas encore en ligne |
+| 2 | 11. Identifiants Apple | Chansons trouvées sans attente, bonne version figée, dépendance à Deezer réduite | Moyenne, demande une écoute | Idée, à avancer si Deezer ferme |
+| 3 | 12. Sauvegarde du palmarès | Ne pas perdre l'historique en changeant de PC ou de navigateur | Petite | Idée |
+| 4 | 13. Manche finale | Points doublés sur les dernières chansons | Petite à moyenne | Idée |
+| 5 | 14. Catalogue | Compléter les cases faibles, écarter les mauvaises versions | Moyenne, demande une écoute | Idée |
 
 L'ordre des lots 11 à 14 est une proposition. Les retours d'une vraie soirée passent avant.
 
-### Choix faits pour le lot 10
-
-- Films, séries, dessins animés et Disney : l'année du film ou de la série, comme pour le bonus décennie.
-- Chansons : l'année de la toute première sortie, en single ou en album.
-- La musique continue pendant les 10 secondes. La maquette, qui la montre arrêtée, est à corriger.
+Conception du lot 10 : `docs/superpowers/specs/2026-12-31-annee-exacte-design.md`.
 
 ## Méthode
 

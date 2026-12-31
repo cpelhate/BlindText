@@ -33,7 +33,7 @@ function juger(ok){const nom=G.j[juge].nom,l=parties();let n=0;
  juge=null;if(parties().every(p=>p.par))return reveler();bravo=nom;etat();surligner()}
 function refuser(){bloc[G.j[juge].nom]=Date.now()+5000;relancer()}
 function relancer(){juge=bravo=null;if(son.paused||son.ended)bascule();surligner()}
-function oublier(){juge=bravo=null;bloc={};qz=null}
+function oublier(){juge=bravo=null;bloc={};qz=null;oublierAn()}
 son.addEventListener("play",()=>{if(juge!==null||bravo){juge=bravo=null;surligner();etat()}});
 let raz=0;
 $("go").onclick=()=>{if(!pret())return;
@@ -52,7 +52,7 @@ $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())retur
  /* la chanson interrompue ne compte que si elle a été révélée ou a donné des points */
  const no=v.fini||(v.ch&&(v.vu||v.j.some(x=>x.p.some(Boolean))))?v.no:Math.max(0,v.no-1);
  if(!v.fini)noter(v);
- G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false,pouce:null};
+ G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false,pouce:null,an:undefined};
  suivante=null;voir("jeu");avancer()};
 $("categorie").onclick=()=>{garder();accueil()};
 $("manche").onclick=accueil;
@@ -69,7 +69,7 @@ async function avancer(change){const t=++tour;oublier();if(change&&marque())chan
  /* les points restent toujours acquis ; une chanson sans point peut être remplacée sans compter */
  G.j.forEach(j=>j.p=[0,0]);
  if(!change)G.no++;
- G.ch=G.r=G.pouce=null;G.vu=false;G.pal=0;dessiner();
+ G.ch=G.r=G.pouce=null;delete G.an;G.vu=false;G.pal=0;dessiner();
  let x;try{x=await preparer()}catch{if(t!==tour)return;if(!change)G.no--;const m=panne();$("titre").textContent=m[0];$("titre").className="long";$("artiste").textContent=m[1];
   $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(change);raconter();return}
  if(t!==tour)return;suivante=null;
@@ -99,7 +99,7 @@ function etat(){raconter();const on=!son.paused&&!son.ended;$("boule").classList
 /* timeupdate prend le relais quand l'onglet est en arrière-plan */
 const borner=()=>{if(!son.paused&&son.currentTime>=limite())son.pause()};
 son.addEventListener("timeupdate",borner);
-(function b(){borner();if(son.duration&&!$("jeu").hidden)arc(qz?restant()/DUREE*100:Math.min(100,son.currentTime/Math.min(son.duration,limite())*100));requestAnimationFrame(b)})();
+(function b(){borner();if(son.duration&&!$("jeu").hidden)arc(qa?resteAn()/DUREEAN*100:qz?restant()/DUREE*100:Math.min(100,son.currentTime/Math.min(son.duration,limite())*100));requestAnimationFrame(b)})();
 const libelle=()=>{$("passer").textContent=!marque()?"Changer de chanson":G.no>=G.total?"Voir le podium":"Chanson suivante";raconter()};
 const annee=c=>c.d==="60"?"années 60 et avant":c.d==="10"?"depuis 2010":"années "+(c.d==="00"?"2000":c.d);
 const decennie=c=>"la décennie"+({fi:" du film",di:" du film",se:" de la série",da:" de diffusion en France"}[c.th.mode]||"");
@@ -120,8 +120,8 @@ function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  ti.className=vu&&c.a.length>22?"long":"";
  const k=G.j.length;$("joueurs").style.setProperty("--n",k>6?Math.ceil(k/2):k);
  const pts=[...(c?c.th.pts:["Titre","Artiste"]),...(bd?["Décennie"]:[])];
- $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);$("jeu").classList.toggle("enquiz",enQuiz());if(!enQuiz())$("qcm").hidden=true;
- $("joueurs").classList.toggle("eqs",cfg.eq);$("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${cfg.eq&&bz?`<p class="mbr" data-n="${esc(j.nom)}"></p>`:""}${enQuiz()?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");nommer();surligner();peindre()}
+ $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);$("jeu").classList.toggle("enquiz",enQuiz()&&!enAnnee());if(!enQuiz()||enAnnee())$("qcm").hidden=true;
+ $("joueurs").classList.toggle("eqs",cfg.eq);$("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${cfg.eq&&bz?`<p class="mbr" data-n="${esc(j.nom)}"></p>`:""}${enQuiz()||enAnnee()?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");nommer();surligner();peindre();majAn()}
 $("joueurs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=G.j[b.dataset.i];
  if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;const v=j.p[x]||0;j.p[x]=v?0:valeur(x);j.s+=v?-v:j.p[x];b.setAttribute("aria-pressed",!!j.p[x]);if(cfg.intro)b.textContent=b.textContent.replace(/\d$/,j.p[x]||valeur(x));libelle()}
  if(mj)etat();const s=b.closest(".joueur").querySelector("b");s.textContent=j.s;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop");garder()};

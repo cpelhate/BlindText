@@ -26,7 +26,7 @@ function regrouper(){if(!groupe)groupe=setTimeout(()=>{groupe=0;if(bz)diffuser()
 /* écran du salon */
 const ligneEquipe=(x,i)=>`<li style="--j:${COUL[i]}"><span>${esc(x)}</span><div class="taille"><button data-t="${i}" data-v="-1" aria-label="Un joueur de moins dans ${esc(x)}">−</button><b></b><button data-t="${i}" data-v="1" aria-label="Un joueur de plus dans ${esc(x)}">+</button></div><button data-i="${i}" aria-label="Retirer ${esc(x)}">✕</button><small class="mbr" data-n="${esc(x)}"></small></li>`;
 function nommer(){if(!cfg.eq)return;
- $("aideeq").textContent=bz||!cfg.noms.length?"":"Pour jouer avec vos téléphones, activez Buzzers, Quiz ou Coup de pouce.";
+ $("aideeq").textContent=bz||!cfg.noms.length?"":"Pour jouer avec vos téléphones, activez Buzzers, Quiz, Coup de pouce ou Année exacte.";
  [...$("liste").querySelectorAll(".taille")].forEach((e,i)=>{e.hidden=!cfg.quiz;e.children[1].textContent=taille(cfg.noms[i])+" joueur"+(taille(cfg.noms[i])>1?"s":"")});
  document.querySelectorAll(".mbr").forEach(e=>{const n=e.dataset.n,l=membres(n).map(x=>x[1]);
   e.textContent=!bz?"":!e.closest("#liste")?l.join(", "):(cfg.quiz?l.length+" sur "+taille(n):l.length?telephones(l.length):"Aucun téléphone")+(l.length?" : "+l.map((p,i)=>p+(i?"":" (capitaine)")).join(", "):"")})}

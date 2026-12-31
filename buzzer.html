@@ -43,6 +43,11 @@ body.quiz{background:var(--neige);color:var(--encre);padding:.8rem 1rem calc(.4r
 #reps button{text-align:left;background:var(--k)}#decs button{text-align:center;min-height:2.75rem;padding:.2em;font-size:1rem}
 #quiz button:disabled{cursor:default}#quiz .choisi{outline:4px solid var(--encre);outline-offset:1px}#decs .choisi{background:var(--mandarine)}#quiz .autre{background:#fff}
 #quiz .bon{background:var(--mandarine);outline:4px solid var(--encre);outline-offset:1px}#quiz .autre.choisi{outline-style:dashed}
+/* année exacte : le champ reste en haut, au-dessus du clavier */
+.an #info{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+#annee{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;text-align:left}#annee h2{font-size:1.4rem;line-height:1.15}#secs{font-weight:800}
+#annee :is(input,button,#fixe){border:2px solid var(--pin);border-radius:.7em}#annee input{width:0;background:#fff;font-size:2rem;letter-spacing:.15em;padding:.3em;-webkit-user-select:text;user-select:text}#annee button{color:var(--encre);background:var(--mandarine)}#annee button:disabled{background:#dfe5e2;color:#43524d;border-color:#8b9a95}#annee #modifier{background:#fff;padding:.7em 1em}
+#fixe{background:#fff;padding:.4em;text-align:center;font-weight:800;font-size:1.3rem;overflow-wrap:anywhere}#fixe.gros{background:var(--mandarine);font-size:3rem;padding:0}
 </style>
 </head>
 <body>
@@ -51,7 +56,7 @@ body.quiz{background:var(--neige);color:var(--encre);padding:.8rem 1rem calc(.4r
 <form id="saisie" hidden><input id="code" maxlength="6" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button>Rejoindre</button></form>
 <form id="prenom" hidden><input id="p" maxlength="14" placeholder="Prénom" aria-label="Votre prénom" autocomplete="off"><button>Suivant</button></form>
 <div id="noms" hidden></div><button id="autre" hidden></button>
-<div id="jouer" hidden><div id="quiz" hidden><p id="temps"></p><h2 id="q"></h2><div id="reps"></div><h2 id="qd"></h2><div id="decs"></div></div><button id="buzz"></button><div id="liens"><button id="passer" hidden>Passer le rôle de capitaine</button><button id="changer">Changer de nom</button></div></div>
+<div id="jouer" hidden><div id="quiz" hidden><p id="temps"></p><h2 id="q"></h2><div id="reps"></div><h2 id="qd"></h2><div id="decs"></div></div><div id="annee" hidden><p id="secs"></p><h2 id="qa"></h2><form id="fan"><input id="an" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="Année, 4 chiffres"><button id="oka">Valider</button></form><p id="fixe"></p><p id="mienne"></p><button id="modifier">Modifier</button></div><button id="buzz"></button><div id="liens"><button id="passer" hidden>Passer le rôle de capitaine</button><button id="changer">Changer de nom</button></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@ably/pubsub-device@3.4.1/dist/cdn/ably.min.js" integrity="sha384-gyMHAj+nmOTde/FHWWf17tE9eooMIcHkGn2VOY3MEd7ElnIU3VJTSkfxCmJ8J7om" crossorigin="anonymous"></script>
 <script>
@@ -98,8 +103,31 @@ function quizzer(q,nom){clearTimeout(tic);$("quiz").hidden=!q.choix;$("buzz").hi
  if(choix.id!==q.id)return recu?"Réponse déjà reçue. Vous pouvez la changer.":eq?"Capitaine, choisissez votre réponse.":"Choisissez votre réponse.";
  if(perdu)return"Envoi…";
  return choix.r===null?"Choisissez aussi "+q.q.replace(/^Quel est ce /,"le ").replace(/^Quelle /,"la ").replace(/^Quel /,"le ").replace(" ?","."):q.decs.length&&choix.d===null?"Il reste la décennie à choisir.":"C'est envoyé. Vous pouvez encore changer."}
+/* année exacte : ma saisie pour la question id ; v = année envoyée, k = numéro du dernier envoi, ok = validée, fini = envoi de fin déjà tenté */
+let an={},finan=0,envoian=0;
+const envoyerAn=()=>{envoian=Date.now();canal.publish("annee",{id:an.id,a:an.v,k:an.k}).catch(()=>{})};
+const deposer=()=>{an.v=$("an").value;an.k=Date.now();an.ok=true;envoyerAn()};
+const complet=()=>/^\d{4}$/.test($("an").value);
+function anner(q,nom){clearTimeout(tic);$("quiz").hidden=$("buzz").hidden=true;
+ const eq=!!partie.eq,chef=!eq||capitaine(),c=eq&&(mienne()[0]||[])[1]||"Votre capitaine",de=x=>(chef?"Votre réponse : ":"Réponse de "+c+" : ")+x,mets=(i,t)=>{$(i).textContent=t||"";$(i).hidden=!t};
+ if(!q.id){const r=q.rep[nom],juste=r===q.an;an={};mets("secs");mets("qa","La bonne année");mets("fixe",q.an);$("fixe").classList.add("gros");mets("mienne",r&&de(r));$("fan").hidden=$("modifier").hidden=true;
+  return juste?"Bravo, 1 point !":r?"Raté, 0 point":"Pas de réponse, 0 point"}
+ $("fixe").classList.remove("gros");mets("mienne");
+ if(!chef)an={};else if(an.id!==q.id){const v=eq&&q.vus[nom];an={id:q.id,v:v||"",k:q.recus[nom],ok:!!v};$("an").value=v||""}
+ const s=q.clos?0:Math.ceil(Math.max(0,finan-Date.now())/1000),ouvert=enligne&&chef&&s>0,recu=q.recus[nom];
+ /* à la fin, une année complète mais pas validée part toute seule */
+ if(chef&&!s&&!an.fini){an.fini=true;if(!an.ok&&complet())deposer()}
+ const perdu=chef&&enligne&&!!an.v&&recu!==an.k;if(perdu&&Date.now()-envoian>(s?1000:300))envoyerAn();
+ if(s||perdu)tic=setTimeout(dessiner,200);
+ mets("secs",s?s+" seconde"+(s>1?"s":""):"Temps écoulé");
+ const saisir=chef&&s>0&&!an.ok;$("fan").hidden=!saisir;$("oka").disabled=!ouvert||!complet();$("modifier").hidden=!chef||!s||!an.ok;$("modifier").disabled=!ouvert;
+ mets("qa",chef&&!saisir&&an.v?de(an.v):"En quelle année ?");mets("fixe",!chef&&(q.vus[nom]?de(q.vus[nom]):"Pas encore de réponse"));
+ if(!chef)return s?c+", capitaine, répond pour l'équipe.":recu?"La réponse de l'équipe est enregistrée.":"Trop tard, pas de réponse.";
+ if(perdu)return"Envoi…";
+ if(!s)return recu?"Votre réponse est enregistrée.":"Trop tard, pas de réponse.";
+ return an.ok?"C'est envoyé.":recu&&!an.v?"Réponse déjà reçue. Vous pouvez la changer.":q.t}
 function dessiner(){
- const nom=moi.nom,q=partie&&partie.quiz,eq=partie&&partie.eq,chef=!!eq&&capitaine(),appeler=!!eq&&!nom&&(saisir||!moi.p);passe=passe&&chef&&mienne().length>1;document.body.classList.toggle("quiz",!!q);
+ const nom=moi.nom,q=partie&&partie.quiz,qan=partie&&partie.an,eq=partie&&partie.eq,chef=!!eq&&capitaine(),appeler=!!eq&&!nom&&(saisir||!moi.p);passe=passe&&chef&&mienne().length>1;document.body.classList.toggle("quiz",!!q||!!qan);document.body.classList.toggle("an",!!qan);
  $("noms").hidden=!partie||appeler||!!nom&&!passe;$("jouer").hidden=!partie||!nom||passe;$("prenom").hidden=!appeler;$("autre").hidden=!passe&&(!eq||!!nom||appeler);$("autre").textContent=passe?"Rester capitaine":"Changer de prénom";
  $("passer").hidden=!chef||!partie.cap||mienne().length<2;$("changer").textContent=eq?"Changer d'équipe":"Changer de nom";$("noms").classList.toggle("eqs",!!eq);
  $("titre").textContent=eq?appeler?"Le blind test":moi.p:nom||"Le blind test";
@@ -110,6 +138,8 @@ function dessiner(){
   :eq?partie.noms.map((n,i)=>{const l=eq[n]||[],plein=l.length>=8;return`<button data-n="${esc(n)}" style="--k:${COUL[i]}" ${!enligne||plein?"disabled":""}>${esc(n)}<small>${plein?"Équipe complète":esc(l.map(x=>x[1]).join(", "))||"Personne pour l'instant"}</small></button>`}).join("")
   :partie.noms.map(n=>`<button data-n="${esc(n)}" ${!enligne||(partie.pris[n]&&partie.pris[n]!==moi.id)?"disabled":""}>${esc(n)}</button>`).join("");
  if(passe)return;
+ $("annee").hidden=!qan;
+ if(qan){if(nom){const t=anner(qan,nom);$("info").textContent=enligne?t:"Reconnexion…"}return}
  if(q){if(nom){const t=quizzer(q,nom);$("info").textContent=enligne?t:"Reconnexion…"}return}
  $("quiz").hidden=true;$("buzz").hidden=false;
  const g=partie.gagnant,bloque=Math.max(0,Math.ceil((fin-Date.now())/1000)),pret=enligne&&(!eq||dedans())&&partie.ouvert&&!bloque&&envoye!==partie.manche;
@@ -130,7 +160,7 @@ function recevoir(m){partie=m.data;const n=moi.nom,a=n&&partie.pris[n];
  else if(n&&!a)rejoindre();
  /* après une erreur : le salon envoie la durée restante, les horloges des téléphones pouvant différer */
  const r=moi.nom&&partie.bloques&&partie.bloques[moi.nom];fin=r?Date.now()+r:0;if(r)envoye=0;
- const q=partie.quiz;if(q&&q.id)finquiz=Date.now()+q.reste;
+ const q=partie.quiz;if(q&&q.id)finquiz=Date.now()+q.reste;if(partie.an&&partie.an.id)finan=Date.now()+partie.an.reste;
  noter();dessiner()}
 function connecter(){if(client)client.close();
  enligne=false;
@@ -150,6 +180,10 @@ $("passer").onclick=()=>{passe=true;dessiner()};
 $("changer").onclick=()=>{moi.nom=null;avis="";noter();canal.publish("quitter",{}).catch(()=>{});dessiner()};
 $("quiz").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const q=partie.quiz;if(choix.id!==q.id){const u=partie.eq&&q.vus[moi.nom]||[null,null];choix={id:q.id,r:u[0],d:u[1]}}
  choix[b.dataset.x==="0"?"r":"d"]=+b.dataset.i;choix.k=Date.now();if(navigator.vibrate)navigator.vibrate(30);envoyer();veiller();dessiner()};
+/* des chiffres seulement, même collés ou dictés */
+$("an").oninput=()=>{const v=$("an").value.replace(/\D/g,"").slice(0,4);if(v!==$("an").value)$("an").value=v;dessiner()};
+$("fan").onsubmit=e=>{e.preventDefault();if($("oka").disabled)return;$("an").blur();if(navigator.vibrate)navigator.vibrate(30);deposer();veiller();dessiner()};
+$("modifier").onclick=()=>{an.ok=false;dessiner();$("an").focus();$("an").select()};
 /* pointerdown réagit plus vite que click ; click reste utile au clavier */
 $("buzz").onpointerdown=$("buzz").onclick=()=>{if($("buzz").disabled)return;const m=envoye=partie.manche;
  if(navigator.vibrate)navigator.vibrate(60);

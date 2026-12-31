@@ -42,7 +42,7 @@ const chrono=()=>(cfg.quiz?"":question(CH[G.ch].th)+" ")+duree();
 /* écran du salon */
 const absent=()=>cfg.quiz?"Déconnecté":"Sans téléphone";
 const gain=j=>{const n=(j.p[0]||0)+(j.p[1]||0),x=(G.rep||{})[j.nom];return n?"+"+n:x&&(x[0]!==null||x[1]!==null)?"Raté":cfg.quiz||present(j.nom)?"Pas de réponse":absent()};
-function peindre(){if(!enQuiz()||!G||$("jeu").hidden)return;const c=G.ch&&CH[G.ch],vu=G.vu,montre=!!c&&!!G.qcm&&(vu||!!qz&&qz.ouverte),d=decsQuiz();
+function peindre(){if(!enQuiz()||enAnnee()||!G||$("jeu").hidden)return;const c=G.ch&&CH[G.ch],vu=G.vu,montre=!!c&&!!G.qcm&&(vu||!!qz&&qz.ouverte),d=decsQuiz();
  $("qcm").hidden=!montre;
  if(c&&!vu)$("titre").textContent=montre?cfg.quiz?question(c.th):"Coup de pouce !":"Prêts ?";
  [...$("joueurs").children].forEach((x,i)=>{const j=G.j[i],e=x.querySelector(".etatq");if(e)e.textContent=!c?"":vu?gain(j):!present(j.nom)?absent():aRepondu(j.nom)?"A répondu":"Réfléchit"});
@@ -52,7 +52,7 @@ function peindre(){if(!enQuiz()||!G||$("jeu").hidden)return;const c=G.ch&&CH[G.c
  $("propdecs").hidden=!d.length;$("propdecs").innerHTML=d.length?(vu?"":"<b>Et "+decennie(c)+" ?</b>")+d.map(x=>`<span class="${vu&&x[0]===c.d?"bon":""}">${x[1]}</span>`).join(""):""}
 
 /* ce que reçoivent les téléphones des joueurs : jamais la bonne réponse avant la révélation */
-function etatQuiz(){if(!cfg.quiz&&!cfg.pouce)return;
+function etatQuiz(){if(!cfg.quiz&&!cfg.pouce&&!cfg.an)return;
  /* en attendant le coup de pouce, les buzzers restent affichés */
  if(!cfg.quiz&&cfg.buzz&&($("jeu").hidden||!enQuiz()))return;
  if(G&&G.fini&&["fin","chansons","palmares"].some(x=>!$(x).hidden))return{attente:$("gagnant").textContent};

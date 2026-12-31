@@ -26,6 +26,17 @@ test("catalogue : 570 titres complets, identifiants uniques", () => {
   for (const c of l) { assert.ok(decennies.includes(c.d), c.id); assert.ok(c.a && c.st, c.id) }
 });
 
+test("années : aucun titre inconnu, 4 chiffres, même décennie que le catalogue", t => {
+  const dans = charger(), l = copie(dans("Object.values(CH).filter(c=>c.th.id!=='nc').map(c=>({id:c.id,d:c.d,an:anDe(c)||0,dec:decade(anDe(c)||'')}))"));
+  for (const c of l) if (c.an) { assert.ok(c.an > 1900 && c.an <= new Date().getFullYear(), c.id); assert.equal(c.dec, c.d, c.id + " " + c.an) }
+  /* chaque ligne de js/annees.js sert à un titre du catalogue */
+  const cle = "(c=>c.th.mode==='di'?c.b:c.th.mode?c.a:c.a+' | '+c.b)";
+  assert.deepEqual(copie(dans(`Object.keys(ANNEES).flatMap(t=>{const s=new Set(THEMES.find(x=>x.id===t).ch.map(${cle}));return Object.keys(ANNEES[t]).filter(k=>!s.has(k))})`)), []);
+  const sans = l.filter(c => !c.an).map(c => c.id);
+  t.diagnostic(sans.length + " titres sans année : " + sans.join(" ; "));
+  assert.ok(sans.length < 15, "trop de titres sans année");
+});
+
 test("tirage : respecte catégories, décennies, titres retirés et déjà joués", () => {
   const dans = charger();
   dans('cfg.themes=["ch","fi"];cfg.decs=["80"]');
