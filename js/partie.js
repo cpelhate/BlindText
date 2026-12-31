@@ -15,6 +15,7 @@ function composer(faits){
 function pret(){if($("nom").value.trim())$("ajout").requestSubmit();
  if(!choisis().length){$("msg").textContent="Choisissez au moins un disque.";return false}
  if(!cfg.noms.length){$("msg").textContent="Ajoutez au moins un joueur.";$("nom").focus();return false}
+ if(cfg.eq&&cfg.noms.length<2){$("msg").textContent="Ajoutez au moins deux équipes.";$("nom").focus();return false}
  return!cfg.quiz||quizPret()}
 /* ===== Jugement par le maître du jeu =====
    juge : numéro du joueur dont on attend le verdict. bravo : nom du dernier à avoir trouvé une partie seulement.
@@ -39,7 +40,7 @@ $("go").onclick=()=>{if(!pret())return;
  if(!$("encours").hidden&&Date.now()-raz>4000){raz=Date.now();$("go").textContent="Appuyez encore pour effacer les scores";setTimeout(()=>{if(!$("encours").hidden)$("go").textContent="Nouvelle partie, scores à zéro"},4000);return}
  raz=0;const pool=composer([]);
  if(!pool.length)return $("msg").textContent="Aucun titre ne correspond. Élargissez les décennies.";
- G={j:cfg.noms.map((nom,i)=>({nom,c:COUL[i],s:0,p:[0,0]})),pool,total:Math.min(cfg.nb,pool.length),base:0,no:0,ch:null,r:null,vu:false,faits:[],sig:signe(),id:Date.now(),liste:[]};
+ G={j:cfg.noms.map((nom,i)=>({nom,c:COUL[i],s:0,p:[0,0]})),pool,total:Math.min(cfg.nb,pool.length),base:0,no:0,ch:null,r:null,vu:false,faits:[],sig:signe(),id:Date.now(),liste:[],...(cfg.eq&&{eq:true})};
  suivante=null;voir("jeu");avancer()};
 /* reprend la partie : mêmes disques = même chanson ; nouveaux disques = chanson suivante. Les scores restent. */
 $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())return;
@@ -92,7 +93,8 @@ function etat(){raconter();const on=!son.paused&&!son.ended;$("boule").classList
  if(enQuiz())return peindre();
  if(bz&&G&&G.ch&&!G.vu)$("info").textContent=bz.gagnant&&!on?"Relancez la musique pour rouvrir les buzzers.":"";
  if(mj&&G&&G.ch&&!G.vu){const l=parties(),t=l.filter(p=>p.par);if(t.length||!bz)$("info").textContent=t.length?t.map(p=>p.nom+" : "+p.par).join(". ")+(t.length<l.length?". Reste : "+l.filter(p=>!p.par).map(p=>p.nom.toLowerCase()).join(" et "):"")+".":""}
- if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":bravo?"Bien joué "+bravo+" !":juge!==null&&!(bz&&bz.gagnant)?G.j[juge].nom+" répond":bz&&bz.gagnant?bz.gagnant+" a buzzé !":son.ended||son.currentTime>=limite()?"Alors, une idée ?":"Prêts ?"}
+ if(G&&G.ch&&!G.vu)$("titre").textContent=on?"Écoutez bien…":bravo?"Bien joué "+bravo+" !":juge!==null&&!(bz&&bz.gagnant)?G.j[juge].nom+" répond":bz&&bz.gagnant?(bz.qui||bz.gagnant)+" a buzzé !":son.ended||son.currentTime>=limite()?"Alors, une idée ?":"Prêts ?";
+ if(cfg.eq&&bz&&G&&G.ch&&!G.vu)$("artiste").textContent=bz.gagnant&&!on?"Pour "+bz.gagnant:aDeviner(CH[G.ch])}
 ["play","playing","pause","ended"].forEach(e=>son.addEventListener(e,etat));
 /* timeupdate prend le relais quand l'onglet est en arrière-plan */
 const borner=()=>{if(!son.paused&&son.currentTime>=limite())son.pause()};
@@ -101,6 +103,7 @@ son.addEventListener("timeupdate",borner);
 const libelle=()=>{$("passer").textContent=!marque()?"Changer de chanson":G.no>=G.total?"Voir le podium":"Chanson suivante";raconter()};
 const annee=c=>c.d==="60"?"années 60 et avant":c.d==="10"?"depuis 2010":"années "+(c.d==="00"?"2000":c.d);
 const decennie=c=>"la décennie"+({fi:" du film",di:" du film",se:" de la série",da:" de diffusion en France"}[c.th.mode]||"");
+const aDeviner=c=>(c.th.q||"Quel titre, quel artiste ?")+(bonusDec()?" Et "+decennie(c)+" ?":"");
 const credit=(c,r)=>c.th.mode&&c.th.mode!=="fi"?(c.sa&&c.th.mode!=="di"?"« "+c.st+" », ":"")+"interprété par "+r.artiste:"";
 function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  const an=c?annee(c):"";
@@ -113,12 +116,12 @@ function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  $("suite").disabled=!c;$("suite").textContent=vu?(der?"Voir le podium":"Chanson suivante"):"Révéler la réponse";$("suite").onclick=vu?()=>avancer(false):reveler;
  if(!c){ti.textContent="On cherche le disque…";$("artiste").textContent=$("info").textContent=""}
  else if(vu){ti.textContent=c.a;$("artiste").textContent=c.b;$("info").textContent=(bd?an[0].toUpperCase()+an.slice(1)+". ":"")+credit(c,G.r)}
- else{$("artiste").textContent=enQuiz()?"":(c.th.q||"Quel titre, quel artiste ?")+(bd?" Et "+decennie(c)+" ?":"");$("info").textContent="";etat()}
+ else{$("artiste").textContent=enQuiz()?"":aDeviner(c);$("info").textContent="";etat()}
  ti.className=vu&&c.a.length>22?"long":"";
  const k=G.j.length;$("joueurs").style.setProperty("--n",k>6?Math.ceil(k/2):k);
  const pts=[...(c?c.th.pts:["Titre","Artiste"]),...(bd?["Décennie"]:[])];
  $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);$("jeu").classList.toggle("enquiz",enQuiz());if(!enQuiz())$("qcm").hidden=true;
- $("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${enQuiz()?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");surligner();peindre()}
+ $("joueurs").classList.toggle("eqs",cfg.eq);$("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${cfg.eq&&bz?`<p class="mbr" data-n="${esc(j.nom)}"></p>`:""}${enQuiz()?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");nommer();surligner();peindre()}
 $("joueurs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=G.j[b.dataset.i];
  if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;const v=j.p[x]||0;j.p[x]=v?0:valeur(x);j.s+=v?-v:j.p[x];b.setAttribute("aria-pressed",!!j.p[x]);if(cfg.intro)b.textContent=b.textContent.replace(/\d$/,j.p[x]||valeur(x));libelle()}
  if(mj)etat();const s=b.closest(".joueur").querySelector("b");s.textContent=j.s;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop");garder()};
@@ -139,9 +142,9 @@ addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidde
 function finir(){tour++;oublier();son.pause();fermer(true);suivante=null;noter(G);classer();G.fini=true;G.j.forEach(j=>j.p=[0,0]);garder();
  const o=[...G.j].sort((a,b)=>b.s-a.s);o.forEach(j=>j.rang=1+o.filter(x=>x.s>j.s).length);
  const g=o.filter(j=>j.rang===1).map(j=>j.nom);
- $("gagnant").textContent=o[0].s<=0?"Personne n'a marqué !":g.length===1?g[0]+" remporte la partie !":g.length>3?"Égalité générale !":"Égalité entre "+g.slice(0,-1).join(", ")+" et "+g.at(-1)+" !";
+ $("gagnant").textContent=o[0].s<=0?"Personne n'a marqué !":g.length===1?G.eq?"Victoire : "+g[0]+" !":g[0]+" remporte la partie !":g.length>3?"Égalité générale !":"Égalité entre "+g.slice(0,-1).join(", ")+" et "+g.at(-1)+" !";
  const tr=o.slice(0,3),ord=tr.length===3?[tr[1],tr[0],tr[2]]:tr;
- $("podium").innerHTML=ord.map(j=>`<div class="marche"><strong>${esc(j.nom)}</strong><div class="gros" style="--j:${j.c};height:${[0,40,29,20][j.rang]}vh">${j.s}<small>${Math.abs(j.s)>1?"points":"point"}</small></div></div>`).join("");
+ $("podium").innerHTML=ord.map(j=>`<div class="marche"><strong>${esc(j.nom)}</strong>${membres(j.nom).length?`<p>${esc(membres(j.nom).map(x=>x[1]).join(", "))}</p>`:""}<div class="gros" style="--j:${j.c};height:${(G.eq?[0,35,25,17]:[0,40,29,20])[j.rang]}vh">${j.s}<small>${Math.abs(j.s)>1?"points":"point"}</small></div></div>`).join("");
  $("reste").innerHTML=o.slice(3).map(j=>`<li>${j.rang}e ${esc(j.nom)}, ${j.s} pt${Math.abs(j.s)>1?"s":""}</li>`).join("");
  document.querySelectorAll(".flocon").forEach(x=>x.remove());
  if(!matchMedia("(prefers-reduced-motion:reduce)").matches)for(let i=0;i<45;i++){const f=document.createElement("i");f.className="flocon";f.style.cssText=`left:${Math.random()*100}%;--k:${COUL[i%10]};--d:${4+Math.random()*5}s;--r:-${Math.random()*9}s`;$("fin").append(f)}

@@ -6,7 +6,7 @@ Blind test à jouer en famille sur un seul écran : 7 catégories, filtre par d�
 
 Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers, Quiz, Coup de pouce et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
 
-Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si l'option Buzzers est active, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
+Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si les téléphones sont utilisés, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
 ## Ambiances
 
@@ -26,6 +26,16 @@ Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur
 - 200 chansons au plus, 45 caractères pour le titre et pour l'artiste.
 - La liste reste dans le navigateur de l'ordinateur du salon. « Enregistrer la liste » crée un fichier, qui sert de sauvegarde et s'ouvre sur un autre ordinateur.
 - Le code est dans `js/perso.js`.
+
+## Équipes
+
+À l'accueil, « Qui joue ? » propose « Chacun pour soi » (10 noms au plus) ou « En équipes » : de 2 à 6 équipes, avec un score commun. Chaque mode garde sa liste de noms.
+
+- Avec les buzzers, le quiz ou le coup de pouce, chacun scanne le QR code, tape son prénom et choisit son équipe : 8 téléphones au plus par équipe.
+- Tous les membres peuvent buzzer. Une réponse refusée par le maître du jeu bloque toute l'équipe 5 secondes.
+- Au quiz et au coup de pouce, seul le capitaine répond. C'est le premier arrivé ; il peut passer le rôle, et il est remplacé s'il se déconnecte.
+- Avec le quiz, indiquez le nombre de joueurs de chaque équipe : la partie attend que tous les téléphones soient connectés.
+- Le code est dans `js/equipes.js`.
 
 ## Quiz
 
@@ -52,7 +62,7 @@ Avec l'option « Coup de pouce », si personne n'a rien trouvé après 30 second
 Au podium, « Voir les chansons » montre qui a trouvé quoi et permet de réécouter chaque extrait. « Palmarès » garde les victoires d'une soirée à l'autre ; il est aussi accessible depuis l'accueil.
 
 - « Continuer avec ces scores » prolonge la même partie : elle ne compte qu'une fois.
-- Un joueur est reconnu à son prénom : gardez la même orthographe d'une soirée à l'autre.
+- Un joueur est reconnu à son prénom, une équipe à son nom : gardez la même orthographe d'une soirée à l'autre.
 - Le palmarès reste dans le navigateur de l'ordinateur du salon. Effacer les données du navigateur l'efface aussi.
 
 ## Maître du jeu

@@ -24,7 +24,7 @@ parcours(async ({ controle, attendre, salon, buzzer, info, appuyer, toucher, con
   controle("règles : exclut quiz et extrait court, accepte les buzzers", [a, b, c, d, e, await presse()].join("/") === "pouce/buzz,pouce/intro,buzz/buzz,pouce/quiz/buzz,pouce", [a, b, c, d, e, await presse()]);
   const m = await connecter(s), lea = await joindre(s, "Léa"), papa = await joindre(s, "Papa");
   await s.click("#go"); await chanson(s);
-  controle("départ sans le téléphone de Mamie, buzzers ouverts", await attendre(async () => await actif(lea, "buzz") && !await visible(lea, "quiz")) && await visible(s, "pouces") && await texte(s, "attente") === "");
+  controle("départ sans le téléphone de Mamie, buzzers ouverts", await attendre(async () => await actif(lea, "buzz") && !await visible(lea, "quiz") && await visible(s, "pouces") && await texte(s, "attente") === ""));
   controle("maître du jeu : compte et deux boutons", await attendre(async () => /^Musique en cours, coup de pouce dans \d+ s$/.test(await info(m)) && await actif(m, "pouce") && await actif(m, "sanspouce")), await info(m));
   await avancer(s, 18000); controle("les 15 dernières secondes s'affichent au salon", await attendre(async () => /^Coup de pouce dans 1[12] secondes$/.test(await texte(s, "attente"))), await texte(s, "attente"));
 

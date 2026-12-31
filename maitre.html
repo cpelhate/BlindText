@@ -90,7 +90,7 @@ function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",pas
   :p.sit==="accueil"?"C'est vous qui menez. Lancez ou reprenez la partie sur l'écran du salon, les réponses s'afficheront ici."
   :p.sit==="recherche"?"On cherche le disque…"
   :p.sit==="panne"||p.sit==="podium"?p.texte
-  :corrige?"Corriger les points":q&&!vu?infoQuiz(q):vu?"Réponse affichée au salon":juge?p.juge.nom+(p.juge.buzz?" a buzzé !":" répond"):p.bravo?"Bien joué "+p.bravo+" !":(p.joue?"Musique en cours":"Musique en pause")+(ecoute&&p.pouce?infoPouce(p.pouce):"");
+  :corrige?"Corriger les points":q&&!vu?infoQuiz(q):vu?"Réponse affichée au salon":juge?(p.juge.qui?p.juge.qui+" a buzzé pour ":"")+p.juge.nom+(p.juge.qui?" !":p.juge.buzz?" a buzzé !":" répond"):p.bravo?"Bien joué "+p.bravo+" !":(p.joue?"Musique en cours":"Musique en pause")+(ecoute&&p.pouce?infoPouce(p.pouce):"");
  const b=(i,t)=>{texte(i,!fini&&t);$(i).disabled=!pret};
  $("lire").dataset.a=p.joue?"pause":"lire";
  const noms=libres.map(x=>x.nom.toLowerCase()).join(" et "),n=coche.length,trouve=c?p.parties.filter(x=>x.par):[];

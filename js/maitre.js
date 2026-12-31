@@ -21,7 +21,7 @@ function fiche(){const f={sit:"accueil",invite:mj.invite&&mj.invite.code};
  Object.assign(f,{etape:etape(),ou:$("ou").textContent,suite:$("suite").textContent});
  if(!c)return $("suite").disabled?{...f,sit:"recherche"}:{...f,sit:"panne",texte:$("titre").textContent+". "+$("artiste").textContent};
  return{...f,sit:G.vu?"revele":"chanson",titre:c.a,artiste:c.b,credit:credit(c,G.r),dec:annee(c),suivant:s?[s.a,s.b].filter(Boolean).join(", "):"",
-  joue:!son.paused&&!son.ended,parties:parties(),juge:juge===null?null:{nom:G.j[juge].nom,buzz:!!bz&&!!bz.gagnant},bravo,bloques:bloques(),
+  joue:!son.paused&&!son.ended,parties:parties(),juge:juge===null?null:{nom:G.j[juge].nom,buzz:!!bz&&!!bz.gagnant,qui:bz&&bz.gagnant?bz.qui:undefined},bravo,bloques:bloques(),
   joueurs:G.j.map(j=>({nom:j.nom,c:j.c,s:j.s,tel:(cfg.buzz||cfg.quiz)&&!!bz&&!!bz.enligne&&!!bz.pris[j.nom]})),passer:G.vu?null:$("passer").textContent,plus:$("plus").hidden?null:$("plus").textContent,quiz:ficheQuiz(),pouce:fichePouce()}}
 /* regroupe les changements simultanés et n'envoie que ce qui a changé */
 let conte=false;

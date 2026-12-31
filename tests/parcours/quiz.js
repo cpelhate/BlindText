@@ -54,8 +54,8 @@ parcours(async ({ controle, attendre, salon, buzzer, info, actif, appuyer, conne
   await papa.evaluate(() => dispatchEvent(new Event("online"))); await ouverte(s, papa); await choisir(papa, bon);
   controle("revenu, il répond", await attendre(async () => await etats(s) === "A répondu,A répondu,A répondu"), await etats(s));
   /* le salon oublie Papa un instant, comme juste après une coupure : sa réponse est d'abord ignorée */
-  await s.evaluate(() => { const id = bz.pris["Papa"]; delete bz.pris["Papa"]; setTimeout(() => { bz.pris["Papa"] = id }, 500) }); await choisir(papa, faux(bon)); await s.waitForTimeout(300);
-  const perdue = await s.evaluate(i => qz.reps["Papa"].r !== i, faux(bon));
+  await s.evaluate(() => { window.idPapa = bz.pris["Papa"]; delete bz.pris["Papa"] }); await choisir(papa, faux(bon)); await s.waitForTimeout(300);
+  const perdue = await s.evaluate(i => { const x = qz.reps["Papa"].r !== i; bz.pris["Papa"] = idPapa; return x }, faux(bon));
   controle("réponse ignorée : renvoyée toute seule", perdue && await attendre(() => s.evaluate(i => qz.reps["Papa"].r === i, faux(bon)), 3000)); await choisir(papa, bon); await attendre(() => s.evaluate(i => qz.reps["Papa"].r === i, bon));
   await mamie.reload(); await ouverte(s, mamie);
   controle("téléphone rechargé : réponse gardée", await attendre(async () => await info(mamie) === "Réponse déjà reçue. Vous pouvez la changer."), await info(mamie));

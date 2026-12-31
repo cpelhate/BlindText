@@ -16,7 +16,8 @@ function suivrePouce(){const t=Date.now(),dt=Math.min(1500,t-dernierTic),oui=pou
   $("pouce").disabled=!la||onRepond();
   $("attente").textContent=!s&&!la?"Coup de pouce dès qu'un téléphone est connecté":s<=15?"Coup de pouce dans "+s+" seconde"+(s>1?"s":""):""}
  const e=[oui,la,va,ecoule>=ATTENTE].join();if(e!==ditPouce){ditPouce=e;raconter()}}
-setInterval(suivrePouce,200);
+/* après le chargement : raconter() est dans maitre.js, le dernier fichier */
+addEventListener("load",()=>setInterval(suivrePouce,200));
 function lancerPouce(){G.pouce="ouvert";G.qcm=proposer(CH[G.ch]);G.rep=null;$("pouces").hidden=true;
  oublier();poser();fermer(true);dessiner();garder();
  /* la pause garantit un nouvel événement « playing », qui ouvre la question */
