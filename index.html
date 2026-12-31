@@ -29,7 +29,7 @@
    <div class="nb" id="nb"></div>
    <h2>Des règles en plus ?</h2>
    <div class="nb serre" id="regles"></div>
-   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone. Quiz : quatre réponses au choix sur le téléphone de chaque joueur. Coup de pouce : quatre réponses au choix si personne n'a trouvé après 30 secondes.</p>
+   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone. Quiz : quatre réponses au choix sur le téléphone de chaque joueur. Coup de pouce : quatre réponses au choix si personne n'a trouvé après 30 secondes. Année exacte : après la réponse, 1 point pour l'année de sortie, à taper en 10 secondes sur son téléphone, pendant que la musique continue.</p>
    <div class="salon" id="salon" hidden><button class="btn leger" id="montrerqr">Afficher le QR code</button><p id="telephones" role="status"></p></div>
    <div id="encours" hidden><p id="scores"></p><button class="btn fort" id="reprendre">Continuer la partie</button><button class="lien" id="versliste">Voir les chansons de la partie</button></div>
    <button class="btn fort" id="go">Lancer la partie</button>
@@ -49,8 +49,9 @@
   </div>
   <div class="rep">
    <div aria-live="polite"><h2 id="titre"></h2><p id="artiste"></p><p class="info" id="info"></p></div>
+   <p id="secondes" hidden></p>
    <div id="qcm" hidden><p id="temps"></p><ol id="propos"></ol><p id="propdecs"></p></div>
-   <div class="actions"><button class="btn fort" id="suite"></button><button class="btn leger" id="plus" hidden></button><button class="btn leger" id="debut">Réécouter</button><button class="btn leger" id="passer">Changer de chanson</button></div>
+   <div class="actions"><button class="btn fort" id="suite"></button><button class="btn leger" id="plus" hidden></button><button class="btn leger" id="debut">Réécouter</button><button class="btn leger" id="passer">Changer de chanson</button><button class="btn leger" id="lancean" hidden>Question de l'année</button></div>
    <div class="actions" id="pouces" hidden><button class="btn leger" id="pouce">Coup de pouce maintenant</button><button class="btn leger" id="sanspouce">Pas de coup de pouce</button><span id="attente"></span></div>
   </div>
  </div>
@@ -84,7 +85,7 @@
 
 <main id="perso" hidden>
  <div class="entete"><h1>Nos chansons</h1><button class="btn" id="retourperso">Revenir à l'accueil</button></div>
- <p class="note">Attention, les réponses s'affichent. Cherchez une chanson, écoutez-la, puis ajoutez-la à votre disque. La décennie proposée est à vérifier : c'est souvent celle de l'album.</p>
+ <p class="note">Attention, les réponses s'affichent. Cherchez une chanson, écoutez-la, puis ajoutez-la à votre disque. La décennie proposée est à vérifier : c'est souvent celle de l'album. L'année est facultative : sans elle, la question « Année exacte » n'est pas posée pour cette chanson.</p>
  <form class="ajout" id="chercher"><input id="requete" maxlength="80" placeholder="Titre et artiste" aria-label="Titre et artiste" autocomplete="off"><button class="btn">Chercher</button></form>
  <p class="msg" id="msgperso" role="status"></p>
  <ul id="trouves"></ul>
@@ -102,11 +103,13 @@
 <audio id="son" preload="auto"></audio>
 
 <script src="js/catalogue.js"></script>
+<script src="js/annees.js"></script>
 <script src="js/base.js"></script>
 <script src="js/extraits.js"></script>
 <script src="js/accueil.js"></script>
 <script src="js/partie.js"></script>
 <script src="js/quiz.js"></script>
+<script src="js/annee.js"></script>
 <script src="js/palmares.js"></script>
 <script src="js/perso.js"></script>
 <script src="js/verification.js"></script>

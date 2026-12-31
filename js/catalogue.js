@@ -402,7 +402,8 @@ Alerte à Malibu | I'm Always Here | Jimi Jamison
 Supercopter | Supercopter
 Madame est servie | Madame est servie
 Cosby Show | Cosby
-Punky Brewster | Punky Brewster`,
+Punky Brewster | Punky Brewster
+Code Quantum | Code Quantum`,
 "90":`Friends | I'll Be There for You | The Rembrandts
 X-Files | X Files
 Beverly Hills | Beverly Hills
@@ -414,7 +415,6 @@ Ally McBeal | Searchin' My Soul | Vonda Shepard
 Dawson | I Don't Want to Wait | Paula Cole
 Sex and the City | Sex and the City
 Melrose Place | Melrose Place
-Code Quantum | Code Quantum
 Walker, Texas Ranger | Walker Texas Ranger
 Les Soprano | Woke Up This Morning | Alabama 3
 Une nounou d'enfer | Nounou d'enfer`,
@@ -451,9 +451,9 @@ Mercredi | Goo Goo Muck | The Cramps
 Westworld | Westworld | Ramin Djawadi`}},
 /* Dessin animé | Mots du titre | Artiste (facultatif) ; décennie de diffusion en France */
 {id:"da",nom:"Dessins animés",c:"#a6e05a",t:"#0a2a22",mode:"da",pts:["Dessin animé","Chanter la suite"],q:"Quel dessin animé ?",l:{
-"60":`La Panthère rose | Panthère rose
-Scooby-Doo | Scooby`,
-"70":`Goldorak | Goldorak
+"70":`La Panthère rose | Panthère rose
+Scooby-Doo | Scooby
+Goldorak | Goldorak
 Candy | Candy
 Maya l'abeille | Maya
 Barbapapa | Barbapapa
@@ -482,10 +482,10 @@ Les Minipouss | Minipouss
 Creamy | Creamy
 Embrasse-moi Lucile | Embrasse moi Lucile
 Bouba | Bouba
-Lady Oscar | Lady Oscar`,
+Lady Oscar | Lady Oscar
+Les Tortues Ninja | Tortues Ninja`,
 "90":`Nicky Larson | Nicky Larson
 Sailor Moon | Sailor Moon
-Les Tortues Ninja | Tortues Ninja
 Les Simpson | Simpson
 Pokémon | Pokémon`,
 "10":`Miraculous | Miraculous

@@ -13,7 +13,7 @@ function informerMj(){[...$("meneur").children].forEach(b=>b.setAttribute("aria-
  $("changermj").hidden=!mj.prive;$("qrmjimage").hidden=!!mj.prive;
  if(!mj.prive&&mj.invite){const q=qrcode(0,"M");q.addData(new URL("maitre.html",location.href).href+"#"+mj.invite.code);q.make();$("qrmjimage").innerHTML=q.createSvgTag({scalable:true,margin:8})}}
 /* ce que montre le téléphone ; les libellés viennent des boutons du salon */
-const etape=()=>[tour,G.no,G.ch,G.vu,G.pal,juge,G.ch?parties().map(p=>+!!p.par).join(""):"",G.pouce].join();
+const etape=()=>[tour,G.no,G.ch,G.vu,G.pal,juge,G.ch?parties().map(p=>+!!p.par).join(""):"",G.pouce,qa&&qa.id+"-"+qa.clos,+!!G.an].join();
 function fiche(){const f={sit:"accueil",invite:mj.invite&&mj.invite.code};
  if(G&&G.fini&&["fin","chansons","palmares"].some(x=>!$(x).hidden))return{...f,sit:"podium",texte:$("gagnant").textContent};
  if($("jeu").hidden||!G)return f;
@@ -22,7 +22,7 @@ function fiche(){const f={sit:"accueil",invite:mj.invite&&mj.invite.code};
  if(!c)return $("suite").disabled?{...f,sit:"recherche"}:{...f,sit:"panne",texte:$("titre").textContent+". "+$("artiste").textContent};
  return{...f,sit:G.vu?"revele":"chanson",titre:c.a,artiste:c.b,credit:credit(c,G.r),dec:annee(c),suivant:s?[s.a,s.b].filter(Boolean).join(", "):"",
   joue:!son.paused&&!son.ended,parties:parties(),juge:juge===null?null:{nom:G.j[juge].nom,buzz:!!bz&&!!bz.gagnant,qui:bz&&bz.gagnant?bz.qui:undefined},bravo,bloques:bloques(),
-  joueurs:G.j.map(j=>({nom:j.nom,c:j.c,s:j.s,tel:(cfg.buzz||cfg.quiz)&&!!bz&&!!bz.enligne&&!!bz.pris[j.nom]})),passer:G.vu?null:$("passer").textContent,plus:$("plus").hidden?null:$("plus").textContent,quiz:ficheQuiz(),pouce:fichePouce()}}
+  joueurs:G.j.map(j=>({nom:j.nom,c:j.c,s:j.s,tel:(cfg.buzz||cfg.quiz)&&!!bz&&!!bz.enligne&&!!bz.pris[j.nom]})),passer:G.vu?null:$("passer").textContent,plus:$("plus").hidden?null:$("plus").textContent,quiz:ficheQuiz(),pouce:fichePouce(),annee:ficheAn()}}
 /* regroupe les changements simultanés et n'envoie que ce qui a changé */
 let conte=false;
 function raconter(tout){if(!mj||!mj.prive)return;if(tout)mj.dit="";if(conte)return;conte=true;
@@ -39,7 +39,7 @@ function obeir({action,etape:e,i,d,ok}){
   else if(action==="faux"){if(juge!==null)refuser()}
   else if(action==="erreur"){if(juge!==null)relancer()}
   else if(action==="lire"||action==="pause"){if((action==="pause")===(!son.paused&&!son.ended))bascule()}
-  else{const b=$({suite:"suite",passer:"passer",reecouter:"debut",plus:"plus",pouce:"pouce",sanspouce:"sanspouce"}[action]);if(b&&!b.disabled&&!b.hidden)b.click()}}
+  else{const b=$({suite:"suite",passer:"passer",reecouter:"debut",plus:"plus",pouce:"pouce",sanspouce:"sanspouce",annee:"lancean"}[action]);if(b&&!b.disabled&&!b.hidden)b.click()}}
  raconter(true)}
 function desinviter(m){if(m.invite){m.invite.client.close();m.invite=null}}
 async function inviter(m){const s=secret(),h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));if(m!==mj)return;

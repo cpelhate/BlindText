@@ -4,7 +4,7 @@ Blind test à jouer en famille sur un seul écran : 7 catégories, filtre par d�
 
 ## Fonctionnement
 
-Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers, Quiz, Coup de pouce et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
+Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dans `js/` et ses polices dans `fonts/`. Pas de serveur, pas de clé, pas d'étape de build. Seules les options Buzzers, Quiz, Coup de pouce, Année exacte et maître du jeu utilisent un service en ligne. Les extraits de 30 secondes viennent des recherches publiques d'Apple (iTunes) et de Deezer.
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si les téléphones sont utilisés, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
@@ -23,6 +23,7 @@ Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur
 
 - Le jeu rejoue exactement l'enregistrement choisi. S'il disparaît, il cherche par titre et artiste.
 - Le titre, l'artiste et la décennie se corrigent à tout moment. La décennie proposée est souvent celle de l'album : vérifiez-la.
+- L'année est facultative et fixe la décennie. Sans elle, la question « Année exacte » n'est pas posée pour cette chanson.
 - 200 chansons au plus, 45 caractères pour le titre et pour l'artiste.
 - La liste reste dans le navigateur de l'ordinateur du salon. « Enregistrer la liste » crée un fichier, qui sert de sauvegarde et s'ouvre sur un autre ordinateur.
 - Le code est dans `js/perso.js`.
@@ -31,9 +32,9 @@ Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur
 
 À l'accueil, « Qui joue ? » propose « Chacun pour soi » (10 noms au plus) ou « En équipes » : de 2 à 6 équipes, avec un score commun. Chaque mode garde sa liste de noms.
 
-- Avec les buzzers, le quiz ou le coup de pouce, chacun scanne le QR code, tape son prénom et choisit son équipe : 8 téléphones au plus par équipe.
+- Avec les buzzers, le quiz, le coup de pouce ou l'année exacte, chacun scanne le QR code, tape son prénom et choisit son équipe : 8 téléphones au plus par équipe.
 - Tous les membres peuvent buzzer. Une réponse refusée par le maître du jeu bloque toute l'équipe 5 secondes.
-- Au quiz et au coup de pouce, seul le capitaine répond. C'est le premier arrivé ; il peut passer le rôle, et il est remplacé s'il se déconnecte.
+- Au quiz, au coup de pouce et à l'année exacte, seul le capitaine répond. C'est le premier arrivé ; il peut passer le rôle, et il est remplacé s'il se déconnecte.
 - Avec le quiz, indiquez le nombre de joueurs de chaque équipe : la partie attend que tous les téléphones soient connectés.
 - Le code est dans `js/equipes.js`.
 
@@ -56,6 +57,17 @@ Avec l'option « Coup de pouce », si personne n'a rien trouvé après 30 second
 - Un joueur sans téléphone peut jouer, mais ne profite pas du coup de pouce.
 - Compatible avec les buzzers, pas avec le quiz ni l'extrait court. Il a besoin d'Internet.
 - Le code est dans `js/pouce.js` ; les questions sont celles de `js/quiz.js`.
+
+## Année exacte
+
+Avec l'option « Année exacte », une fois la réponse révélée, le maître du jeu ou l'écran du salon peut lancer la question « En quelle année ? ». Chacun tape l'année sur son téléphone, en 10 secondes, pendant que la musique continue. L'année exacte rapporte 1 point.
+
+- La question se pose une seule fois par chanson, et reste facultative. L'année peut être affichée avant la fin du temps.
+- Une année tapée mais pas validée part toute seule à la fin, si elle a 4 chiffres.
+- Un joueur sans téléphone ne répond pas. Se combine avec toutes les autres règles. Il a besoin d'Internet.
+- L'année est celle de la première sortie pour une chanson, de l'œuvre pour un film, une série ou un Disney, et de la première diffusion en France pour un dessin animé.
+- Un titre dont l'année n'est pas sûre n'a pas de question.
+- Le code est dans `js/annee.js`, les années dans `js/annees.js`.
 
 ## Chansons de la partie et palmarès
 
@@ -98,7 +110,7 @@ Ne mettez jamais la clé dans ce repo, qui est public. Fichiers concernés : `bu
 
 ## Modifier le catalogue
 
-Dans `js/catalogue.js`, cherchez `LES CHANSONS`. Une ligne = un titre, rangé par catégorie et par décennie. Le format est rappelé au-dessus de chaque catégorie.
+Dans `js/catalogue.js`, cherchez `LES CHANSONS`. Une ligne = un titre, rangé par catégorie et par décennie. Le format est rappelé au-dessus de chaque catégorie. Pour la question « Année exacte », ajoutez l'année du titre dans `js/annees.js`.
 
 ## Tester
 

@@ -42,6 +42,12 @@ parcours(async ({ url, controle, attendre, salon, buzzer, connecter, info }) => 
   await bouton("trouves", "a:13"); controle("texte piégé affiché tel quel", (await stock()).length === 3 && await s.evaluate(() => !document.querySelector("#perso li b")));
   await s.fill('#mesch li[data-ref="a:13"] .a', "  "); await s.press('#mesch li[data-ref="a:13"] .a', "Tab"); controle("titre vide refusé, ancien remis", (await stock())[0].a === "(I Can't) Danser" && (await lignes("mesch"))[0].includes("(I Can't) Danser"));
   await s.fill('#mesch li[data-ref="a:13"] .a', "Danser"); await s.press('#mesch li[data-ref="a:13"] .a', "Tab"); controle("correction gardée", (await stock())[0].a === "Danser");
+  /* année facultative : elle fixe la décennie, une année impossible est refusée */
+  const annee = async v => { await s.fill('#mesch li[data-ref="a:13"] .an', v); await s.press('#mesch li[data-ref="a:13"] .an', "Tab"); return (await stock())[0] };
+  let x = await annee("1976"); controle("année gardée, décennie réglée", x.an === 1976 && x.d === "70" && await msg() === "Danser est corrigée, années 70." && await s.evaluate(() => anDe(CH["nc:a:13"]) === 1976), [x, await msg()]);
+  x = await annee("19x6"); controle("année impossible refusée, ancienne remise", x.an === 1976 && /4 chiffres/.test(await msg()) && await s.inputValue('#mesch li[data-ref="a:13"] .an') === "1976", [x, await msg()]);
+  await s.selectOption('#mesch li[data-ref="a:13"] select', "90"); controle("décennie contraire à l'année : expliquée", (await stock())[0].d === "70" && /suit l'année 1976/.test(await msg()), await msg());
+  x = await annee(""); await s.selectOption('#mesch li[data-ref="a:13"] select', "60"); controle("année effacée : décennie libre", !("an" in x) && (await stock())[0].d === "60", await stock());
   await s.reload();
   controle("après rechargement : disque présent et choisi", await s.evaluate(() => document.querySelector('[data-t="nc"]').getAttribute("aria-pressed") === "true" && /3 titres/.test(document.querySelector('[data-t="nc"]').textContent) && $("versperso").textContent === "Gérer nos chansons"));
 

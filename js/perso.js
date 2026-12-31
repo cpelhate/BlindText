@@ -1,17 +1,19 @@
 /* ===== Nos chansons =====
-   bt2-perso : [{ref, a, b, d}], de la plus récente à la plus ancienne. ref = enregistrement choisi (a:… chez Apple, d:… chez Deezer),
-   a = titre, b = artiste, d = décennie. Le fichier enregistré contient la même liste. */
+   bt2-perso : [{ref, a, b, d, an}], de la plus récente à la plus ancienne. ref = enregistrement choisi (a:… chez Apple, d:… chez Deezer),
+   a = titre, b = artiste, d = décennie, an = année de sortie, facultative : elle fixe la décennie. Le fichier enregistré contient la même liste. */
 const MAXPERSO=200,LONG=45,NC=THEMES.find(t=>t.id==="nc");
+const anJuste=n=>Number.isInteger(n)&&n>=1900&&n<=new Date().getFullYear();
+const decade=date=>{const a=parseInt(date,10);return!a?"":a<1970?"60":a<2000?String(a).slice(2,3)+"0":a<2010?"00":"10"};
 /* un fichier peut venir de n'importe où : on ne garde que ce qui a exactement la forme attendue */
 const valide=x=>{if(!x||typeof x.ref!=="string"||!/^[ad]:\d{1,15}$/.test(x.ref)||!DECS.some(d=>d[0]===x.d))return null;
- const[a,b]=[x.a,x.b].map(s=>typeof s==="string"?s.trim():"");return a&&b&&a.length<=LONG&&b.length<=LONG?{ref:x.ref,a,b,d:x.d}:null};
+ const[a,b]=[x.a,x.b].map(s=>typeof s==="string"?s.trim():"");return a&&b&&a.length<=LONG&&b.length<=LONG?{ref:x.ref,a,b,d:x.d,...(anJuste(x.an)&&decade(x.an)===x.d&&{an:x.an})}:null};
 /* net() vide les titres écrits dans un autre alphabet */
 const forme=s=>net(s)||s.trim().toLowerCase();
 const memes=(a,b,x,y)=>forme(a)===forme(x)&&forme(b)===forme(y);
 const deja=(x,l)=>l.some(y=>y.ref===x.ref||memes(x.a,x.b,y.a,y.b));
 let perso=lire("bt2-perso",[]).map(valide).filter(Boolean),trouves=[],recherche=0;
 function garnir(){NC.ch.forEach(c=>delete CH[c.id]);
- NC.ch=perso.map(({ref,a,b,d})=>{const id="nc:"+ref;return CH[id]={id,ref,th:NC,d,a,b,st:a,sa:b}})}
+ NC.ch=perso.map(({ref,a,b,d,an})=>{const id="nc:"+ref;return CH[id]={id,ref,th:NC,d,a,b,st:a,sa:b,an}})}
 garnir();
 function garderPerso(l){if(!perso.length&&l.length&&!cfg.themes.includes("nc")){cfg.themes=[...cfg.themes,"nc"];ecrire("bt2-cfg",cfg)}
  perso=l;ecrire("bt2-perso",perso);garnir()}
@@ -21,7 +23,6 @@ function delaisser(id){delete cache[id];ecrire("bt2-cache",cache);if(G&&G.ch===i
 
 /* « Titre (Live) - Remastered 2011 » : on propose « Titre » */
 const nettoyer=t=>(t.replace(/(?!^)\s*[([].*?[)\]]/g,"").replace(/\s+-\s.*$/,"").trim()||t).slice(0,LONG).trim();
-const decade=date=>{const a=parseInt(date,10);return!a?"":a<1970?"60":a<2000?String(a).slice(2,3)+"0":a<2010?"00":"10"};
 async function chercher(q){const e=encodeURIComponent(q);let l=[],rates=0;
  const ajouter=r=>{if(r.url&&r.titre&&r.artiste&&l.length<10&&!l.some(x=>memes(x.titre,x.artiste,r.titre,r.artiste)&&forme(x.album||"")===forme(r.album||"")))l.push(r)};
  await cadence();
@@ -36,8 +37,10 @@ async function chercher(q){const e=encodeURIComponent(q);let l=[],rates=0;
 
 const dire=t=>$("msgperso").textContent=t;
 const nomDec=d=>(DECS.find(x=>x[0]===d)||[])[1];
-const piste=(x,bouton)=>`<li data-ref="${esc(x.ref)}"><button class="ec" aria-label="Écouter ${esc(x.a)}">${IC.p}</button><input class="a" maxlength="${LONG}" value="${esc(x.a)}" aria-label="Titre"><input class="b" maxlength="${LONG}" value="${esc(x.b)}" aria-label="Artiste"><select aria-label="Décennie">${x.d?"":'<option value="">Décennie ?</option>'}${DECS.map(([d,n])=>`<option value="${d}" ${d===x.d?"selected":""}>${n}</option>`).join("")}</select><button class="btn leger ok">${bouton}</button>${x.album?`<small>Album : ${esc(x.album)}</small>`:""}</li>`;
-const saisie=li=>({ref:li.dataset.ref,a:li.querySelector(".a").value.trim(),b:li.querySelector(".b").value.trim(),d:li.querySelector("select").value});
+const piste=(x,bouton)=>`<li data-ref="${esc(x.ref)}"><button class="ec" aria-label="Écouter ${esc(x.a)}">${IC.p}</button><input class="a" maxlength="${LONG}" value="${esc(x.a)}" aria-label="Titre"><input class="b" maxlength="${LONG}" value="${esc(x.b)}" aria-label="Artiste"><input class="an" inputmode="numeric" maxlength="4" placeholder="Année" value="${x.an||""}" aria-label="Année, facultative"><select aria-label="Décennie">${x.d?"":'<option value="">Décennie ?</option>'}${DECS.map(([d,n])=>`<option value="${d}" ${d===x.d?"selected":""}>${n}</option>`).join("")}</select><button class="btn leger ok">${bouton}</button>${x.album?`<small>Album : ${esc(x.album)}</small>`:""}</li>`;
+/* une année valable fixe la décennie ; an vaut 0 si elle ne l'est pas */
+const saisie=li=>{const v=li.querySelector(".an").value.trim(),n=/^\d{4}$/.test(v)?+v:0,an=anJuste(n)?n:0,s=li.querySelector("select");if(an)s.value=decade(an);
+ return{ref:li.dataset.ref,a:li.querySelector(".a").value.trim(),b:li.querySelector(".b").value.trim(),d:s.value,...(v&&{an})}};
 function compterPerso(){const n=perso.length;$("nbperso").textContent=n?n+" chanson"+pluriel(n)+" dans votre disque":"Votre disque est vide";$("sauver").disabled=!n;
  [...$("trouves").children].forEach(li=>{const b=li.querySelector(".ok");b.disabled=perso.some(x=>x.ref===li.dataset.ref);b.textContent=b.disabled?"Ajoutée":"Ajouter"})}
 function listerPerso(){$("mesch").innerHTML=perso.map(x=>piste(x,"Retirer")).join("");compterPerso();icones()}
@@ -62,7 +65,7 @@ async function ecouter(ref){const id="nc:"+ref,t=++demande;if(son.dataset.v===id
 /* deuxième appui dans les quatre secondes */
 function confirme(b,texte){if(b.dataset.sur)return true;const avant=b.textContent;b.dataset.sur=1;b.textContent=texte;
  setTimeout(()=>{delete b.dataset.sur;if(b.textContent===texte)b.textContent=avant},4000);return false}
-const manque=x=>!x.a||!x.b?"Il faut un titre et un artiste.":!x.d?"Choisissez la décennie.":"";
+const manque=x=>!x.a||!x.b?"Il faut un titre et un artiste.":x.an===0?"L'année doit avoir 4 chiffres, de 1900 à aujourd'hui, ou rester vide.":!x.d?"Choisissez la décennie.":"";
 $("trouves").onclick=e=>{const b=e.target.closest("button");if(!b)return;const x=saisie(b.closest("li"));
  if(b.matches(".ec"))return ecouter(x.ref);
  if(manque(x))return dire(manque(x));
@@ -77,9 +80,11 @@ $("mesch").onclick=e=>{const b=e.target.closest("button");if(!b)return;const li=
  if(!confirme(b,"Appuyez encore"))return;
  const x=perso.find(x=>x.ref===ref);if(son.dataset.v==="nc:"+ref){demande++;son.pause()}
  garderPerso(perso.filter(y=>y!==x));delaisser("nc:"+ref);li.remove();compterPerso();dire(x.a+" est retirée.")};
+$("trouves").onchange=e=>{if(e.target.matches(".an,select"))saisie(e.target.closest("li"))};
 $("mesch").onchange=e=>{const li=e.target.closest("li"),x=saisie(li),avant=perso.find(y=>y.ref===x.ref);
  const non=manque(x)||(deja(x,perso.filter(y=>y!==avant))?"Cette chanson est déjà dans votre disque.":"");
- if(non){li.querySelector(".a").value=avant.a;li.querySelector(".b").value=avant.b;return dire(non)}
+ if(non){li.querySelector(".a").value=avant.a;li.querySelector(".b").value=avant.b;li.querySelector(".an").value=avant.an||"";return dire(non)}
+ if(x.an&&e.target.matches("select"))return dire("La décennie suit l'année "+x.an+". Changez l'année, ou effacez-la.");
  garderPerso(perso.map(y=>y===avant?x:y));delaisser("nc:"+x.ref);dire(x.a+" est corrigée, "+annee(x)+".")};
 
 $("sauver").onclick=()=>{const u=URL.createObjectURL(new Blob([JSON.stringify({version:1,chansons:perso},null,1)],{type:"application/json"})),a=document.createElement("a");
