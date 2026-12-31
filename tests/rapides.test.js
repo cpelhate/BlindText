@@ -37,6 +37,19 @@ test("années : aucun titre inconnu, 4 chiffres, même décennie que le catalogu
   assert.ok(sans.length < 15, "trop de titres sans année");
 });
 
+test("versions : aucun titre inconnu, numéros valides et uniques", t => {
+  const dans = charger();
+  /* chaque ligne de js/versions.js sert à un titre du catalogue */
+  const l = copie(dans('Object.entries(VERSIONS).flatMap(([t,s])=>s.trim().split("\\n").map(x=>[x.slice(0,x.indexOf(" ")),t+":"+x.slice(x.indexOf(" ")+1)]))'));
+  assert.deepEqual(l.filter(([, id]) => !dans(`!!CH[${JSON.stringify(id)}]`)).map(x => x[1]), []);
+  for (const [n, id] of l) assert.match(n, /^d?\d+$/, id);
+  assert.equal(new Set(l.map(x => x[0])).size, l.length, "numéro en double");
+  assert.equal(new Set(l.map(x => x[1])).size, l.length, "titre en double");
+  const sans = copie(dans("THEMES.filter(t=>t.id!=='nc').flatMap(t=>t.ch).filter(c=>!c.ref).map(c=>c.id)"));
+  t.diagnostic(sans.length + " titres sans version fixée : " + sans.join(" ; "));
+  assert.ok(sans.length < 15, "trop de titres sans version fixée");
+});
+
 test("tirage : respecte catégories, décennies, titres retirés et déjà joués", () => {
   const dans = charger();
   dans('cfg.themes=["ch","fi"];cfg.decs=["80"]');

@@ -38,7 +38,7 @@ async function parcours(scenario) {
   /* extraits fabriqués : aucun appel à Apple ni à Deezer */
   async function salon(reglages = {}) {
     const p = await ouvrir("/index.html", SALON);
-    await p.evaluate(() => { for (const id in CH) cache[id] = { r: { url: location.origin + "/son.wav", titre: "t", artiste: "Interprète " + id }, fin: Date.now() + 9e8 }; ecrire("bt2-cache", cache) });
+    await p.evaluate(() => { for (const id in CH) cache[id] = { r: { url: location.origin + "/son.wav", titre: "t", artiste: "Interprète " + id }, ref: CH[id].ref, fin: Date.now() + 9e8 }; ecrire("bt2-cache", cache) });
     await p.evaluate(c => localStorage.setItem("bt2-cfg", JSON.stringify(c)), { noms: ["Léa", "Papa"], nb: 10, themes: ["ch"], ambiance: "noel", ...reglages });
     await p.reload();
     return p;

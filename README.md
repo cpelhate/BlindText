@@ -112,6 +112,8 @@ Ne mettez jamais la clé dans ce repo, qui est public. Fichiers concernés : `bu
 
 Dans `js/catalogue.js`, cherchez `LES CHANSONS`. Une ligne = un titre, rangé par catégorie et par décennie. Le format est rappelé au-dessus de chaque catégorie. Pour la question « Année exacte », ajoutez l'année du titre dans `js/annees.js`.
 
+Le jeu joue pour chaque titre l'enregistrement fixé dans `js/versions.js`, par son numéro chez Apple (ou chez Deezer, précédé de `d`). C'est le nombre qui suit `?i=` dans le lien de partage d'une chanson d'Apple Music. Un titre sans numéro est cherché pendant la partie, chez Apple puis chez Deezer.
+
 ## Tester
 
 Il faut Node et Chrome. La première fois :
@@ -129,6 +131,8 @@ npm test --prefix tests
 Les tests se lancent aussi à chaque pull request sur GitHub. Ils simulent les téléphones et la musique : ils ne remplacent pas un essai sur de vrais appareils.
 
 Après un changement voulu des textes, des règles ou du catalogue, mettez à jour la partie de référence avec `npm run enregistrer --prefix tests`, puis relisez les différences.
+
+Pour savoir si Apple ou Deezer ont retiré un enregistrement fixé, lancez `npm run versions --prefix tests`.
 
 Après une mise en ligne, `npm run en-ligne --prefix tests` joue une courte partie sur le site public avec le vrai service.
 
