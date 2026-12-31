@@ -96,5 +96,7 @@ $("fichier").onchange=async()=>{const f=$("fichier").files[0];if(!f)return;let l
  if(!l||!l.every(Boolean))return dire("Ce fichier n'est pas une liste de chansons du blind test, ou il est abîmé. Rien n'a changé.");
  const neuves=[];l.forEach(x=>{if(!deja(x,perso)&&!deja(x,neuves))neuves.push(x)});
  if(perso.length+neuves.length>MAXPERSO)return dire("Cette liste ferait dépasser "+MAXPERSO+" chansons. Rien n'a changé.");
- garderPerso([...neuves,...perso]);listerPerso();
- const n=neuves.length,d=l.length-n;dire(n+" chanson"+pluriel(n)+" ajoutée"+pluriel(n)+(d?", "+d+" déjà présente"+pluriel(d):"")+".")};
+ /* même enregistrement déjà là, sans année : on reprend celle du fichier, avec sa décennie */
+ let c=0;const anciennes=perso.map(y=>{const x=!y.an&&l.find(x=>x.ref===y.ref&&x.an);return x?(c++,{...y,d:x.d,an:x.an}):y});
+ garderPerso([...neuves,...anciennes]);listerPerso();
+ const n=neuves.length,d=l.length-n;dire(n+" chanson"+pluriel(n)+" ajoutée"+pluriel(n)+(d?", "+d+" déjà présente"+pluriel(d):"")+(c?", "+c+" année"+pluriel(c)+" complétée"+pluriel(c):"")+".")};

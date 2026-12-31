@@ -70,6 +70,10 @@ parcours(async ({ url, controle, attendre, salon, buzzer, connecter, info }) => 
   for (const t of ["abîmé{", "null", "[]", '{"version":2,"chansons":[]}', [bon, { ...bon, ref: "x:1" }], [{ ...bon, ref: 'a:1"><img>' }], [{ ...bon, d: "50" }], [{ ...bon, a: "" }], [{ ...bon, b: "x".repeat(46) }], [{ ...bon, a: 5 }], [null], faire(197)]) if (!/Rien n'a changé/.test(await ouvrir(t)) || JSON.stringify(await stock()) !== avant) refus.push(JSON.stringify(t).slice(0, 80));
   controle("fichiers abîmés, piégés ou trop longs refusés en entier", !refus.length, refus);
   controle("fusion", await ouvrir([bon, bon, { ref: "a:11", a: "Autre", b: "Nom", d: "80" }]) === "1 chanson ajoutée, 2 déjà présentes." && (await stock()).length === 5, await msg());
+  /* chansons déjà là : seule une année manquante est reprise, avec sa décennie */
+  const [sans, avec, autre] = faire(3); await mettre([{ ...sans, a: "Titre corrigé" }, { ...avec, an: 1985 }, autre]); await s.click("#versperso");
+  const complete = await ouvrir([{ ...sans, d: "90", an: 1994 }, { ...avec, an: 1981 }, { ...autre, ref: "a:9", an: 1982 }]);
+  controle("année manquante complétée, le reste inchangé", complete === "0 chanson ajoutée, 3 déjà présentes, 1 année complétée." && JSON.stringify(await stock()) === JSON.stringify([{ ...sans, a: "Titre corrigé", d: "90", an: 1994 }, { ...avec, an: 1985 }, autre]), [complete, await stock()]);
   await mettre([]); await s.click("#versperso"); await ouvrir(texte); controle("fichier ouvert sur un autre ordinateur : même liste", JSON.stringify(await stock()) === avant);
   await mettre(faire(200)); await s.click("#versperso"); await chercher("x"); await bouton("trouves", "a:11"); controle("201e chanson refusée", (await stock()).length === 200 && /200 chansons au plus/.test(await msg()), await msg());
 
