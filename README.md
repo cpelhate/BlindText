@@ -75,7 +75,9 @@ Au podium, « Voir les chansons » montre qui a trouvé quoi et permet de rééc
 
 - « Continuer avec ces scores » prolonge la même partie : elle ne compte qu'une fois.
 - Un joueur est reconnu à son prénom, une équipe à son nom : gardez la même orthographe d'une soirée à l'autre.
-- Le palmarès reste dans le navigateur de l'ordinateur du salon. Effacer les données du navigateur l'efface aussi.
+- Le palmarès reste dans le navigateur de l'ordinateur du salon : les 200 dernières parties. Effacer les données du navigateur l'efface aussi.
+- « Enregistrer le palmarès » le copie dans un fichier. « Ouvrir un palmarès » ajoute les parties du fichier à celles de l'ordinateur, sans doublon. Une partie retirée revient si le fichier la contient encore.
+- Le fichier contient les prénoms, les scores et les dates. Rien n'est envoyé en ligne.
 
 ## Maître du jeu
 

@@ -146,6 +146,7 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 #lc :is(strong,small),#soirees :is(strong,small){display:block;overflow-wrap:anywhere}
 .qui{display:inline-block;background:var(--j);box-shadow:inset 0 0 0 1px var(--pin);font-weight:700;border-radius:.4em;padding:.15em .5em;margin:.1em .3em .1em 0;overflow-wrap:anywhere}
 .manque{display:block;font-weight:700;color:#a3152b}
+#rappelpal{margin-top:.7rem}#msgpal{color:var(--encre);margin:.3rem 0 1rem}
 #palmares h2{font-size:1.7rem;margin-bottom:.8rem}
 #victoires{display:grid;grid-template-columns:repeat(auto-fill,minmax(11rem,1fr));gap:.7rem;margin-bottom:2rem}
 #victoires li{background:var(--j);border:2px solid var(--pin);border-radius:.8rem;padding:.6rem .8rem}
