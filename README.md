@@ -73,6 +73,16 @@ Avec l'option « Année exacte », une fois la réponse révélée, le maître d
 - Un titre dont l'année n'est pas sûre n'a pas de question.
 - Le code est dans `js/annee.js`, les années dans `js/annees.js`.
 
+## Manche finale
+
+Avec l'option « Manche finale », les dernières chansons de la partie comptent double : 1, 2, 3 ou 5, au choix à l'accueil. Un écran l'annonce avec le classement, puis « C'est parti ! » la lance, au salon ou sur le téléphone du maître du jeu.
+
+- Tout est doublé : réponses, bonus décennie, extrait court, quiz, coup de pouce et année exacte. Les boutons « − » et « + » près du score restent à 1 point.
+- Une chanson changée pendant la manche est remplacée par une chanson doublée.
+- Chaque « Continuer avec ces scores » se termine par une nouvelle manche finale. Une partie arrêtée avant n'en a pas.
+- Se combine avec toutes les autres règles.
+- Le code est dans `js/partie.js`.
+
 ## Chansons de la partie et palmarès
 
 Au podium, « Voir les chansons » montre qui a trouvé quoi et permet de réécouter chaque extrait. « Palmarès » garde les victoires d'une soirée à l'autre ; il est aussi accessible depuis l'accueil.

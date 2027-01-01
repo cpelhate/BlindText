@@ -16,7 +16,8 @@ function surligner(){if(!G||$("jeu").hidden)return;clearTimeout(horloge);
  [...$("joueurs").children].forEach((x,i)=>{const j=G.j[i],r=reste(j.nom);x.classList.toggle("buzz",!G.vu&&(juge===i||!!bz&&!!bz.gagnant&&j.nom===bz.gagnant));x.querySelector(".nom").textContent=r?"Bloqué "+Math.ceil(r/1000)+" s":j.nom});
  if(Object.keys(bloques()).length)horloge=setTimeout(surligner,250)}
 async function diffuser(b=bz){if(cfg.eq)capitaines(b);else for(const n in b.pris)if(!cfg.noms.includes(n))delete b.pris[n];informer();if(b===bz&&enQuiz()){peindre();raconter()}
- if(b.canal)try{await b.canal.publish("etat",{noms:cfg.noms,pris:{...b.pris},manche:b.manche,ouvert:b.ouvert,gagnant:b.gagnant,bloques:bloques(),quiz:etatQuiz(),an:messageAn(),...(cfg.eq&&{eq:b.eq,cap:cfg.quiz||cfg.pouce||cfg.an,qui:b.qui,quiId:b.quiId})})}catch{}}
+ if(b.canal)try{await b.canal.publish("etat",{noms:cfg.noms,pris:{...b.pris},manche:b.manche,ouvert:b.ouvert,gagnant:b.gagnant,bloques:bloques(),quiz:etatQuiz(),an:messageAn(),finale:etatFinale(),...(cfg.eq&&{eq:b.eq,cap:cfg.quiz||cfg.pouce||cfg.an,qui:b.qui,quiId:b.quiId})})}catch{}}
+const etatFinale=()=>!$("annonce").hidden?"La manche finale va commencer":!$("jeu").hidden&&G&&G.dbl?"Points doublés":undefined;
 function fermer(oublier){if(!bz)return;bz.ouvert=false;if(oublier)bz.gagnant=null;diffuser()}
 son.addEventListener("play",()=>{if(!bz||enQuiz()||bz.ouvert||$("jeu").hidden||!G||!G.ch||G.vu)return;if(!cfg.buzz)return void diffuser();
  bz.manche=Date.now();bz.ouvert=true;bz.gagnant=null;surligner();diffuser()});

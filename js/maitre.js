@@ -16,9 +16,10 @@ function informerMj(){[...$("meneur").children].forEach(b=>b.setAttribute("aria-
 const etape=()=>[tour,G.no,G.ch,G.vu,G.pal,juge,G.ch?parties().map(p=>+!!p.par).join(""):"",G.pouce,qa&&qa.id+"-"+qa.clos,+!!G.an].join();
 function fiche(){const f={sit:"accueil",invite:mj.invite&&mj.invite.code};
  if(G&&G.fini&&["fin","chansons","palmares"].some(x=>!$(x).hidden))return{...f,sit:"podium",texte:$("gagnant").textContent};
+ if(!$("annonce").hidden){const n=G.no-1;return{...f,sit:"finale",etape:etape(),ou:n+(n>1?" chansons jouées":" chanson jouée")+" sur "+G.total,texte:phraseFinale(),rang:classement().map(j=>j.nom+" "+j.s).join(", "),suite:$("partir").textContent}}
  if($("jeu").hidden||!G)return f;
  const c=G.ch&&CH[G.ch],s=G.no<G.total&&suivante&&suivante.x&&CH[suivante.x.id];
- Object.assign(f,{etape:etape(),ou:$("ou").textContent,suite:$("suite").textContent});
+ Object.assign(f,{etape:etape(),ou:$("ou").textContent.replace("points doublés. C","c"),finale:etatFinale(),suite:$("suite").textContent});
  if(!c)return $("suite").disabled?{...f,sit:"recherche"}:{...f,sit:"panne",texte:$("titre").textContent+". "+$("artiste").textContent};
  return{...f,sit:G.vu?"revele":"chanson",titre:c.a,artiste:c.b,credit:credit(c,G.r),dec:annee(c),suivant:s?[s.a,s.b].filter(Boolean).join(", "):"",
   joue:!son.paused&&!son.ended,parties:parties(),juge:juge===null?null:{nom:G.j[juge].nom,buzz:!!bz&&!!bz.gagnant,qui:bz&&bz.gagnant?bz.qui:undefined},bravo,bloques:bloques(),
@@ -40,6 +41,7 @@ function obeir({action,etape:e,i,d,ok}){
   else if(action==="erreur"){if(juge!==null)relancer()}
   else if(action==="lire"||action==="pause"){if((action==="pause")===(!son.paused&&!son.ended))bascule()}
   else{const b=$({suite:"suite",passer:"passer",reecouter:"debut",plus:"plus",pouce:"pouce",sanspouce:"sanspouce",annee:"lancean"}[action]);if(b&&!b.disabled&&!b.hidden)b.click()}}
+ else if(!$("annonce").hidden&&e===etape()&&action==="suite")$("partir").click();
  raconter(true)}
 function desinviter(m){if(m.invite){m.invite.client.close();m.invite=null}}
 async function inviter(m){const s=secret(),h=new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)));if(m!==mj)return;

@@ -34,7 +34,7 @@ function repondre(nom,m){const choix=(x,n)=>Number.isInteger(x)&&x>=0&&x<n?x:nul
  signaler()}
 /* à la révélation : j.p = [réponse, décennie] */
 function corriger(){const c=CH[G.ch],bon=G.qcm.indexOf(c.a),dec=decsQuiz().findIndex(d=>d[0]===c.d);G.rep={};
- G.j.forEach(j=>{const x=qz&&qz.reps[j.nom];if(x)G.rep[j.nom]=[x.r,x.d];j.p=[+(!!x&&x.r===bon),+(!!x&&dec>=0&&x.d===dec)];j.s+=j.p[0]+j.p[1]});
+ G.j.forEach(j=>{const x=qz&&qz.reps[j.nom];if(x)G.rep[j.nom]=[x.r,x.d];j.p=[!!x&&x.r===bon,!!x&&dec>=0&&x.d===dec].map(ok=>ok?fois():0);j.s+=j.p[0]+j.p[1]});
  clearTimeout(ticquiz);qz=null}
 const duree=()=>{const s=Math.ceil(restant()/1000);return qz.clos?"Temps écoulé":(tousOnt()?"Tout le monde a répondu, ":"")+s+" seconde"+(s>1?"s":"")+(qz.depuis?"":", en pause")};
 const chrono=()=>(cfg.quiz?"":question(CH[G.ch].th)+" ")+duree();
@@ -56,6 +56,7 @@ function etatQuiz(){if(!cfg.quiz&&!cfg.pouce&&!cfg.an)return;
  /* en attendant le coup de pouce, les buzzers restent affichés */
  if(!cfg.quiz&&cfg.buzz&&($("jeu").hidden||!enQuiz()))return;
  if(G&&G.fini&&["fin","chansons","palmares"].some(x=>!$(x).hidden))return{attente:$("gagnant").textContent};
+ if(G&&!$("annonce").hidden)return{attente:"Attendez la musique."};
  if(!G||$("jeu").hidden)return{attente:(cfg.quiz?"Le quiz":"La partie")+" va commencer."};
  if(!enQuiz())return{attente:!G.ch?"Attendez la musique.":G.vu?"La réponse est à l'écran.":"Écoutez bien…"};
  const c=G.ch&&CH[G.ch];if(!c||!G.qcm||!G.vu&&!(qz&&qz.ouverte))return{attente:"Attendez la musique."};

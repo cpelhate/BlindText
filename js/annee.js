@@ -1,5 +1,5 @@
 /* ===== Année exacte (option) =====
-   Après la révélation, une question en plus : l'année, à taper sur son téléphone en 10 secondes. 1 point si elle est exacte.
+   Après la révélation, une question en plus : l'année, à taper sur son téléphone en 10 secondes. 1 point si elle est exacte, 2 en manche finale.
    Le salon reste seul arbitre. Les années du catalogue sont dans js/annees.js, celles de « Nos chansons » dans c.an.
    qa : question en cours, jamais enregistrée. reps : nom -> {a, k}, a = année tapée, k = numéro de l'envoi.
    G.an : résultat, enregistré avec le point : {an, rep: nom -> année tapée, abs: noms sans téléphone}. */
@@ -23,12 +23,12 @@ function clore(){if(!qa||qa.clos)return;clearTimeout(ticAn);qa.clos=true;qa.fin=
 function repondreAn(nom,m){if(!qa||m.id!==qa.id||typeof m.a!=="string"||!/^\d{4}$/.test(m.a))return;
  qa.reps[nom]={a:m.a,k:+m.k||0};majAn();raconter();regrouper()}
 function corrigerAn(){const an=anDe(CH[G.ch]);G.an={an,rep:Object.fromEntries(Object.entries(qa.reps).map(([n,x])=>[n,+x.a])),abs:G.j.map(j=>j.nom).filter(n=>!present(n))};
- qa=null;G.j.forEach(j=>{if(G.an.rep[j.nom]===an)j.s++});garder();dessiner();if(bz)diffuser();raconter()}
+ qa=null;G.j.forEach(j=>{if(G.an.rep[j.nom]===an)j.s+=fois()});garder();dessiner();if(bz)diffuser();raconter()}
 const trouveAn=()=>G.j.map(j=>j.nom).filter(n=>G.an.rep[n]===G.an.an);
 
 /* écran du salon */
 const etatAn=n=>{if(qa)return qa.reps[n]?"A répondu":present(n)?"Réfléchit":absent();
- const a=G.an.rep[n];return a?a+(a===G.an.an?", +1":", raté"):G.an.abs.includes(n)?absent():"Pas de réponse"};
+ const a=G.an.rep[n];return a?a+(a===G.an.an?", +"+fois():", raté"):G.an.abs.includes(n)?absent():"Pas de réponse"};
 function majAn(){$("lancean").hidden=!anPossible();$("lancean").disabled=!G||!unTelephone();$("debut").hidden=!!qa;$("secondes").hidden=!qa;
  if(!enAnnee()||$("jeu").hidden)return;
  $("titre").textContent=qa?"En quelle année ?":G.an.an;$("titre").className="";$("artiste").textContent=oeuvre(CH[G.ch]);
@@ -39,7 +39,7 @@ function majAn(){$("lancean").hidden=!anPossible();$("lancean").disabled=!G||!un
 
 /* pour les téléphones des joueurs : jamais l'année avant la fin */
 function messageAn(){if(!enAnnee()||$("jeu").hidden)return;const t=oeuvre(CH[G.ch]);
- if(!qa)return{t,an:G.an.an,rep:G.an.rep};
+ if(!qa)return{t,an:G.an.an,rep:G.an.rep,pts:fois()};
  return{t,id:qa.id,reste:resteAn(),clos:qa.clos,recus:Object.fromEntries(Object.entries(qa.reps).map(([n,x])=>[n,x.k])),
   /* en équipes, les autres membres voient la réponse du capitaine */
   ...(cfg.eq&&{vus:Object.fromEntries(Object.entries(qa.reps).map(([n,x])=>[n,x.a]))})}}

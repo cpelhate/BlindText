@@ -6,7 +6,16 @@ const signe=()=>choisis().map(t=>t.id).sort()+"|"+[...cfg.decs].sort()+(bonusDec
 const bonusDec=()=>cfg.dec&&cfg.decs.length>1;
 const PAL=[[3,3],[10,2],[30,1]];
 const limite=()=>cfg.intro&&!$("jeu").hidden&&G&&G.ch&&!G.vu&&G.pal<2?PAL[G.pal][0]:Infinity;
-const valeur=x=>cfg.intro&&+x===0?PAL[G.pal][1]:1;
+/* manche finale : G.dbl marque la chanson doublée quand elle démarre ; un réglage changé ensuite ne la touche pas */
+const fois=()=>G.dbl?2:1;
+const valeur=x=>(cfg.intro&&+x===0?PAL[G.pal][1]:1)*fois();
+const classement=()=>[...G.j].sort((a,b)=>b.s-a.s);
+const phraseFinale=()=>{const n=G.total-G.no+1;return n>1?"Les "+n+" dernières chansons comptent double.":"La dernière chanson compte double."};
+/* rien n'est enregistré avant le départ : recharger la page ramène à la chanson précédente.
+   Un double appui ne doit sauter ni l'annonce ni la réponse : bouton inactif à l'arrivée, départ un peu après l'appui. */
+function annoncer(){$("txtfinale").textContent=phraseFinale();$("rangs").innerHTML=classement().map(j=>`<span style="--j:${j.c}">${esc(j.nom)} <b>${j.s}</b></span>`).join("");
+ const b=$("partir");b.disabled=true;voir("annonce");setTimeout(()=>{b.disabled=false;b.focus()},600);
+ return new Promise(ok=>b.onclick=()=>{b.disabled=true;setTimeout(ok,400)})}
 /* alterne les thèmes, écarte ce qui a été joué dans la partie, garde pour la fin les titres des parties précédentes */
 function composer(faits){
  const piles=choisis().map(t=>melange(titres(t).map(c=>c.id).filter(i=>!faits.includes(i))));
@@ -52,7 +61,7 @@ $("reprendre").onclick=()=>{const v=lire("bt2-partie",null);if(!v||!pret())retur
  /* la chanson interrompue ne compte que si elle a été révélée ou a donné des points */
  const no=v.fini||(v.ch&&(v.vu||v.j.some(x=>x.p.some(Boolean))))?v.no:Math.max(0,v.no-1);
  if(!v.fini)noter(v);
- G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),faits,sig:signe(),fini:false,ch:null,r:null,vu:false,pouce:null,an:undefined};
+ G={...v,j,pool,base,no,total:Math.max(no+1,Math.min(base+cfg.nb,no+pool.length)),dbl:!v.fini&&v.dbl,faits,sig:signe(),fini:false,ch:null,r:null,vu:false,pouce:null,an:undefined};
  suivante=null;voir("jeu");avancer()};
 $("categorie").onclick=()=>{garder();accueil()};
 $("manche").onclick=accueil;
@@ -69,7 +78,10 @@ async function avancer(change){const t=++tour;oublier();if(change&&marque())chan
  /* les points restent toujours acquis ; une chanson sans point peut être remplacée sans compter */
  G.j.forEach(j=>j.p=[0,0]);
  if(!change)G.no++;
- G.ch=G.r=G.pouce=null;delete G.an;G.vu=false;G.pal=0;dessiner();
+ G.ch=G.r=G.pouce=null;delete G.an;G.vu=false;G.pal=0;
+ const dbl=cfg.finale&&G.no>G.total-cfg.doubles;
+ if(dbl&&!G.dbl){await annoncer();if(t!==tour)return;G.dbl=true;voir("jeu")}
+ G.dbl=dbl;dessiner();
  let x;try{x=await preparer()}catch{if(t!==tour)return;if(!change)G.no--;const m=panne();$("titre").textContent=m[0];$("titre").className="long";$("artiste").textContent=m[1];
   $("suite").textContent="Réessayer";$("suite").disabled=false;$("suite").onclick=()=>avancer(change);raconter();return}
  if(t!==tour)return;suivante=null;
@@ -107,11 +119,11 @@ const aDeviner=c=>(c.th.q||"Quel titre, quel artiste ?")+(bonusDec()?" Et "+dece
 const credit=(c,r)=>c.th.mode&&c.th.mode!=="fi"?(c.sa&&c.th.mode!=="di"?"« "+c.st+" », ":"")+"interprété par "+r.artiste:"";
 function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  const an=c?annee(c):"";
- $("ou").textContent="Chanson "+G.no+" sur "+G.total+(c?", "+(/^(di|fi)$/.test(c.th.id)?c.th.nom:c.th.nom[0].toLowerCase()+c.th.nom.slice(1))+(bd&&!vu?"":", "+an):"");
+ $("jeu").classList.toggle("finale",!!G.dbl);$("ou").textContent=(G.dbl?"Manche finale, points doublés. ":"")+"Chanson "+G.no+" sur "+G.total+(c?", "+(/^(di|fi)$/.test(c.th.id)?c.th.nom:c.th.nom[0].toLowerCase()+c.th.nom.slice(1))+(bd&&!vu?"":", "+an):"");
  $("boule").style.setProperty("--c",c?c.th.c:"var(--lueur)");
  $("play").style.backgroundImage=vu&&G.r.img?`linear-gradient(#0003,#0003),url("${encodeURI(G.r.img)}")`:"";
  $("play").disabled=$("debut").disabled=$("passer").disabled=!c;$("passer").hidden=vu;libelle();
- $("plus").hidden=!(cfg.intro&&c&&!vu&&G.pal<2);if(!$("plus").hidden)$("plus").textContent=(G.pal?"Tout l'extrait":"10 secondes")+", "+PAL[G.pal+1][1]+(G.pal?" point":" points");
+ $("plus").hidden=!(cfg.intro&&c&&!vu&&G.pal<2);if(!$("plus").hidden){const n=PAL[G.pal+1][1]*fois();$("plus").textContent=(G.pal?"Tout l'extrait":"10 secondes")+", "+n+(n>1?" points":" point")}
  const der=G.no>=G.total;
  $("suite").disabled=!c;$("suite").textContent=vu?(der?"Voir le podium":"Chanson suivante"):"Révéler la réponse";$("suite").onclick=vu?()=>avancer(false):reveler;
  if(!c){ti.textContent="On cherche le disque…";$("artiste").textContent=$("info").textContent=""}
@@ -121,9 +133,9 @@ function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  const k=G.j.length;$("joueurs").style.setProperty("--n",k>6?Math.ceil(k/2):k);
  const pts=[...(c?c.th.pts:["Titre","Artiste"]),...(bd?["Décennie"]:[])];
  $("jeu").classList.toggle("rangs2",k>6);$("joueurs").classList.toggle("trois",bd);$("jeu").classList.toggle("enquiz",enQuiz()&&!enAnnee());if(!enQuiz()||enAnnee())$("qcm").hidden=true;
- $("joueurs").classList.toggle("eqs",cfg.eq);$("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${cfg.eq&&bz?`<p class="mbr" data-n="${esc(j.nom)}"></p>`:""}${enQuiz()||enAnnee()?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${cfg.intro&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");nommer();surligner();peindre();majAn()}
+ $("joueurs").classList.toggle("eqs",cfg.eq);$("joueurs").innerHTML=G.j.map((j,i)=>`<div class="joueur" style="--j:${j.c}"><div class="l"><span class="nom">${esc(j.nom)}</span><span class="sc"><button data-i="${i}" data-d="-1" aria-label="Retirer un point à ${esc(j.nom)}">−</button><b>${j.s}</b><button data-i="${i}" data-d="1" aria-label="Ajouter un point bonus à ${esc(j.nom)}">+</button></span></div>${cfg.eq&&bz?`<p class="mbr" data-n="${esc(j.nom)}"></p>`:""}${enQuiz()||enAnnee()?'<p class="etatq"></p>':`<div class="pts">${pts.map((p,x)=>`<button data-i="${i}" data-p="${x}" aria-pressed="${!!j.p[x]}" ${c?"":"disabled"}>${p}${(cfg.intro||G.dbl)&&c?" +"+(j.p[x]||valeur(x)):""}</button>`).join("")}</div>`}</div>`).join("");nommer();surligner();peindre();majAn()}
 $("joueurs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=G.j[b.dataset.i];
- if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;const v=j.p[x]||0;j.p[x]=v?0:valeur(x);j.s+=v?-v:j.p[x];b.setAttribute("aria-pressed",!!j.p[x]);if(cfg.intro)b.textContent=b.textContent.replace(/\d$/,j.p[x]||valeur(x));libelle()}
+ if(b.dataset.d)j.s+=+b.dataset.d;else{const x=b.dataset.p;const v=j.p[x]||0;j.p[x]=v?0:valeur(x);j.s+=v?-v:j.p[x];b.setAttribute("aria-pressed",!!j.p[x]);if(cfg.intro||G.dbl)b.textContent=b.textContent.replace(/\d$/,j.p[x]||valeur(x));libelle()}
  if(mj)etat();const s=b.closest(".joueur").querySelector("b");s.textContent=j.s;s.classList.remove("pop");void s.offsetWidth;s.classList.add("pop");garder()};
 function reveler(){if(!G.ch||G.vu)return;if(enQuiz())corriger();G.vu=true;oublier();fermer();dessiner();garder()}
 const bascule=()=>{if(!G||!G.ch)return;ecoute=son.paused||son.ended;if(ecoute&&son.currentTime>=limite())son.currentTime=0;ecoute?son.play().catch(()=>{}):son.pause()};
@@ -134,7 +146,8 @@ $("passer").onclick=()=>avancer(true);
 let sur=0;$("quitter").onclick=()=>{if(Date.now()-sur<4000){sur=0;$("quitter").textContent="Terminer la partie";finir()}else{sur=Date.now();$("quitter").textContent="Appuyez encore pour terminer";setTimeout(()=>$("quitter").textContent="Terminer la partie",4000)}};
 /* Espace active le bouton choisi avec Tab ; sinon, même après un clic, c'est lecture ou pause */
 let auClavier=false;addEventListener("pointerdown",()=>auClavier=false);
-addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidden||$("qr").open||$("qrmj").open||e.repeat||e.ctrlKey||e.metaKey)return;
+addEventListener("keydown",e=>{if(e.key==="Tab")auClavier=true;if($("jeu").hidden&&$("annonce").hidden||$("qr").open||$("qrmj").open||e.repeat||e.ctrlKey||e.metaKey)return;
+ if(!$("annonce").hidden){if(e.key==="ArrowRight")$("partir").click();return}
  if(e.code==="Space"){if(auClavier&&document.activeElement.matches("button"))return;e.preventDefault();document.activeElement.blur();bascule()}
  else if(e.key==="ArrowRight"&&!$("suite").disabled)$("suite").click()});
 

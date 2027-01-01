@@ -18,6 +18,7 @@ button,input{font:inherit;color:inherit;border:0;touch-action:manipulation}
 button{cursor:pointer;font-weight:800}
 :focus-visible{outline:4px solid var(--cyan);outline-offset:3px}
 #info{min-height:1.4em;color:var(--mandarine);font-weight:700}
+#double{align-self:center;background:var(--mandarine);color:var(--nuit);border-radius:.6em;padding:.25em .8em;font-weight:800}
 form{display:flex;gap:.6rem}
 input{flex:1;min-width:0;background:#fff;color:var(--nuit);border-radius:.7em;padding:.7em;text-align:center;text-transform:uppercase;letter-spacing:.2em}
 form button{background:var(--mandarine);color:var(--nuit);border-radius:.7em;padding:.7em 1em}
@@ -56,6 +57,7 @@ body.quiz{padding:.8rem 1rem calc(.4rem + env(safe-area-inset-bottom));gap:.5rem
 <body>
 <h1 id="titre">Le blind test</h1>
 <p id="info" role="status"></p>
+<p id="double" role="status" hidden></p>
 <form id="saisie" hidden><input id="code" maxlength="6" placeholder="Code" aria-label="Code de la partie" autocomplete="off" autocapitalize="characters"><button>Rejoindre</button></form>
 <form id="prenom" hidden><input id="p" maxlength="14" placeholder="Prénom" aria-label="Votre prénom" autocomplete="off"><button>Suivant</button></form>
 <div id="noms" hidden></div><button id="autre" hidden></button>
@@ -114,7 +116,7 @@ const complet=()=>/^\d{4}$/.test($("an").value);
 function anner(q,nom){clearTimeout(tic);$("quiz").hidden=$("buzz").hidden=true;
  const eq=!!partie.eq,chef=!eq||capitaine(),c=eq&&(mienne()[0]||[])[1]||"Votre capitaine",de=x=>(chef?"Votre réponse : ":"Réponse de "+c+" : ")+x,mets=(i,t)=>{$(i).textContent=t||"";$(i).hidden=!t};
  if(!q.id){const r=q.rep[nom],juste=r===q.an;an={};mets("secs");mets("qa","La bonne année");mets("fixe",q.an);$("fixe").classList.add("gros");mets("mienne",r&&de(r));$("fan").hidden=$("modifier").hidden=true;
-  return juste?"Bravo, 1 point !":r?"Raté, 0 point":"Pas de réponse, 0 point"}
+  return juste?"Bravo, "+(q.pts>1?q.pts+" points":"1 point")+" !":r?"Raté, 0 point":"Pas de réponse, 0 point"}
  $("fixe").classList.remove("gros");mets("mienne");
  if(!chef)an={};else if(an.id!==q.id){const v=eq&&q.vus[nom];an={id:q.id,v:v||"",k:q.recus[nom],ok:!!v};$("an").value=v||""}
  const s=q.clos?0:Math.ceil(Math.max(0,finan-Date.now())/1000),ouvert=enligne&&chef&&s>0,recu=q.recus[nom];
@@ -136,6 +138,7 @@ function dessiner(){
  $("titre").textContent=eq?appeler?"Le blind test":moi.p:nom||"Le blind test";
  if(eq&&nom){const b=document.createElement("span");b.textContent=nom;b.style.setProperty("--k",COUL[partie.noms.indexOf(nom)]);$("titre").append(" ",b)}
  $("info").textContent=!enligne?"Reconnexion…":avis||(!partie?"En attente de l'écran principal. Vérifiez le code "+code+".":appeler?"Comment vous appelez-vous ?":passe?"Qui devient capitaine ?":nom?"":partie.noms.length?eq?"Dans quelle équipe ?":"Qui êtes-vous ?":"Ajoutez d'abord des "+(eq?"équipes":"joueurs")+" sur l'écran principal.");
+ const mot=partie&&nom&&!passe&&partie.finale;$("double").textContent=mot||"";$("double").hidden=!mot;
  if(!partie)return;
  $("noms").innerHTML=passe?mienne().slice(1).map(([t,p])=>`<button data-c="${esc(t)}" style="--k:#fff" ${enligne?"":"disabled"}>${esc(p)}</button>`).join("")
   :eq?partie.noms.map((n,i)=>{const l=eq[n]||[],plein=l.length>=8;return`<button data-n="${esc(n)}" style="--k:${COUL[i]}" ${!enligne||plein?"disabled":""}>${esc(n)}<small>${plein?"Équipe complète":esc(l.map(x=>x[1]).join(", "))||"Personne pour l'instant"}</small></button>`}).join("")
