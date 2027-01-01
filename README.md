@@ -8,6 +8,10 @@ Le jeu est un site statique : `index.html`, ses styles dans `css/`, son code dan
 
 Les scores et les réglages sont enregistrés dans le navigateur de l'ordinateur qui fait tourner la partie. Ils ne sont pas partagés entre appareils, sauf les noms des joueurs si les téléphones sont utilisés, et la chanson en cours, envoyée au seul téléphone du maître du jeu.
 
+## Règle du jeu
+
+À l'accueil, « Règle du jeu » ouvre le livret `regle-du-jeu.pdf` dans un nouvel onglet. Il ne suit pas les changements du jeu : mettez-le à jour quand une règle change.
+
 ## Ambiances
 
 À l'accueil, « Quelle ambiance ? » change le titre et les couleurs de l'écran du salon : Toute l'année, Noël, Anniversaire ou Été. Un titre personnalisé peut remplacer celui de l'ambiance.
