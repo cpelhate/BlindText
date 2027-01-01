@@ -7,22 +7,25 @@
 <meta name="referrer" content="no-referrer">
 <title>Maître du jeu, le blind test</title>
 <style>
-:root{--pin:#0d4a3c;--neige:#f4faf6;--menthe:#cfeee0;--mandarine:#ffb02e;--encre:#0a2a22}
+@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel-fat-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Figtree";font-weight:300 900;src:url(fonts/figtree.woff2) format("woff2");font-display:swap}
+/* mêmes couleurs que le salon en « Toute l'année » */
+:root{--pin:#cdb0ff;--neige:#2a0b6b;--menthe:#3d1490;--nuit:#1d0640;--encre:#fff;--mandarine:#ffe83d;--lueur:#ff2fa0;--cyan:#5ff0ff}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font:600 1.1rem/1.35 system-ui,sans-serif;background:var(--neige);color:var(--encre);min-height:100vh;min-height:100dvh;padding:1.2rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:1rem;-webkit-user-select:none;user-select:none}
-h1{font-size:1.6rem;line-height:1.1}
-button{font:inherit;font-weight:800;color:inherit;border:2px solid var(--pin);cursor:pointer;touch-action:manipulation;background:var(--menthe);border-radius:.7em;padding:.5em;min-height:3.2rem;width:100%;overflow-wrap:anywhere}
+body{font:600 1.1rem/1.35 Figtree,system-ui,sans-serif;background:var(--neige);color:var(--encre);min-height:100vh;min-height:100dvh;padding:1.2rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:1rem;-webkit-user-select:none;user-select:none}
+h1{font-family:"Bagel Fat One",Figtree,sans-serif;font-weight:400;color:var(--mandarine);font-size:1.6rem;line-height:1.1}
+button{font:inherit;font-weight:800;color:var(--nuit);border:0;cursor:pointer;touch-action:manipulation;background:#fff;border-radius:.7em;padding:.5em;min-height:3.2rem;width:100%;overflow-wrap:anywhere}
 button.fort{background:var(--mandarine);min-height:4rem;font-size:1.25rem}
-button.faux{background:#ffc9d1}
-button[aria-pressed=true]{background:#fff;border:4px solid #a35a00}
+button.faux{background:#ffb3dd}
+button[aria-pressed=true]{background:var(--mandarine);border:4px solid var(--lueur)}
 button.lien{background:none;border:0;text-decoration:underline;color:var(--pin);padding:.4em;min-height:2.75rem;font-weight:600}
-button:disabled{background:#dfe5e2;color:#43524d;border-color:#8b9a95;cursor:default}
+button:disabled{background:var(--menthe);color:var(--pin);cursor:default}
 button.lien:disabled{background:none}
 :focus-visible{outline:4px solid var(--encre);outline-offset:3px}
 #ou,#suivant,#trouve{color:var(--pin);font-size:1rem}
-#carte{background:#fff;border:2px solid var(--pin);border-radius:.9rem;padding:1rem;overflow-wrap:anywhere}
-#titre{font-size:1.75rem;line-height:1.1}#artiste{font-size:1.25rem;margin-top:.3rem}
+#carte{background:#fff;color:var(--nuit);border-radius:.9rem;padding:1rem;overflow-wrap:anywhere}
+#titre{color:var(--nuit);font-size:1.75rem;line-height:1.1}#artiste{font-size:1.25rem;margin-top:.3rem}
 #credit,#dec{font-weight:500;margin-top:.3rem}#dec::first-letter{text-transform:uppercase}
 #info{min-height:1.4em;font-weight:700;font-size:1.2rem}
 #deux,#choix,#noms,#pouces{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}#choix.trois{grid-template-columns:1fr}#deux.seul{grid-template-columns:1fr}

@@ -108,7 +108,7 @@ const credit=(c,r)=>c.th.mode&&c.th.mode!=="fi"?(c.sa&&c.th.mode!=="di"?"« "+c.
 function dessiner(){const c=G.ch&&CH[G.ch],vu=G.vu,ti=$("titre"),bd=bonusDec();
  const an=c?annee(c):"";
  $("ou").textContent="Chanson "+G.no+" sur "+G.total+(c?", "+(/^(di|fi)$/.test(c.th.id)?c.th.nom:c.th.nom[0].toLowerCase()+c.th.nom.slice(1))+(bd&&!vu?"":", "+an):"");
- $("boule").style.setProperty("--c",c?c.th.c:"#e02b45");
+ $("boule").style.setProperty("--c",c?c.th.c:"var(--lueur)");
  $("play").style.backgroundImage=vu&&G.r.img?`linear-gradient(#0003,#0003),url("${encodeURI(G.r.img)}")`:"";
  $("play").disabled=$("debut").disabled=$("passer").disabled=!c;$("passer").hidden=vu;libelle();
  $("plus").hidden=!(cfg.intro&&c&&!vu&&G.pal<2);if(!$("plus").hidden)$("plus").textContent=(G.pal?"Tout l'extrait":"10 secondes")+", "+PAL[G.pal+1][1]+(G.pal?" point":" points");

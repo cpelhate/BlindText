@@ -6,36 +6,39 @@
 <meta name="robots" content="noindex">
 <title>Buzzer, le blind test</title>
 <style>
-:root{--pin:#0d4a3c;--neige:#f4faf6;--canne:#e02b45;--mandarine:#ffb02e;--givre:#bfe3d5;--encre:#0a2a22}
+@font-face{font-family:"Bagel Fat One";src:url(fonts/bagel-fat-one.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Figtree";font-weight:300 900;src:url(fonts/figtree.woff2) format("woff2");font-display:swap}
+/* mêmes couleurs que le salon en « Toute l'année » */
+:root{--pin:#cdb0ff;--neige:#2a0b6b;--menthe:#3d1490;--nuit:#1d0640;--encre:#fff;--mandarine:#ffe83d;--lueur:#ff2fa0;--cyan:#5ff0ff}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-body{font:600 1.15rem/1.35 system-ui,sans-serif;background:var(--pin);color:var(--neige);min-height:100vh;min-height:100dvh;padding:1.5rem;display:flex;flex-direction:column;gap:1.2rem;text-align:center;-webkit-user-select:none;user-select:none}
-h1{font-size:1.7rem;line-height:1.1;overflow-wrap:anywhere}
+body{font:600 1.15rem/1.35 Figtree,system-ui,sans-serif;background:var(--neige);color:var(--encre);min-height:100vh;min-height:100dvh;padding:1.5rem;display:flex;flex-direction:column;gap:1.2rem;text-align:center;-webkit-user-select:none;user-select:none}
+h1{font-family:"Bagel Fat One",Figtree,sans-serif;font-weight:400;color:var(--mandarine);font-size:1.7rem;line-height:1.1;overflow-wrap:anywhere}
 button,input{font:inherit;color:inherit;border:0;touch-action:manipulation}
 button{cursor:pointer;font-weight:800}
-:focus-visible{outline:4px solid var(--mandarine);outline-offset:3px}
+:focus-visible{outline:4px solid var(--cyan);outline-offset:3px}
 #info{min-height:1.4em;color:var(--mandarine);font-weight:700}
 form{display:flex;gap:.6rem}
-input{flex:1;min-width:0;background:var(--neige);color:var(--encre);border-radius:.7em;padding:.7em;text-align:center;text-transform:uppercase;letter-spacing:.2em}
-form button{background:var(--canne);color:#fff;border-radius:.7em;padding:.7em 1em}
+input{flex:1;min-width:0;background:#fff;color:var(--nuit);border-radius:.7em;padding:.7em;text-align:center;text-transform:uppercase;letter-spacing:.2em}
+form button{background:var(--mandarine);color:var(--nuit);border-radius:.7em;padding:.7em 1em}
 #noms{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
-#noms button{background:var(--neige);color:var(--encre);border-radius:.7em;padding:1em .5em;overflow-wrap:anywhere}
-#noms button:disabled{opacity:.4;cursor:default}
+#noms button{background:#fff;color:var(--nuit);border-radius:.7em;padding:1em .5em;overflow-wrap:anywhere}
+#noms button:disabled{background:var(--menthe);color:var(--pin);cursor:default}
 /* en équipes */
-#noms.eqs{grid-template-columns:1fr}#noms.eqs button{background:var(--k);padding:.6em}#noms.eqs button:disabled{opacity:1;background:#dfe5e2;color:#43524d}#noms small{display:block;font-weight:600;font-size:1rem}
-#prenom input{text-transform:none;letter-spacing:0}#titre span{display:inline-block;background:var(--k);color:var(--encre);border-radius:.4em;padding:.1em .45em;font-size:1.1rem;vertical-align:middle}
+#noms.eqs{grid-template-columns:1fr}#noms.eqs button{background:var(--k);padding:.6em}#noms.eqs button:disabled{background:var(--menthe)}#noms small{display:block;font-weight:600;font-size:1rem}
+#prenom input{text-transform:none;letter-spacing:0}#titre span{display:inline-block;background:var(--k);color:var(--nuit);font-family:Figtree,system-ui,sans-serif;font-weight:600;border-radius:.4em;padding:.1em .45em;font-size:1.1rem;vertical-align:middle}
 #jouer{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.5rem}
-#buzz{width:min(82vw,62vh);aspect-ratio:1;border-radius:50%;background:var(--canne);color:#fff;font-size:2rem;line-height:1.15;padding:.6em;overflow-wrap:anywhere;box-shadow:0 .4em 0 #8f1428}
-#buzz:active:not(:disabled){transform:translateY(.25em);box-shadow:0 .15em 0 #8f1428}
-#buzz:disabled{background:var(--givre);color:var(--encre);box-shadow:none;cursor:default}
-#buzz.gagne{background:var(--mandarine);color:var(--encre)}
+#buzz{width:min(82vw,62vh);aspect-ratio:1;border-radius:50%;background:var(--lueur);color:var(--nuit);font-family:"Bagel Fat One",Figtree,sans-serif;font-weight:400;font-size:2rem;line-height:1.15;padding:.6em;overflow-wrap:anywhere;box-shadow:0 .4em 0 var(--mandarine)}
+#buzz:active:not(:disabled){transform:translateY(.25em);box-shadow:0 .15em 0 var(--mandarine)}
+#buzz:disabled{background:var(--menthe);color:var(--encre);box-shadow:none;cursor:default}
+#buzz.gagne{background:var(--mandarine);color:var(--nuit)}
 #liens{display:flex;flex-wrap:wrap;justify-content:center}
-:is(#liens button,#autre){background:none;text-decoration:underline;color:var(--givre);padding:.5em}#buzz.long{font-size:1.5rem}
-/* quiz : fond clair, et tout doit tenir sans défiler sur un petit écran */
-body.quiz{background:var(--neige);color:var(--encre);padding:.8rem 1rem calc(.4rem + env(safe-area-inset-bottom));gap:.5rem}
-.quiz :focus-visible{outline-color:var(--encre)}.quiz h1{font-size:1.4rem}.quiz :is(#info,#liens button,#autre){color:var(--pin)}
-.quiz #noms:not(.eqs) button,#quiz button{background:#fff;color:var(--encre);border:2px solid var(--pin)}
-.quiz #jouer{align-items:stretch;justify-content:flex-start;gap:.4rem}.quiz #liens{margin-top:auto;font-size:1rem}.quiz #noms.eqs{gap:.5rem}.quiz #noms.eqs button{border:2px solid var(--pin)}
+:is(#liens button,#autre){background:none;text-decoration:underline;color:var(--pin);padding:.5em}#buzz.long{font-size:1.5rem}
+/* quiz : tout doit tenir sans défiler sur un petit écran */
+body.quiz{padding:.8rem 1rem calc(.4rem + env(safe-area-inset-bottom));gap:.5rem}
+.quiz h1{font-size:1.4rem}.quiz #info{color:var(--pin)}
+#quiz button{background:#fff;color:var(--nuit)}#quiz h2,#annee h2{color:var(--cyan)}:is(#temps,#secs){color:var(--mandarine)}
+.quiz #jouer{align-items:stretch;justify-content:flex-start;gap:.4rem}.quiz #liens{margin-top:auto;font-size:1rem}.quiz #noms.eqs{gap:.5rem}
 #quiz{display:grid;gap:.5rem;text-align:left}#quiz h2{font-size:1.2rem;line-height:1.15}
 #temps{font-weight:800}
 #reps,#decs{display:grid;gap:.5rem}#decs{grid-template-columns:repeat(3,1fr)}
@@ -46,8 +49,8 @@ body.quiz{background:var(--neige);color:var(--encre);padding:.8rem 1rem calc(.4r
 /* année exacte : le champ reste en haut, au-dessus du clavier */
 .an #info{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 #annee{display:grid;grid-template-columns:minmax(0,1fr);gap:.5rem;text-align:left}#annee h2{font-size:1.4rem;line-height:1.15}#secs{font-weight:800}
-#annee :is(input,button,#fixe){border:2px solid var(--pin);border-radius:.7em}#annee input{width:0;background:#fff;font-size:2rem;letter-spacing:.15em;padding:.3em;-webkit-user-select:text;user-select:text}#annee button{color:var(--encre);background:var(--mandarine)}#annee button:disabled{background:#dfe5e2;color:#43524d;border-color:#8b9a95}#annee #modifier{background:#fff;padding:.7em 1em}
-#fixe{background:#fff;padding:.4em;text-align:center;font-weight:800;font-size:1.3rem;overflow-wrap:anywhere}#fixe.gros{background:var(--mandarine);font-size:3rem;padding:0}
+#annee :is(input,button,#fixe){border-radius:.7em}#annee input{width:0;background:#fff;font-size:2rem;letter-spacing:.15em;padding:.3em;-webkit-user-select:text;user-select:text}#annee button{color:var(--nuit);background:var(--mandarine)}#annee button:disabled{background:var(--menthe);color:var(--pin)}#annee #modifier{background:#fff;padding:.7em 1em}
+#fixe{background:#fff;color:var(--nuit);padding:.4em;text-align:center;font-weight:800;font-size:1.3rem;overflow-wrap:anywhere}#fixe.gros{background:var(--mandarine);font-size:3rem;padding:0}
 </style>
 </head>
 <body>

@@ -3,6 +3,12 @@ const { parcours, TELEPHONE } = require("../outils/navigateur.js");
 const plusFaible = require("../outils/contraste.js");
 
 parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, pret, connecter }) => {
+  /* un mot occupe une seule ligne et ne sort pas de son bouton */
+  const six = await salon({ noms: ["Léa", "Papa", "Mamie", "Tom", "Julie", "Hugo"], dec: true });
+  await six.click("#go"); await attendre(() => six.evaluate(() => !!G.ch)); await six.evaluate(() => document.fonts.ready);
+  const coupes = await six.evaluate(() => [...[...document.querySelectorAll(".joueur .nom")].filter(e => e.scrollWidth > e.clientWidth), ...[...document.querySelectorAll(".pts button")].filter(b => { const r = document.createRange(); r.selectNodeContents(b); return !/\s/.test(b.textContent) && (r.getClientRects().length > 1 || r.getBoundingClientRect().width > b.clientWidth) })].map(e => e.textContent));
+  controle("six joueurs avec la décennie : prénoms et boutons entiers", !coupes.length, coupes);
+
   const noms = ["Léa", "Papa", "Mamie", "Tom", "Julie", "Hugo", "Tata Anne", "Papi", "Zoé", "Les cousins ok"];
   const s = await salon({ mj: true, noms, intro: true, dec: true, themes: ["ch", "fi", "da", "di", "no"] }), m = await connecter(s);
   const lisible = async (page, ecran) => { const [r, texte] = await page.evaluate(plusFaible); controle(`contraste, ${ecran} : au moins 4,5`, r >= 4.5, [r.toFixed(2), texte]) };

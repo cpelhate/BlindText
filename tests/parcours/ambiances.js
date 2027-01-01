@@ -4,7 +4,7 @@ const plusFaible = require("../outils/contraste.js");
 const fs = require("fs"), path = require("path");
 parcours(async ({ controle, attendre, salon, ouvrir }) => {
   const fond = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
-  const FONDS = { annee: "rgb(247, 245, 253)", noel: "rgb(244, 250, 246)", anniv: "rgb(255, 246, 249)", ete: "rgb(242, 250, 253)" };
+  const FONDS = { annee: "rgb(42, 11, 107)", noel: "rgb(92, 10, 44)", anniv: "rgb(107, 10, 92)", ete: "rgb(7, 58, 122)" };
   const choisir = (p, a) => p.click(`#ambiances [data-a="${a}"]`), nom = p => p.$eval("#nomjeu", e => e.textContent);
   const disques = p => p.$$eval("#themes button", l => l.map(b => b.dataset.t + (b.getAttribute("aria-pressed") === "true" ? "*" : "")).join());
 

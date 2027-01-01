@@ -1,12 +1,13 @@
 /* ===== Ambiances =====
    Chargé dans l'en-tête, avant l'affichage, pour ne pas montrer un instant les couleurs d'une autre ambiance.
    [nom, titre du jeu, puis les couleurs dans l'ordre de TEINTES] */
-const TEINTES=["--pin","--neige","--menthe","--encre","--mandarine","--trait","--anneau","--aide"];
+/* fond, carte, texte sur couleur claire ou vive, titre et choix actif, vinyle et ombre, sous-titre, texte discret */
+const TEINTES=["--neige","--menthe","--nuit","--mandarine","--lueur","--cyan","--pin"];
 const AMBIANCES={
- annee:["Toute l'année","Le grand blind test","#3d2f7d","#f7f5fd","#e0daf7","#1b1440","#ffb02e","#c3bbe6","#cfc8ee","#5d5580"],
- noel:["Noël","Le blind test de Noël","#0d4a3c","#f4faf6","#cfeee0","#0a2a22","#ffb02e","#a9c9bd","#b9d8cc","#4d6b61"],
- anniv:["Anniversaire","Le blind test d'anniversaire","#8a1f55","#fff6f9","#fbd9e6","#3a0a22","#ffb02e","#e5b3c9","#efc4d6","#7d5068"],
- ete:["Été","Le blind test de l'été","#0b4f6c","#f2fafd","#cdeaf5","#06283a","#ffd23f","#a3cfe0","#b5dbe9","#48697a"]};
+ annee:["Toute l'année","Le grand blind test","#2a0b6b","#3d1490","#1d0640","#ffe83d","#ff2fa0","#5ff0ff","#cdb0ff"],
+ noel:["Noël","Le blind test de Noël","#5c0a2c","#7d1440","#2e0315","#ffe83d","#2fd67b","#9dffb8","#ffb3c9"],
+ anniv:["Anniversaire","Le blind test d'anniversaire","#6b0a5c","#8c1679","#330329","#ffe83d","#ff7a00","#ffc06b","#ffb0ee"],
+ ete:["Été","Le blind test de l'été","#073a7a","#0f52a0","#031c40","#ffe83d","#ff6a3d","#6ff3e0","#a9d6ff"]};
 /* tant que rien n'est choisi, la date décide */
 const ambiance=c=>AMBIANCES[c.ambiance]?c.ambiance:new Date().getMonth()===11?"noel":"annee";
 function habiller(c){if(!c)try{c=JSON.parse(localStorage.getItem("bt2-cfg"))||{}}catch{c={}}
