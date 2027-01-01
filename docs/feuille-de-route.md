@@ -1,11 +1,12 @@
 # Feuille de route
 
-État au 1er janvier 2027. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `7bd3ea9`).
+État au 1er janvier 2027. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `513e5de`).
 
 ## En bref
 
 - Les lots 1 à 12 sont en ligne. Les lots 9, « Vraies équipes », et 10, « Année exacte », restent à essayer sur de vrais appareils.
-- Le livret « Règle du jeu », ouvert depuis l'accueil, est développé, pas encore en ligne.
+- Le livret « Règle du jeu » s'ouvre depuis l'accueil.
+- Le nouveau design « Néon à plat » est développé et testé, pas encore en ligne. Il est décrit dans `design.md`.
 - Prochain lot proposé : le lot 13, manche finale.
 - Aucun défaut connu, mais un risque extérieur : Deezer pourrait fermer son accès public en janvier 2027.
 
