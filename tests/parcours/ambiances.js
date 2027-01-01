@@ -1,6 +1,7 @@
 /* Ambiances, titre du jeu et disque « Chansons de Noël ». */
 const { parcours, SALON } = require("../outils/navigateur.js");
 const plusFaible = require("../outils/contraste.js");
+const fs = require("fs"), path = require("path");
 parcours(async ({ controle, attendre, salon, ouvrir }) => {
   const fond = p => p.evaluate(() => getComputedStyle(document.body).backgroundColor);
   const FONDS = { annee: "rgb(247, 245, 253)", noel: "rgb(244, 250, 246)", anniv: "rgb(255, 246, 249)", ete: "rgb(242, 250, 253)" };
@@ -15,6 +16,9 @@ parcours(async ({ controle, attendre, salon, ouvrir }) => {
   }
 
   const s = await salon({ themes: ["ch", "no"] });
+  const regle = await s.$eval("#versregle", a => [a.getAttribute("href"), a.target]);
+  controle("règle du jeu : un PDF présent, ouvert à côté du jeu", regle[1] === "_blank" && fs.readFileSync(path.join(__dirname, "../..", regle[0])).subarray(0, 5).toString() === "%PDF-", regle);
+
   /* la couleur est posée avant le premier affichage : le corps de la page n'existe pas encore */
   await s.addInitScript(() => new MutationObserver((l, o) => { if (document.body) { window.avantCorps = document.documentElement.style.getPropertyValue("--neige"); o.disconnect() } }).observe(document, { childList: true, subtree: true }));
   for (const a of ["annee", "anniv", "ete", "noel"]) {

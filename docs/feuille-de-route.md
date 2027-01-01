@@ -1,11 +1,12 @@
 # Feuille de route
 
-État au 31 décembre 2026. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `f097a21`).
+État au 1er janvier 2027. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `7bd3ea9`).
 
 ## En bref
 
-- Les lots 1 à 11 sont en ligne. Les lots 9, « Vraies équipes », et 10, « Année exacte », restent à essayer sur de vrais appareils.
-- Prochain lot : le lot 12, sauvegarde du palmarès. Développé et testé, pas encore en ligne.
+- Les lots 1 à 12 sont en ligne. Les lots 9, « Vraies équipes », et 10, « Année exacte », restent à essayer sur de vrais appareils.
+- Le livret « Règle du jeu », ouvert depuis l'accueil, est développé, pas encore en ligne.
+- Prochain lot proposé : le lot 13, manche finale.
 - Aucun défaut connu, mais un risque extérieur : Deezer pourrait fermer son accès public en janvier 2027.
 
 ## Ce que le jeu sait faire
@@ -63,7 +64,7 @@ Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `doc
 - **Téléphones :** ils ont besoin d'Internet et du service Ably (offre gratuite).
 - **Vrais appareils :** les tests automatiques ne remplacent pas une partie sur iPhone et sur Android.
 - **Deezer :** un responsable de sa communauté aurait annoncé en décembre 2026 la fin de l'accès public en janvier 2027, puis que le calendrier était à l'étude. Le jeu s'en sert en secours pour tous les disques, et en comparaison pour les séries, les dessins animés et Disney.
-- **Données :** scores, palmarès et « Nos chansons » restent dans le navigateur du PC du salon. « Nos chansons » s'enregistre dans un fichier ; le palmarès aussi, à partir du lot 12.
+- **Données :** scores, palmarès et « Nos chansons » restent dans le navigateur du PC du salon. « Nos chansons » s'enregistre dans un fichier ; le palmarès aussi.
 - **Années :** 9 titres du catalogue n'ont pas d'année sûre, donc pas de question « Année exacte ».
 - **Extraits :** les tests vérifient qu'un extrait existe, pas que c'est la bonne version. Seule l'écoute le confirme.
 - **Catalogue :** peu de choix pour les séries françaises (23 titres), les dessins animés après 1990 et les chansons de Noël de 1990 à 2009.
@@ -74,7 +75,7 @@ Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `doc
 | Ordre | Lot | Pourquoi | Taille | État |
 |---|---|---|---|---|
 | 1 | **11. Versions Apple fixées** | Chansons trouvées sans attente, bonne version figée, dépendance à Deezer réduite | Moyenne | En ligne |
-| 2 | **12. Sauvegarde du palmarès** | Ne pas perdre l'historique en changeant de PC ou de navigateur | Petite | Développé, pas encore en ligne |
+| 2 | **12. Sauvegarde du palmarès** | Ne pas perdre l'historique en changeant de PC ou de navigateur | Petite | En ligne |
 | 3 | 13. Manche finale | Points doublés sur les dernières chansons | Petite à moyenne | Idée |
 | 4 | 14. Catalogue | Compléter les cases faibles, écarter les mauvaises versions | Moyenne, demande une écoute | Idée |
 
