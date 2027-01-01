@@ -1,13 +1,14 @@
 # Feuille de route
 
-État au 1er janvier 2027. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `513e5de`).
+État au 1er janvier 2027. Version en ligne : https://blindtext-eight.vercel.app (`main`, commit `e2e5f58`).
 
 ## En bref
 
 - Les lots 1 à 12 sont en ligne. Les lots 9, « Vraies équipes », et 10, « Année exacte », restent à essayer sur de vrais appareils.
 - Le livret « Règle du jeu » s'ouvre depuis l'accueil.
-- Le nouveau design « Néon à plat » est développé et testé, pas encore en ligne. Il est décrit dans `design.md`.
-- Prochain lot proposé : le lot 13, manche finale.
+- Le design « Néon à plat » est en ligne. Il est décrit dans `design.md`.
+- Le lot 13, « Manche finale », est développé et testé, pas encore en ligne.
+- Prochain lot proposé : le lot 14, catalogue.
 - Aucun défaut connu, mais un risque extérieur : Deezer pourrait fermer son accès public en janvier 2027.
 
 ## Ce que le jeu sait faire
@@ -77,7 +78,7 @@ Les lots sont dans l'ordre de leur mise en ligne. Les conceptions sont dans `doc
 |---|---|---|---|---|
 | 1 | **11. Versions Apple fixées** | Chansons trouvées sans attente, bonne version figée, dépendance à Deezer réduite | Moyenne | En ligne |
 | 2 | **12. Sauvegarde du palmarès** | Ne pas perdre l'historique en changeant de PC ou de navigateur | Petite | En ligne |
-| 3 | 13. Manche finale | Points doublés sur les dernières chansons | Petite à moyenne | Idée |
+| 3 | 13. Manche finale | Points doublés sur les dernières chansons | Petite à moyenne | Développé, pas encore en ligne |
 | 4 | 14. Catalogue | Compléter les cases faibles, écarter les mauvaises versions | Moyenne, demande une écoute | Idée |
 
 L'ordre des lots 11 à 14 est une proposition. Les retours d'une vraie soirée passent avant.

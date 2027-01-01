@@ -24,6 +24,8 @@ button:disabled{background:var(--menthe);color:var(--pin);cursor:default}
 button.lien:disabled{background:none}
 :focus-visible{outline:4px solid var(--encre);outline-offset:3px}
 #ou,#suivant,#trouve{color:var(--pin);font-size:1rem}
+#double{align-self:start;background:var(--mandarine);color:var(--nuit);border-radius:.6em;padding:.25em .8em;font-weight:800;font-size:1rem}
+#annonce h1{font-size:2.4rem}#annonce p{font-size:1.2rem;margin-top:.8rem}#annonce #rang{color:var(--pin);overflow-wrap:anywhere}
 #carte{background:#fff;color:var(--nuit);border-radius:.9rem;padding:1rem;overflow-wrap:anywhere}
 #titre{color:var(--nuit);font-size:1.75rem;line-height:1.1}#artiste{font-size:1.25rem;margin-top:.3rem}
 #credit,#dec{font-weight:500;margin-top:.3rem}#dec::first-letter{text-transform:uppercase}
@@ -40,6 +42,8 @@ button.lien:disabled{background:none}
 </head>
 <body>
 <p id="ou"></p>
+<p id="double" hidden></p>
+<div id="annonce" hidden><h1>Manche finale !</h1><p id="txtfinale"></p><p id="rang"></p></div>
 <div id="carte" hidden><h1 id="titre"></h1><p id="artiste"></p><p id="credit"></p><p id="dec"></p></div>
 <p id="info" role="status"></p>
 <p id="trouve"></p>
@@ -88,6 +92,7 @@ function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",pas
  const jeu=c&&!passe&&!corrige,an=c&&p.annee,qa=an&&an.q,q=c&&(qa||(an&&an.gains?an:p.quiz)),ecoute=jeu&&!vu&&!juge&&!p.bravo;
  if(fini)partie=null;
  $("carte").hidden=!c||fini||passe;texte("ou",fini||passe?"":p.ou||"Maître du jeu");
+ const finale=p.sit==="finale"&&!passe&&!fini;texte("double",c&&!passe&&!fini&&p.finale);$("annonce").hidden=!finale;if(finale){texte("txtfinale",p.texte);texte("rang",p.rang)}
  if(c){texte("titre",p.titre);texte("artiste",p.artiste);texte("credit",p.credit);texte("dec",p.dec+(an?an.an?", "+an.an:", année inconnue":""))}
  clearTimeout(ticquiz);$("info").textContent=fini?"Vous n'êtes plus maître du jeu."
   :!enligne?"Reconnexion…"
@@ -96,6 +101,7 @@ function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",pas
   :passe?"Faites scanner ce code au prochain maître du jeu. Vous gardez le rôle jusqu'à ce qu'il soit connecté."
   :p.sit==="accueil"?"C'est vous qui menez. Lancez ou reprenez la partie sur l'écran du salon, les réponses s'afficheront ici."
   :p.sit==="recherche"?"On cherche le disque…"
+  :p.sit==="finale"?""
   :p.sit==="panne"||p.sit==="podium"?p.texte
   :corrige?"Corriger les points":q&&!vu?infoQuiz(q):qa?infoAn(qa):an&&an.gains?"Année affichée au salon":vu?"Réponse affichée au salon":juge?(p.juge.qui?p.juge.qui+" a buzzé pour ":"")+p.juge.nom+(p.juge.qui?" !":p.juge.buzz?" a buzzé !":" répond"):p.bravo?"Bien joué "+p.bravo+" !":(p.joue?"Musique en cours":"Musique en pause")+(ecoute&&p.pouce?infoPouce(p.pouce):"");
  const b=(i,t)=>{texte(i,!fini&&t);$(i).disabled=!pret};
@@ -111,7 +117,7 @@ function dessiner(){const p=partie||{},c=p.sit==="chanson"||p.sit==="revele",pas
  $("points").hidden=!corrige;if(corrige)lignes(p.joueurs,pret);b("corriger",(corrige||jeu&&!juge&&!qa)&&(corrige?"Terminé":"Corriger les points"));
  $("deux").classList.toggle("seul",$("reecouter").hidden);
  const aide=ecoute&&!q&&p.pouce;document.body.classList.toggle("aide",!!aide);$("pouces").hidden=!aide||fini;b("pouce",aide&&"Coup de pouce maintenant");b("sanspouce",aide&&"Pas de coup de pouce");if(aide&&!aide.tel)$("pouce").disabled=true;
- b("plus",ecoute&&p.plus);b("passer",ecoute&&p.passer);b("suite",(jeu||p.sit==="panne")&&!passe&&(!juge||!libres.length)&&(qa?"Afficher l'année maintenant":q&&!vu?"Révéler maintenant":p.suite));if(qa&&qa.clos)$("suite").disabled=true;
+ b("plus",ecoute&&p.plus);b("passer",ecoute&&p.passer);b("suite",(jeu||p.sit==="panne"||finale)&&!passe&&(!juge||!libres.length)&&(qa?"Afficher l'année maintenant":q&&!vu?"Révéler maintenant":p.suite));if(qa&&qa.clos)$("suite").disabled=true;
  b("annee",jeu&&an&&an.peut&&"Lancer la question de l'année");if(an&&!an.tel)$("annee").disabled=true;
  texte("suivant",jeu&&!qa&&p.suivant&&"Ensuite : "+p.suivant);
  $("role").dataset.a=passe?"annuler":"inviter";b("role",partie&&!juge&&!corrige&&(passe?"Annuler":"Passer le rôle"));

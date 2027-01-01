@@ -1,6 +1,6 @@
 # Design du site : Néon à plat
 
-Conception du 1er janvier 2027. Style choisi : **B, Néon à plat**. Développé et testé, pas encore en ligne.
+Conception du 1er janvier 2027. Style choisi : **B, Néon à plat**. En ligne depuis le 1er janvier 2027.
 
 **But :** donner à tout le site les couleurs du livret « Règle du jeu », sans effet de lumière : fond violet, titres jaunes, cartes et boutons pleins.
 

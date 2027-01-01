@@ -29,7 +29,8 @@
    <div class="nb" id="nb"></div>
    <h2>Des règles en plus ?</h2>
    <div class="nb serre" id="regles"></div>
-   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone. Quiz : quatre réponses au choix sur le téléphone de chaque joueur. Coup de pouce : quatre réponses au choix si personne n'a trouvé après 30 secondes. Année exacte : après la réponse, 1 point pour l'année de sortie, à taper en 10 secondes sur son téléphone, pendant que la musique continue.</p>
+   <div id="finales" hidden><p id="txtdoubles">Combien de chansons doublées à la fin ?</p><div class="nb serre" id="doubles" role="group" aria-labelledby="txtdoubles"></div></div>
+   <p id="aide">Bonus décennie : 1 point pour la bonne décennie. Extrait court : 3 secondes pour 3 points, 10 pour 2, tout l'extrait pour 1. Buzzers : chacun buzze depuis son téléphone. Quiz : quatre réponses au choix sur le téléphone de chaque joueur. Coup de pouce : quatre réponses au choix si personne n'a trouvé après 30 secondes. Année exacte : après la réponse, 1 point pour l'année de sortie, à taper en 10 secondes sur son téléphone, pendant que la musique continue. Manche finale : les dernières chansons comptent double.</p>
    <div class="salon" id="salon" hidden><button class="btn leger" id="montrerqr">Afficher le QR code</button><p id="telephones" role="status"></p></div>
    <div id="encours" hidden><p id="scores"></p><button class="btn fort" id="reprendre">Continuer la partie</button><button class="lien" id="versliste">Voir les chansons de la partie</button></div>
    <button class="btn fort" id="go">Lancer la partie</button>
@@ -56,6 +57,10 @@
   </div>
  </div>
  <div class="joueurs" id="joueurs"></div>
+</main>
+
+<main id="annonce" hidden>
+ <h1>Manche finale !</h1><p id="txtfinale"></p><p id="rangs"></p><button class="btn fort" id="partir">C'est parti !</button>
 </main>
 
 <main id="fin" hidden>

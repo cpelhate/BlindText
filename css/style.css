@@ -110,9 +110,18 @@ main{padding:2.2rem clamp(1rem,3.5vw,4rem)}
 @media(min-width:821px){.rangs2.enquiz .rep h2.long{font-size:clamp(1.6rem,2.8vw,3.4rem)}}
 #jeu #pouces{margin-top:.8rem}#attente{font-weight:700;font-size:1.1rem}
 #secondes .gros{font-size:4.5rem;font-weight:400}
+#txtdoubles{font-weight:700;margin-bottom:.5rem}
 #regles{flex-wrap:wrap}#regles button{flex:1 1 9rem}
 
 /* Podium */
+/* Manche finale : bandeau et cadre, puis l'écran d'annonce */
+#jeu.finale{box-shadow:inset 0 0 0 .7rem var(--mandarine);padding-block:0 1.4rem}
+.finale .haut{background:var(--mandarine);margin-inline:calc(-1*clamp(1rem,3.5vw,4rem));padding:.7rem clamp(1rem,3.5vw,4rem)}
+.finale .haut :is(p,.lien){color:var(--nuit)}.finale .haut :focus-visible{outline-color:var(--nuit)}@media(min-width:821px){.finale .liens{flex:none}}
+#annonce{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.6rem;text-align:center}
+#annonce h1{font-size:clamp(3rem,8.5vw,9rem)}#txtfinale{font-size:1.9rem;font-weight:700}
+#rangs{display:flex;flex-wrap:wrap;justify-content:center;gap:.7rem}#rangs span{background:var(--j);color:var(--nuit);border-radius:.7rem;padding:.5rem 1rem;font-weight:800;font-size:1.3rem}#rangs b{font-family:"Bagel Fat One";font-weight:400;font-size:1.7rem;margin-left:.3rem}
+
 #fin{min-height:100vh;display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.5rem;overflow:hidden;position:relative}
 #fin h1{font-size:clamp(2.6rem,6vw,7rem)}
 .podium{display:flex;align-items:flex-end;justify-content:center;gap:.6rem;width:min(100%,56rem);flex:1}
