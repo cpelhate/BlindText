@@ -61,6 +61,6 @@ parcours(async ({ ouvrir, controle }) => {
   controle("extrait illisible : titre suivant, sans boucle", fixee(c) && demandes().length <= 4, [c, demandes().length]); casse = new Set();
 
   appels.length = 0; await s.evaluate(c => { localStorage.clear(); localStorage.setItem("bt2-cfg", JSON.stringify(c)) }, { noms: ["Léa"], nb: 10, themes: ["ch", "da"] }); await s.reload(); t = Date.now(); await s.click("#versverif");
-  controle("vérification avant la soirée : 282 titres en moins de 10 secondes", await attendre(() => s.$eval("#bilan", e => e.textContent === "Terminé : 282 extraits prêts, 0 introuvable"), 10000), [await s.$eval("#bilan", e => e.textContent), Date.now() - t]);
+  controle("vérification avant la soirée : 288 titres en moins de 10 secondes", await attendre(() => s.$eval("#bilan", e => e.textContent === "Terminé : 288 extraits prêts, 0 introuvable"), 10000), [await s.$eval("#bilan", e => e.textContent), Date.now() - t]);
   controle("vérification : deux demandes", appels.length === 2, appels.length);
 });

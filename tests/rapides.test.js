@@ -18,12 +18,21 @@ function charger() {
 }
 const copie = v => JSON.parse(JSON.stringify(v));
 
-test("catalogue : 570 titres complets, identifiants uniques", () => {
+test("catalogue : 610 titres complets, identifiants uniques", () => {
   const dans = charger(), l = copie(dans("THEMES.flatMap(t=>t.ch.map(c=>({id:c.id,d:c.d,a:c.a,st:c.st})))"));
-  assert.equal(l.length, 570);
-  assert.equal(new Set(l.map(c => c.id)).size, 570);
+  assert.equal(l.length, 610);
+  assert.equal(new Set(l.map(c => c.id)).size, 610);
   const decennies = copie(dans("DECS.map(d=>d[0])"));
   for (const c of l) { assert.ok(decennies.includes(c.d), c.id); assert.ok(c.a && c.st, c.id) }
+});
+
+test("catalogue : 30 séries françaises, et un titre présent deux fois n'est proposé qu'une fois au quiz", () => {
+  const dans = charger();
+  assert.ok(dans("THEMES.find(t=>t.id==='sf').ch.length") >= 30);
+  dans('cfg.noms=["Léa"];G={j:[],faits:[]}');
+  const deux = copie(dans("THEMES.find(t=>t.id==='no').ch.filter(c=>c.a==='Petit Papa Noël').map(c=>c.id)"));
+  assert.equal(deux.length, 2);
+  for (const id of deux) for (let i = 0; i < 300; i++) assert.equal(new Set(copie(dans(`proposer(CH[${JSON.stringify(id)}])`))).size, 4);
 });
 
 test("années : aucun titre inconnu, 4 chiffres, même décennie que le catalogue", t => {
