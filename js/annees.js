@@ -376,7 +376,10 @@ sf:`
 1995 Le Miracle de l'amour
 2007 Fais pas ci, fais pas ça
 2013 Candice Renoir
-2021 Lupin`,
+2021 Lupin
+1963 Janique Aimée
+1972 Les Gens de Mogador
+1993 Les Filles d'à côté`,
 /* Séries internationales */
 si:`
 2011 Game of Thrones
@@ -504,7 +507,20 @@ da:`
 2016 Simon
 1984 Les Minipouss
 1985 Cobra
-1985 Les Bisounours`,
+1985 Les Bisounours
+1983 Belle et Sébastien
+1963 Les Pierrafeu
+1969 Les Fous du volant
+1970 Colargol
+1989 Babar
+1992 Les Aventures de Tintin
+1999 Oggy et les Cafards
+2002 Totally Spies
+2003 Martin Mystère
+2005 Foot 2 rue
+2004 L'Âne Trotro
+2008 Phinéas et Ferb
+2004 Peppa Pig`,
 /* Disney */
 di:`
 2013 La Reine des neiges

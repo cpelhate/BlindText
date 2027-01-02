@@ -18,10 +18,10 @@ function charger() {
 }
 const copie = v => JSON.parse(JSON.stringify(v));
 
-test("catalogue : 610 titres complets, identifiants uniques", () => {
+test("catalogue : 626 titres complets, identifiants uniques", () => {
   const dans = charger(), l = copie(dans("THEMES.flatMap(t=>t.ch.map(c=>({id:c.id,d:c.d,a:c.a,st:c.st})))"));
-  assert.equal(l.length, 610);
-  assert.equal(new Set(l.map(c => c.id)).size, 610);
+  assert.equal(l.length, 626);
+  assert.equal(new Set(l.map(c => c.id)).size, 626);
   const decennies = copie(dans("DECS.map(d=>d[0])"));
   for (const c of l) { assert.ok(decennies.includes(c.d), c.id); assert.ok(c.a && c.st, c.id) }
 });

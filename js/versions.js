@@ -370,7 +370,10 @@ sf:`1257812848 Demain nous appartient | Demain nous appartient
 978060023 Le Miracle de l'amour | Le miracle de l'amour | Hélène
 271049030 Fais pas ci, fais pas ça | Fais pas ci, fais pas ça | Jacques Dutronc
 1640030226 Candice Renoir | Candice | Vincent Stora
-d1183754032 Lupin | Arsène | Mathieu Lamboley`,
+d1183754032 Lupin | Arsène | Mathieu Lamboley
+1747527594 Janique Aimée | Janique Aimée | Armand Mignani
+1747527601 Les Gens de Mogador | Les gens de Mogador | Jean Wiener
+1469432888 Les Filles d'à côté | Les filles d'à côté | Dorothée`,
 si:`1440800348 Game of Thrones | Game of Thrones | Ramin Djawadi
 1142771420 Stranger Things | Stranger Things | Kyle Dixon
 1525580146 Peaky Blinders | Red Right Hand | Nick Cave
@@ -495,7 +498,20 @@ da:`1482032554 Miraculous | Miraculous
 979745166 Dragon Ball Z | Dragon Ball Z
 376152766 T'choupi | T'choupi
 1721028157 Code Lyoko | Un monde sans danger | Justine Sainte
-1789139444 Simon | Générique de Simon | Simon Superlapin`,
+1789139444 Simon | Générique de Simon | Simon Superlapin
+779407487 Belle et Sébastien | La chanson de Belle et Sébastien | Jean-Claude Dequéant
+d6795934 Les Pierrafeu | The Flintstones Theme Song | TV Theme Band
+d6173119 Les Fous du volant | Les fous du volant
+d114253976 Colargol | C'est moi qui suis Colargol
+d16978486 Babar | La chanson de Babar
+684699202 Les Aventures de Tintin | Les aventures de Tintin | Ciné-Trio
+d3238886571 Oggy et les Cafards | Oggy and the Cockroaches | Hugues Le Bars
+d2466631185 Totally Spies | Générique Totally Spies
+d2466652595 Martin Mystère | Générique Martin Mystère
+362633488 Foot 2 rue | Foot 2 rue | Kool Shen
+1490010059 L'Âne Trotro | L'âne Trotro | Zut
+d434555252 Phinéas et Ferb | Phinéas et Ferb | Marty
+1833771852 Peppa Pig | C'est Peppa Pig | Peppa Pig`,
 di:`1440620516 Libérée, délivrée | La Reine des neiges
 1440620512 Je voudrais un bonhomme de neige | La Reine des neiges
 1440620513 Le renouveau | La Reine des neiges

@@ -36,7 +36,7 @@ parcours(async ({ controle, attendre, salon, visible, actif, appuyer, toucher, p
       }
       partie = avant; document.body.style.fontFamily = document.body.style.letterSpacing = ""; dessiner(); return caches;
     }, [fiches, interprete, police]);
-    controle(`iPhone dans Safari, 10 prénoms, 610 titres, interprète de ${interprete.length} lettres${police && ", texte large"} : aucun prénom caché`, fiches.length === 610 && !caches.length, [caches.length, caches.slice(0, 5)]);
+    controle(`iPhone dans Safari, 10 prénoms, 626 titres, interprète de ${interprete.length} lettres${police && ", texte large"} : aucun prénom caché`, fiches.length === 626 && !caches.length, [caches.length, caches.slice(0, 5)]);
   }
   await m.setViewportSize(TELEPHONE);
   controle("salon en 1366 × 768 : rien ne se chevauche", await s.evaluate(() => { const r = q => document.querySelector(q).getBoundingClientRect(), j = r("#joueurs"), d = r("#boule"), a = r(".actions"); return j.bottom <= innerHeight + 1 && d.bottom <= j.top + 2 && a.bottom <= j.top + 2 && a.left >= d.right - 2 }));

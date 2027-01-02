@@ -23,12 +23,12 @@ parcours(async ({ controle, attendre, salon, buzzer, connecter }) => {
     document.body.style.fontFamily = police; document.body.style.letterSpacing = police && ".04em"; const g = partie, hors = [];
     for (const q of fiches) { partie = { ...g, quiz: q }; dessiner(); if ([...document.querySelectorAll("#reps button,#decs button,#changer")].some(b => b.getBoundingClientRect().bottom > innerHeight || b.scrollWidth > b.clientWidth + 1)) hors.push(q.choix.join(" / ")) }
     partie = g; document.body.style.fontFamily = document.body.style.letterSpacing = ""; dessiner(); return hors }, [fiches, police]);
-  for (const police of ["", "Verdana"]) { const l = await cache(police); controle(`joueur, 375 × 660, 610 titres${police && ", texte large"} : tout tient sans défiler`, !l.length, [l.length, l.slice(0, 2)]) }
+  for (const police of ["", "Verdana"]) { const l = await cache(police); controle(`joueur, 375 × 660, 626 titres${police && ", texte large"} : tout tient sans défiler`, !l.length, [l.length, l.slice(0, 2)]) }
 
   /* au salon : rien ne doit passer sous les joueurs ni sortir de l'écran */
   const deborde = () => s.evaluate(() => { const g = G, z = qz, hors = []; for (const id in CH) for (const vu of [false, true]) { G = { ...g, ch: id, vu, rep: {} }; G.qcm = proposer(CH[id]); dessiner();
     const bas = $("suite").parentElement.getBoundingClientRect().bottom, haut = document.querySelector(".rep").getBoundingClientRect().top; if (bas > $("joueurs").getBoundingClientRect().top || haut < $("ou").getBoundingClientRect().top || document.documentElement.scrollWidth > innerWidth || document.documentElement.scrollHeight > innerHeight + 1 && innerWidth > 820) hors.push([id, vu]) } G = g; dessiner(); return hors });
-  for (const [width, height] of [[1366, 768], [1920, 1080], [1280, 720], [390, 844]]) { await s.setViewportSize({ width, height }); const l = await deborde(); controle(`salon, ${width} × ${height}, 10 joueurs, 610 titres : rien de caché`, !l.length, [l.length, l.slice(0, 2)]) }
+  for (const [width, height] of [[1366, 768], [1920, 1080], [1280, 720], [390, 844]]) { await s.setViewportSize({ width, height }); const l = await deborde(); controle(`salon, ${width} × ${height}, 10 joueurs, 626 titres : rien de caché`, !l.length, [l.length, l.slice(0, 2)]) }
   await s.setViewportSize(SALON); await s.click("#suite"); await attendre(() => p.evaluate(() => !!partie.quiz.vu));
   await lisible(p, "révélation"); await lisible(m, "maître du jeu, révélation"); await lisible(s, "salon, révélation"); await image(s, "salon-revele"); await image(p, "joueur-revele");
   controle("contraste d'au moins 4,5 sur tous les écrans du quiz", !faibles.length, faibles);
