@@ -49,6 +49,15 @@ Compléter les disques les moins fournis, pour varier les parties et pouvoir jou
 
 **À l'écoute :** Belle et Sébastien, Janique Aimée, Les Gens de Mogador, Les Filles d'à côté, Le Manège enchanté, Kiri le clown, Les Pierrafeu, Les Fous du volant, Colargol, Babar, Tintin, Oggy et les Cafards, Totally Spies, Martin Mystère, Foot 2 rue, L'Âne Trotro, Phinéas et Ferb, Peppa Pig.
 
+## Résultat de l'écoute
+
+16 titres gardés sur 18. Le Manège enchanté et Kiri le clown sont écartés, faute de bonne version. Le catalogue passe de 610 à **626** titres : 35 séries françaises et 58 dessins animés.
+
+- **Séries françaises :** Janique Aimée (1963), Les Gens de Mogador (1972), Les Filles d'à côté (1993).
+- **Dessins animés :** Les Pierrafeu (1963), Les Fous du volant (1969), Colargol (1970), Belle et Sébastien (1983), Babar (1989), Les Aventures de Tintin (1992), Oggy et les Cafards (1999), Totally Spies (2002), Martin Mystère (2003), L'Âne Trotro (2004), Peppa Pig (2004), Foot 2 rue (2005), Phinéas et Ferb (2008).
+
+La version choisie pour Belle et Sébastien est celle du dessin animé : le titre est donc rangé là, et non dans les séries.
+
 ## Règles
 
 - **Version :** la plus ancienne, comme au lot 11. Le numéro Apple d'abord, Deezer seulement si Apple n'a pas la bonne. Pour un titre écouté, c'est la version choisie, ou le même enregistrement chez Apple.

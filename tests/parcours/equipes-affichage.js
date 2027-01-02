@@ -49,7 +49,7 @@ parcours(async ({ url, controle, attendre, salon, buzzer, connecter }) => {
   for (const [width, height] of [[1366, 768], [1920, 1080], [1280, 720]]) {
     await s.setViewportSize({ width, height });
     const l = await s.evaluate(() => { const g = G, z = qz, l = []; for (const id in CH) for (const vu of [false, true]) { G = { ...g, ch: id, vu, rep: {} }; G.qcm = proposer(CH[id]); dessiner(); if ($("suite").parentElement.getBoundingClientRect().bottom > $("joueurs").getBoundingClientRect().top || document.querySelector(".rep").getBoundingClientRect().top < $("ou").getBoundingClientRect().top || document.documentElement.scrollHeight > innerHeight + 1) l.push([id, vu]) } G = g; qz = z; dessiner(); return l });
-    controle(`quiz au salon, ${width} × ${height}, 610 titres`, !l.length, [l.length, l.slice(0, 3)]);
+    controle(`quiz au salon, ${width} × ${height}, 626 titres`, !l.length, [l.length, l.slice(0, 3)]);
   }
   await s.setViewportSize(SALON); await voir(s, "salon-quiz");
 
@@ -64,7 +64,7 @@ parcours(async ({ url, controle, attendre, salon, buzzer, connecter }) => {
   for (const [width, height] of [[1366, 768], [1920, 1080], [1280, 720]]) {
     await s.setViewportSize({ width, height });
     const l = await s.evaluate(() => { const g = G, l = []; for (const id in CH) for (const vu of [false, true]) { G = { ...g, ch: id, vu }; dessiner(); if ($("suite").parentElement.getBoundingClientRect().bottom > $("joueurs").getBoundingClientRect().top || document.querySelector(".rep").getBoundingClientRect().top < $("ou").getBoundingClientRect().top || document.documentElement.scrollHeight > innerHeight + 1) l.push([id, vu]) } G = g; dessiner(); return l });
-    controle(`buzzers au salon, ${width} × ${height}, 610 titres`, !l.length, [l.length, l.slice(0, 3)]);
+    controle(`buzzers au salon, ${width} × ${height}, 626 titres`, !l.length, [l.length, l.slice(0, 3)]);
   }
   await s.setViewportSize(SALON); await s.evaluate(() => { G.j.forEach((j, i) => j.s = 12 - i); finir() }); await voir(s, "podium");
   controle("rien ne déborde", !hors.length, hors); controle("contraste d'au moins 4,5", !faibles.length, faibles);

@@ -351,13 +351,15 @@ Bonne nuit les petits | Bonne nuit les petits
 Les Saintes Chéries | Saintes chéries
 Vidocq | Vidocq
 Les Cinq Dernières Minutes | Cinq dernières minutes
-Les Chevaliers du ciel | Les chevaliers du ciel | Johnny Hallyday`,
+Les Chevaliers du ciel | Les chevaliers du ciel | Johnny Hallyday
+Janique Aimée | Janique Aimée | Armand Mignani`,
 "70":`Les Brigades du Tigre | Brigades du Tigre
 Commissaire Moulin | Commissaire Moulin
 Arsène Lupin | Gentleman cambrioleur | Jacques Dutronc
 Les Rois maudits | Rois maudits
 Michel Strogoff | Michel Strogoff | Vladimir Cosma
-Sam et Sally | Sam et Sally | Vladimir Cosma`,
+Sam et Sally | Sam et Sally | Vladimir Cosma
+Les Gens de Mogador | Les gens de Mogador | Jean Wiener`,
 "80":`Châteauvallon | Puissance et gloire | Herbert Léonard
 Pause-café | Pause café
 Salut les Musclés | La fête au village | Les Musclés
@@ -366,7 +368,8 @@ Marc et Sophie | Marc & Sophie | Gérard Rinaldi`,
 Premiers baisers | Premier baiser | Emmanuelle
 Nestor Burma | Nestor Burma
 Les Cœurs brûlés | Les cœurs brûlés | Nicole Croisille
-Le Miracle de l'amour | Le miracle de l'amour | Hélène`,
+Le Miracle de l'amour | Le miracle de l'amour | Hélène
+Les Filles d'à côté | Les filles d'à côté | Dorothée`,
 "00":`Caméra Café | Caméra café
 Un village français | Village français
 Fais pas ci, fais pas ça | Fais pas ci, fais pas ça | Jacques Dutronc`,
@@ -460,7 +463,9 @@ Mercredi | Goo Goo Muck | The Cramps
 Westworld | Westworld | Ramin Djawadi`}},
 /* Dessin animé | Mots du titre | Artiste (facultatif) ; décennie de diffusion en France */
 {id:"da",nom:"Dessins animés",c:"#a6e05a",t:"#0a2a22",mode:"da",pts:["Dessin animé","Chanter la suite"],q:"Quel dessin animé ?",l:{
-"60":`Les Shadoks | Shadoks`,
+"60":`Les Shadoks | Shadoks
+Les Pierrafeu | The Flintstones Theme Song | TV Theme Band
+Les Fous du volant | Les fous du volant`,
 "70":`La Panthère rose | Panthère rose
 Scooby-Doo | Scooby
 Goldorak | Goldorak
@@ -469,7 +474,8 @@ Maya l'abeille | Maya
 Barbapapa | Barbapapa
 L'Île aux enfants | île enfants
 Heidi | Heidi
-Chapi Chapo | Chapi Chapo | François de Roubaix`,
+Chapi Chapo | Chapi Chapo | François de Roubaix
+Colargol | C'est moi qui suis Colargol`,
 "80":`Albator | Albator
 Capitaine Flam | Capitaine Flam
 Les Mystérieuses Cités d'or | Cités d'or
@@ -494,14 +500,24 @@ Creamy | Creamy
 Embrasse-moi Lucile | Embrasse moi Lucile
 Bouba | Bouba
 Lady Oscar | Lady Oscar
-Les Tortues Ninja | Tortues Ninja`,
+Les Tortues Ninja | Tortues Ninja
+Belle et Sébastien | La chanson de Belle et Sébastien | Jean-Claude Dequéant
+Babar | La chanson de Babar`,
 "90":`Nicky Larson | Nicky Larson
 Sailor Moon | Sailor Moon
 Les Simpson | Simpson
 Pokémon | Pokémon
 Dragon Ball Z | Dragon Ball Z
-T'choupi | T'choupi`,
-"00":`Code Lyoko | Un monde sans danger | Justine Sainte`,
+T'choupi | T'choupi
+Les Aventures de Tintin | Les aventures de Tintin | Ciné-Trio
+Oggy et les Cafards | Oggy and the Cockroaches | Hugues Le Bars`,
+"00":`Code Lyoko | Un monde sans danger | Justine Sainte
+Totally Spies | Générique Totally Spies
+Martin Mystère | Générique Martin Mystère
+Foot 2 rue | Foot 2 rue | Kool Shen
+L'Âne Trotro | L'âne Trotro | Zut
+Phinéas et Ferb | Phinéas et Ferb | Marty
+Peppa Pig | C'est Peppa Pig | Peppa Pig`,
 "10":`Miraculous | Miraculous
 La Pat' Patrouille | Pat Patrouille
 Simon | Générique de Simon | Simon Superlapin`}},
