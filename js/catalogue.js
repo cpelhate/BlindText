@@ -350,24 +350,33 @@ Belphégor | Belphégor
 Bonne nuit les petits | Bonne nuit les petits
 Les Saintes Chéries | Saintes chéries
 Vidocq | Vidocq
-Les Cinq Dernières Minutes | Cinq dernières minutes`,
+Les Cinq Dernières Minutes | Cinq dernières minutes
+Les Chevaliers du ciel | Les chevaliers du ciel | Johnny Hallyday`,
 "70":`Les Brigades du Tigre | Brigades du Tigre
 Commissaire Moulin | Commissaire Moulin
 Arsène Lupin | Gentleman cambrioleur | Jacques Dutronc
-Les Rois maudits | Rois maudits`,
+Les Rois maudits | Rois maudits
+Michel Strogoff | Michel Strogoff | Vladimir Cosma
+Sam et Sally | Sam et Sally | Vladimir Cosma`,
 "80":`Châteauvallon | Puissance et gloire | Herbert Léonard
 Pause-café | Pause café
-Salut les Musclés | La fête au village | Les Musclés`,
+Salut les Musclés | La fête au village | Les Musclés
+Marc et Sophie | Marc & Sophie | Gérard Rinaldi`,
 "90":`Hélène et les garçons | Pour l'amour d'un garçon | Hélène
 Premiers baisers | Premier baiser | Emmanuelle
-Nestor Burma | Nestor Burma`,
+Nestor Burma | Nestor Burma
+Les Cœurs brûlés | Les cœurs brûlés | Nicole Croisille
+Le Miracle de l'amour | Le miracle de l'amour | Hélène`,
 "00":`Caméra Café | Caméra café
-Un village français | Village français`,
+Un village français | Village français
+Fais pas ci, fais pas ça | Fais pas ci, fais pas ça | Jacques Dutronc`,
 "10":`Demain nous appartient | Demain nous appartient
 HPI | HPI
 Les Mystères de l'amour | Les mystères de l'amour | Hélène
 Les Revenants | Hungry Face | Mogwai
-Versailles | Outro | M83`}},
+Versailles | Outro | M83
+Candice Renoir | Candice | Vincent Stora
+Lupin | Arsène | Mathieu Lamboley`}},
 {id:"si",nom:"Séries du monde",c:"#ff8a5c",t:"#0a2a22",mode:"se",pts:["Série","Un personnage"],q:"Quelle série ?",l:{
 "60":`Mission: Impossible | Mission Impossible | Lalo Schifrin
 Chapeau melon et bottes de cuir | Chapeau melon
@@ -451,6 +460,7 @@ Mercredi | Goo Goo Muck | The Cramps
 Westworld | Westworld | Ramin Djawadi`}},
 /* Dessin animé | Mots du titre | Artiste (facultatif) ; décennie de diffusion en France */
 {id:"da",nom:"Dessins animés",c:"#a6e05a",t:"#0a2a22",mode:"da",pts:["Dessin animé","Chanter la suite"],q:"Quel dessin animé ?",l:{
+"60":`Les Shadoks | Shadoks`,
 "70":`La Panthère rose | Panthère rose
 Scooby-Doo | Scooby
 Goldorak | Goldorak
@@ -458,7 +468,8 @@ Candy | Candy
 Maya l'abeille | Maya
 Barbapapa | Barbapapa
 L'Île aux enfants | île enfants
-Heidi | Heidi`,
+Heidi | Heidi
+Chapi Chapo | Chapi Chapo | François de Roubaix`,
 "80":`Albator | Albator
 Capitaine Flam | Capitaine Flam
 Les Mystérieuses Cités d'or | Cités d'or
@@ -487,9 +498,13 @@ Les Tortues Ninja | Tortues Ninja`,
 "90":`Nicky Larson | Nicky Larson
 Sailor Moon | Sailor Moon
 Les Simpson | Simpson
-Pokémon | Pokémon`,
+Pokémon | Pokémon
+Dragon Ball Z | Dragon Ball Z
+T'choupi | T'choupi`,
+"00":`Code Lyoko | Un monde sans danger | Justine Sainte`,
 "10":`Miraculous | Miraculous
-La Pat' Patrouille | Pat Patrouille`}},
+La Pat' Patrouille | Pat Patrouille
+Simon | Générique de Simon | Simon Superlapin`}},
 /* Chanson | Film ; décennie de sortie du film */
 {id:"di",nom:"Disney",c:"#2f62e0",t:"#ffffff",mode:"di",pts:["Chanson","Film"],q:"Quelle chanson, quel film ?",l:{
 "60":`Il en faut peu pour être heureux | Le Livre de la jungle
@@ -502,10 +517,16 @@ Bibbidi-Bobbidi-Boo | Cendrillon
 Chem cheminée | Mary Poppins
 Un morceau de sucre | Mary Poppins
 Quand on prie la bonne étoile | Pinocchio`,
-"70":`Tout le monde veut devenir un cat | Les Aristochats`,
+"70":`Tout le monde veut devenir un cat | Les Aristochats
+Les Aristochats | Les Aristochats
+Quel beau jour vraiment | Robin des Bois
+Quelqu'un viendra | Bernard et Bianca
+Un petit point de lumière | Peter et Elliott le dragon`,
 "80":`Sous l'océan | La Petite Sirène
 Partir là-bas | La Petite Sirène
-Embrasse-la | La Petite Sirène`,
+Embrasse-la | La Petite Sirène
+Deux bons copains | Rox et Rouky
+Mais pourquoi m'en faire ? | Oliver et Compagnie`,
 "90":`Ce rêve bleu | Aladdin
 Prince Ali | Aladdin
 Je suis ton meilleur ami | Aladdin
@@ -527,7 +548,12 @@ Toujours dans mon cœur | Tarzan
 Enfant de l'homme | Tarzan
 Entre deux mondes | Tarzan`,
 "00":`Le festin | Ratatouille
-Au bout du rêve | La Princesse et la Grenouille`,
+Au bout du rêve | La Princesse et la Grenouille
+Hawaiian Roller Coaster Ride | Lilo et Stitch
+En chemin | Frère des ours
+Regarde dans mes yeux | Frère des ours
+Breaking Free | High School Musical
+Ma belle Evangéline | La Princesse et la Grenouille`,
 "10":`Libérée, délivrée | La Reine des neiges
 Je voudrais un bonhomme de neige | La Reine des neiges
 Le renouveau | La Reine des neiges
@@ -569,22 +595,36 @@ Petit garçon | Graeme Allwright
 Step Into Christmas | Elton John
 Mary's Boy Child | Boney M.
 Douce nuit | Mireille Mathieu
-Mon beau sapin | Nana Mouskouri`,
+Mon beau sapin | Nana Mouskouri
+Merry Xmas Everybody | Slade`,
 "80":`Last Christmas | Wham!
 Do They Know It's Christmas? | Band Aid
 Driving Home for Christmas | Chris Rea
 Merry Christmas Everyone | Shakin' Stevens
 Le Père Noël noir | Renaud
 Thank God It's Christmas | Queen
-Little Drummer Boy | Boney M.`,
-"90":`All I Want for Christmas Is You | Mariah Carey`,
+Little Drummer Boy | Boney M.
+Fairytale of New York | The Pogues`,
+"90":`All I Want for Christmas Is You | Mariah Carey
+Merry Christmas, Happy Holidays | *NSYNC
+O Holy Night | Céline Dion
+Stay Another Day | East 17
+Please Come Home for Christmas | Bon Jovi`,
+"00":`My Only Wish (This Year) | Britney Spears
+Where Are You Christmas? | Faith Hill
+Believe | Josh Groban
+Wonderful Dream (Holidays Are Coming) | Melanie Thornton
+Christmas Time (Don't Let the Bells End) | The Darkness
+Petit Papa Noël | Pinocchio
+Mon plus beau Noël | Johnny Hallyday`,
 "10":`It's Beginning to Look a Lot Like Christmas | Michael Bublé
 Underneath the Tree | Kelly Clarkson
 Santa Tell Me | Ariana Grande
 One More Sleep | Leona Lewis
 Mistletoe | Justin Bieber
 Snowman | Sia
-Cozy Little Christmas | Katy Perry`}},
+Cozy Little Christmas | Katy Perry
+Christmas Lights | Coldplay`}},
 /* rempli par js/perso.js */
 {id:"nc",nom:"Nos chansons",c:"#5fe0b7",t:"#0a2a22",l:{}}
 ];

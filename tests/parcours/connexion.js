@@ -41,7 +41,7 @@ parcours(async ({ url, service, controle, attendre, salon, invitation, maitre, b
   }
   controle("10 chansons pilotées, réponses identiques", identiques === 10, identiques);
   controle("podium", await attendre(async () => await s.evaluate(() => !$("fin").hidden) && /marqué|remporte|Égalité/.test(await info(t))));
-  controle("570 titres : même réponse au téléphone et au salon", await s.evaluate(() => {
+  controle("610 titres : même réponse au téléphone et au salon", await s.evaluate(() => {
     let n = 0; const g = G; voir("jeu");
     for (const id in CH) {
       G = { ...g, ch: id, r: cache[id].r, vu: false, pal: 0, no: 1, total: 10 };
@@ -49,7 +49,7 @@ parcours(async ({ url, service, controle, attendre, salon, invitation, maitre, b
       if (f.titre === $("titre").textContent && f.artiste === $("artiste").textContent && $("info").textContent.endsWith(f.credit) && f.dec) n++;
     }
     G = g; voir("fin"); return n;
-  }) === 570);
+  }) === 610);
 
   await s.click("#manche"); await s.click("#reprendre");
   await attendre(async () => (await etat(s)).ch);

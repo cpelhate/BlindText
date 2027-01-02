@@ -367,7 +367,16 @@ sf:`
 1991 Premiers baisers
 1991 Nestor Burma
 2001 Caméra Café
-2009 Un village français`,
+2009 Un village français
+1967 Les Chevaliers du ciel
+1975 Michel Strogoff
+1978 Sam et Sally
+1987 Marc et Sophie
+1992 Les Cœurs brûlés
+1995 Le Miracle de l'amour
+2007 Fais pas ci, fais pas ça
+2013 Candice Renoir
+2021 Lupin`,
 /* Séries internationales */
 si:`
 2011 Game of Thrones
@@ -486,7 +495,16 @@ da:`
 1993 Sailor Moon
 1989 Les Tortues Ninja
 1990 Les Simpson
-1999 Pokémon`,
+1999 Pokémon
+1968 Les Shadoks
+1974 Chapi Chapo
+1990 Dragon Ball Z
+1999 T'choupi
+2003 Code Lyoko
+2016 Simon
+1984 Les Minipouss
+1985 Cobra
+1985 Les Bisounours`,
 /* Disney */
 di:`
 2013 La Reine des neiges
@@ -511,7 +529,15 @@ di:`
 1997 Hercule
 1999 Tarzan
 2007 Ratatouille
-2009 La Princesse et la Grenouille`,
+2009 La Princesse et la Grenouille
+1973 Robin des Bois
+1977 Bernard et Bianca
+1977 Peter et Elliott le dragon
+1981 Rox et Rouky
+1988 Oliver et Compagnie
+2002 Lilo et Stitch
+2003 Frère des ours
+2006 High School Musical`,
 /* Noël */
 no:`
 2011 It's Beginning to Look a Lot Like Christmas | Michael Bublé
@@ -551,6 +577,20 @@ no:`
 1981 Le Père Noël noir | Renaud
 1984 Thank God It's Christmas | Queen
 1981 Little Drummer Boy | Boney M.
-1994 All I Want for Christmas Is You | Mariah Carey`,
+1994 All I Want for Christmas Is You | Mariah Carey
+1973 Merry Xmas Everybody | Slade
+1987 Fairytale of New York | The Pogues
+1998 Merry Christmas, Happy Holidays | *NSYNC
+1998 O Holy Night | Céline Dion
+1994 Stay Another Day | East 17
+1992 Please Come Home for Christmas | Bon Jovi
+2000 My Only Wish (This Year) | Britney Spears
+2000 Where Are You Christmas? | Faith Hill
+2004 Believe | Josh Groban
+2001 Wonderful Dream (Holidays Are Coming) | Melanie Thornton
+2003 Christmas Time (Don't Let the Bells End) | The Darkness
+2005 Petit Papa Noël | Pinocchio
+2005 Mon plus beau Noël | Johnny Hallyday
+2010 Christmas Lights | Coldplay`,
 };
 for(const t in ANNEES)ANNEES[t]=Object.fromEntries(ANNEES[t].trim().split("\n").map(x=>[x.slice(5).trim(),+x.slice(0,4)]));

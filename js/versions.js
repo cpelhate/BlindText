@@ -361,7 +361,16 @@ sf:`1257812848 Demain nous appartient | Demain nous appartient
 983448078 Premiers baisers | Premier baiser | Emmanuelle
 1062840208 Nestor Burma | Nestor Burma
 208676778 Caméra Café | Caméra café
-715572538 Un village français | Village français`,
+715572538 Un village français | Village français
+1443878908 Les Chevaliers du ciel | Les chevaliers du ciel | Johnny Hallyday
+956523544 Michel Strogoff | Michel Strogoff | Vladimir Cosma
+956518483 Sam et Sally | Sam et Sally | Vladimir Cosma
+6817308457 Marc et Sophie | Marc & Sophie | Gérard Rinaldi
+956530252 Les Cœurs brûlés | Les cœurs brûlés | Nicole Croisille
+978060023 Le Miracle de l'amour | Le miracle de l'amour | Hélène
+271049030 Fais pas ci, fais pas ça | Fais pas ci, fais pas ça | Jacques Dutronc
+1640030226 Candice Renoir | Candice | Vincent Stora
+d1183754032 Lupin | Arsène | Mathieu Lamboley`,
 si:`1440800348 Game of Thrones | Game of Thrones | Ramin Djawadi
 1142771420 Stranger Things | Stranger Things | Kyle Dixon
 1525580146 Peaky Blinders | Red Right Hand | Nick Cave
@@ -480,7 +489,13 @@ da:`1482032554 Miraculous | Miraculous
 501595579 Nicky Larson | Nicky Larson
 975388785 Sailor Moon | Sailor Moon
 1645040771 Les Simpson | Simpson
-1833899281 Pokémon | Pokémon`,
+1833899281 Pokémon | Pokémon
+256449117 Les Shadoks | Shadoks
+6802534116 Chapi Chapo | Chapi Chapo | François de Roubaix
+979745166 Dragon Ball Z | Dragon Ball Z
+376152766 T'choupi | T'choupi
+1721028157 Code Lyoko | Un monde sans danger | Justine Sainte
+1789139444 Simon | Générique de Simon | Simon Superlapin`,
 di:`1440620516 Libérée, délivrée | La Reine des neiges
 1440620512 Je voudrais un bonhomme de neige | La Reine des neiges
 1440620513 Le renouveau | La Reine des neiges
@@ -529,7 +544,18 @@ di:`1440620516 Libérée, délivrée | La Reine des neiges
 724919472 Enfant de l'homme | Tarzan
 724919303 Entre deux mondes | Tarzan
 712408739 Le festin | Ratatouille
-6813309016 Au bout du rêve | La Princesse et la Grenouille`,
+6813309016 Au bout du rêve | La Princesse et la Grenouille
+724257961 Les Aristochats | Les Aristochats
+1444379899 Quel beau jour vraiment | Robin des Bois
+1444379904 Quelqu'un viendra | Bernard et Bianca
+1444379907 Un petit point de lumière | Peter et Elliott le dragon
+1444379908 Deux bons copains | Rox et Rouky
+d64387204 Mais pourquoi m'en faire ? | Oliver et Compagnie
+714529242 Hawaiian Roller Coaster Ride | Lilo et Stitch
+724181232 En chemin | Frère des ours
+724181299 Regarde dans mes yeux | Frère des ours
+714553149 Breaking Free | High School Musical
+6813309025 Ma belle Evangéline | La Princesse et la Grenouille`,
 no:`1831874211 It's Beginning to Look a Lot Like Christmas | Michael Bublé
 721070716 Underneath the Tree | Kelly Clarkson
 1444319982 Santa Tell Me | Ariana Grande
@@ -571,6 +597,20 @@ no:`1831874211 It's Beginning to Look a Lot Like Christmas | Michael Bublé
 1467965243 Le Père Noël noir | Renaud
 6781461599 Thank God It's Christmas | Queen
 267123345 Little Drummer Boy | Boney M.
-1480780254 All I Want for Christmas Is You | Mariah Carey`
+1480780254 All I Want for Christmas Is You | Mariah Carey
+6781238591 Merry Xmas Everybody | Slade
+189233734 Fairytale of New York | The Pogues
+258617959 Merry Christmas, Happy Holidays | *NSYNC
+1537178736 O Holy Night | Céline Dion
+1313407184 Stay Another Day | East 17
+1422900642 Please Come Home for Christmas | Bon Jovi
+1537659110 My Only Wish (This Year) | Britney Spears
+1440913942 Where Are You Christmas? | Faith Hill
+27560445 Believe | Josh Groban
+1444323542 Wonderful Dream (Holidays Are Coming) | Melanie Thornton
+1694367588 Christmas Time (Don't Let the Bells End) | The Darkness
+690457273 Petit Papa Noël | Pinocchio
+1443801738 Mon plus beau Noël | Johnny Hallyday
+693526009 Christmas Lights | Coldplay`
 };
 for(const t in VERSIONS)VERSIONS[t].trim().split("\n").forEach(x=>{const i=x.indexOf(" "),c=CH[t+":"+x.slice(i+1)];if(c)c.ref=x[0]==="d"?"d:"+x.slice(1,i):"a:"+x.slice(0,i)});

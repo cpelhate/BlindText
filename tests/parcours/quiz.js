@@ -90,7 +90,7 @@ parcours(async ({ controle, attendre, salon, buzzer, info, actif, appuyer, conne
 
   /* tirage des propositions sur tout le catalogue */
   const bilan = await s.evaluate(() => { const ko = [], places = [0, 0, 0, 0]; const g = G, d = cfg.dec; for (const dec of [false, true]) { cfg.dec = dec; for (const id in CH) { G = { ...g, faits: Object.keys(CH).filter(() => Math.random() < .3) }; const l = proposer(CH[id]); if (l.length !== 4 || new Set(l.map(net)).size !== 4 || l.filter(x => x === CH[id].a).length !== 1 || !l.every(a => CH[id].th.ch.some(c => c.a === a))) ko.push(id); places[l.indexOf(CH[id].a)]++ } } G = g; cfg.dec = d; return { ko, places } });
-  controle("570 titres : quatre réponses différentes, une seule bonne", !bilan.ko.length, bilan.ko.slice(0, 5));
+  controle("610 titres : quatre réponses différentes, une seule bonne", !bilan.ko.length, bilan.ko.slice(0, 5));
   controle("bonne réponse à une place variable", bilan.places.every(n => n > 200), bilan.places);
 
   const h = await salon({ quiz: true, noms: ["Léa"] }); const seule = await joindre(h, "Léa"); await h.click("#go"); await ouverte(h, seule);
